@@ -34,7 +34,7 @@ void	setup_signal(void)
 	sa.sa_flags = SA_RESTART;
 	sigemptyset(&sa.sa_mask);
 	if (sigaction(SIGINT, &sa, NULL) == -1)
-		perror("signal error SIGINT");
+		perror(ERR_SIG_INT);
 	if (signal(SIGQUIT, SIG_IGN) == SIG_ERR)
-		perror("signal error ignore SIGQUIT");
+		perror(ERR_SIG_IGN_QUIT);
 }

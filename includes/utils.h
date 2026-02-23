@@ -6,7 +6,7 @@
 /*   By: tibras <tibras@student.42.fr>              +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2026/02/19 13:20:04 by alamjada          #+#    #+#             */
-/*   Updated: 2026/02/23 12:35:53 by alamjada         ###   ########.fr       */
+/*   Updated: 2026/02/23 12:56:29 by tibras           ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -24,11 +24,16 @@ int		ft_token_add(t_minishell *minishell, t_token *to_add);
 int		ft_find_token(t_types type, t_token *head);
 //------
 
+// UTILS/CMDS_UTILS.C
+int		ft_cmd_add(t_minishell *minishell, t_cmd *to_add);
+int		ft_cmd_size(t_cmd *cmd_head);
+t_cmd	*ft_cmd_new(t_minishell *minishell);
+
 // UTILS/CMDS.C
 int		ft_token_affect(t_minishell *minishell, t_cmd *cmd, t_token **token,
 			int *i);
+int		ft_token_word_count(t_token *current);
 int		ft_cmd_lst_create(t_minishell *minishell);
-int		ft_cmd_size(t_cmd *cmd_head);
 //------
 
 // UTILS/ENV_SETUP.C
@@ -63,7 +68,6 @@ void	ft_env_print_export_no_param(t_env *head, int fd);
 void	ft_cmd_print(t_cmd *head);
 void	ft_tokens_print(t_token *head);
 void	ft_type_print(t_token *token);
-void	ft_state_print(char c, char *buffer, t_minishell *minishell);
 //------
 
 // UTILS/ERRORS.C

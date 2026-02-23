@@ -6,7 +6,7 @@
 /*   By: tibras <tibras@student.42.fr>              +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2026/02/13 19:49:15 by alamjada          #+#    #+#             */
-/*   Updated: 2026/02/20 18:36:31 by tibras           ###   ########.fr       */
+/*   Updated: 2026/02/23 12:58:27 by tibras           ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -22,7 +22,7 @@ int	ft_cd_back(t_minishell *minishell, char *old_pwd)
 	if (chdir(tmp->content) == -1)
 	{
 		free(old_pwd);
-		ft_error(minishell, errno, "cd", NULL);
+		ft_error(minishell, errno, ERR_CD, NULL);
 		return (errno);
 	}
 	update_old_pwd(&minishell->head_env, old_pwd, minishell);
@@ -75,8 +75,8 @@ static int	ft_try_cd(char *path, t_minishell *minishell)
 	if (stat(path, &stat_file) != 0)
 		return (ft_error(minishell, GENERAL_ERROR, strerror(errno), NULL));
 	if (!S_ISDIR(stat_file.st_mode))
-		return (ft_error(minishell, ENOTDIR, "cd: ", ft_strjoin_gc(path,
-					": Not a directory", &minishell->gc)));
+		return (ft_error(minishell, ENOTDIR, ERR_CD_PFX, ft_strjoin_gc(path,
+					ERR_NOT_A_DIR, &minishell->gc)));
 	if (chdir(path) == -1)
 		return (ft_error(minishell, errno, strerror(errno), NULL));
 	return (SUCCESS);
@@ -89,8 +89,8 @@ int	ft_cd(t_minishell *minishell, char **args)
 	int		res;
 
 	if (args[2])
-		return (ft_error(minishell, GENERAL_ERROR, "cd: ",
-				"too many arguments"));
+		return (ft_error(minishell, GENERAL_ERROR, ERR_CD_PFX,
+				ERR_TOO_MANY_ARGS));
 	if (args[1] && ft_strcmp(args[1], "-") == 0)
 	{
 		old_pwd = save_pwd();
@@ -99,7 +99,8 @@ int	ft_cd(t_minishell *minishell, char **args)
 	else
 		path = ft_define_path(minishell, args);
 	if (!path)
-		return (ft_error(minishell, GENERAL_ERROR, "cd: ", "HOME not set"));
+		return (ft_error(minishell, GENERAL_ERROR, ERR_CD_PFX,
+				ERR_HOME_NOT_SET));
 	old_pwd = save_pwd();
 	res = ft_try_cd(path, minishell);
 	if (res != SUCCESS)

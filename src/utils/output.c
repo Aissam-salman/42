@@ -3,10 +3,10 @@
 /*                                                        :::      ::::::::   */
 /*   output.c                                           :+:      :+:    :+:   */
 /*                                                    +:+ +:+         +:+     */
-/*   By: fardeau <fardeau@student.42.fr>            +#+  +:+       +#+        */
+/*   By: tibras <tibras@student.42.fr>              +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2026/02/06 13:40:37 by tibras            #+#    #+#             */
-/*   Updated: 2026/02/12 20:40:02 by fardeau          ###   ########.fr       */
+/*   Updated: 2026/02/23 12:57:34 by tibras           ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -57,7 +57,8 @@ void	ft_cmd_print(t_cmd *head)
 			ft_printf("|{NO PATH YET}|");
 		while (current->args[i++])
 			ft_printf("[ARGV[%d] = %s]\n", i - 1, current->args[i - 1]);
-		ft_printf("|[OUTFILE = %d || INFILE = %d]|\n", current->outfd, current->infd);
+		ft_printf("|[OUTFILE = %d || INFILE = %d]|\n", current->outfd,
+			current->infd);
 		current = current->next;
 	}
 }
@@ -93,21 +94,4 @@ void	ft_type_print(t_token *token)
 		ft_printf("TYPE = OUT_DCHEVRON\n");
 	else if (token->type == WORD)
 		ft_printf("TYPE = WORD\n");
-}
-
-void	ft_state_print(char c, char *buffer, t_minishell *minishell)
-{
-	if (!buffer[0])
-		ft_printf("EMPTY BUFFER ||", buffer);
-	else
-		ft_printf("BUFFER = {%s} || ", buffer);
-	ft_printf("CHARACTER  = \"%c\" || STATE = ", c);
-	if (minishell->state == NORMAL)
-		ft_printf("NORMAL\n");
-	if (minishell->state == IN_QUOTE)
-		ft_printf("IN_QUOTE\n");
-	if (minishell->state == IN_DQUOTE)
-		ft_printf("IN_DQUOTE\n");
-	if (minishell->state == WAITING)
-		ft_printf("WAITING\n");
 }

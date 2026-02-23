@@ -31,8 +31,10 @@ SRCS = src/main.c \
 		src/utils/env_setup.c \
 		src/utils/env_setup_utils.c \
 		src/utils/parser_utils.c \
+		src/utils/cmds_utils.c \
 		src/utils/errors.c \
-		src/utils/signal_core.c
+		src/utils/signal_core.c \
+		src/reformat.c
 
 OBJ_DIR = objs
 OBJS = $(SRCS:%.c=$(OBJ_DIR)/%.o)

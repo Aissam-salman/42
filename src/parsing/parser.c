@@ -6,7 +6,7 @@
 /*   By: tibras <tibras@student.42.fr>              +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2026/02/06 18:26:24 by alamjada          #+#    #+#             */
-/*   Updated: 2026/02/19 22:33:29 by alamjada         ###   ########.fr       */
+/*   Updated: 2026/02/23 12:55:04 by tibras           ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -17,7 +17,8 @@ int	handle_redirection(t_minishell *minishell, t_token *token)
 	if (ft_check_redirection(token->str) == 0)
 		return (ft_error(minishell, ERR_SYNTAX, ERRS_SYNT_NEAR, token->str));
 	if (!token->next)
-		return (ft_error(minishell, ERR_SYNTAX, ERRS_SYNT_NEAR, "`newline'"));
+		return (ft_error(minishell, ERR_SYNTAX, ERRS_SYNT_NEAR,
+				ERR_TOK_NEWLINE));
 	if (is_redirection(token->next) || token->next->type == PIPE)
 		return (ft_error(minishell, ERR_SYNTAX, ERRS_SYNT_NEAR,
 				token->next->str));

@@ -15,9 +15,9 @@
 void	handler_signal_child(void)
 {
 	if (signal(SIGQUIT, SIG_DFL) == SIG_ERR)
-		perror("signal error default SIGQUIT");
+		perror(ERR_SIG_DFL_QUIT);
 	if (signal(SIGINT, SIG_DFL) == SIG_ERR)
-		perror("signal error default SIGINT");
+		perror(ERR_SIG_DFL_INT);
 }
 
 void	handler_first_cmd(int infd, int outfd, int size_cmd, int pipe_fd)

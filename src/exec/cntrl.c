@@ -36,7 +36,7 @@ int	ft_open(char *path, t_types mod)
 void	ft_open_error(t_token *token, t_cmd *cmd, t_minishell *minishell)
 {
 	cmd->error_file = 1;
-	ft_putstr_fd("bash : ", STDERR_FILENO);
+	ft_putstr_fd(ERR_SHELL_PFX, STDERR_FILENO);
 	perror(token->next->str);
 	if (!ft_find_token(PIPE, token))
 		minishell->exit_status = GENERAL_ERROR;

@@ -29,12 +29,12 @@ t_env	*ft_env_new(t_minishell *minishell, char *str)
 	new = ft_calloc_gc(1, sizeof(t_env), &minishell->gc);
 	if (!new)
 	{
-		ft_error(NULL, MALLOC_FAIL, "Error malloc setup env", NULL);
+		ft_error(NULL, MALLOC_FAIL, ERR_MALLOC_ENV, NULL);
 		return (NULL);
 	}
 	if (ft_fill_env(minishell, new, str) == GENERAL_ERROR)
 	{
-		ft_error(NULL, MALLOC_FAIL, "Error malloc setup env", NULL);
+		ft_error(NULL, MALLOC_FAIL, ERR_MALLOC_ENV, NULL);
 		return (NULL);
 	}
 	new->next = NULL;
@@ -87,9 +87,9 @@ int	ft_env_setup(t_minishell *minishell, char **envp)
 	{
 		new = ft_env_new(minishell, envp[i]);
 		if (!new)
-			ft_exit(minishell, GENERAL_ERROR, "Error setting up env");
+			ft_exit(minishell, GENERAL_ERROR, ERR_SETUP_ENV);
 		if (ft_env_add(minishell, new))
-			ft_exit(minishell, GENERAL_ERROR, "Error setting up env");
+			ft_exit(minishell, GENERAL_ERROR, ERR_SETUP_ENV);
 		i++;
 	}
 	return (SUCCESS);
