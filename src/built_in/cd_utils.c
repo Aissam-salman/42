@@ -24,14 +24,14 @@ void	update_pwd(t_env **head_env, t_minishell *minishell)
 		if (!env_pwd)
 		{
 			free(buff);
-			ft_error(minishell, errno, "PWD not found", NULL);
+			ft_error(minishell, errno, ERR_PWD_NOT_FOUND, NULL);
 			return ;
 		}
 		env_pwd->content = ft_strdup_gc(buff, &minishell->gc);
 		free(buff);
 		return ;
 	}
-	ft_error(minishell, errno, "pwd", NULL);
+	ft_error(minishell, errno, ERR_PWD, NULL);
 }
 
 void	update_old_pwd(t_env **head_env, char *old_pwd, t_minishell *minishell)
@@ -56,7 +56,7 @@ char	*save_pwd(void)
 	opwd = getcwd(NULL, 0);
 	if (!opwd)
 	{
-		ft_error(NULL, errno, "pwd", NULL);
+		ft_error(NULL, errno, ERR_PWD, NULL);
 		return (NULL);
 	}
 	return (opwd);

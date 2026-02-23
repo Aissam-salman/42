@@ -21,7 +21,7 @@ int	ft_error(t_minishell *minishell, int error, char *str1, char *str2)
 		minishell->exit_status = error;
 	if (str1 || str2)
 	{
-		ft_putstr_fd("bash : ", 2);
+		ft_putstr_fd(ERR_SHELL_PFX, 2);
 		if (str1)
 			ft_putstr_fd(str1, STDERR_FILENO);
 		if (str2)
@@ -30,7 +30,7 @@ int	ft_error(t_minishell *minishell, int error, char *str1, char *str2)
 	}
 	else if (errno != 0)
 	{
-		perror("bash : ");
+		perror(ERR_SHELL_PFX);
 		if (errno == EACCES)
 			return (126);
 	}

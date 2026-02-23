@@ -6,7 +6,7 @@
 /*   By: tibras <tibras@student.42.fr>              +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2026/02/12 20:27:53 by fardeau           #+#    #+#             */
-/*   Updated: 2026/02/21 17:24:34 by alamjada         ###   ########.fr       */
+/*   Updated: 2026/02/23 12:59:22 by tibras           ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -28,14 +28,12 @@ int	ft_create_or_update_env(t_minishell *minishell, char *str)
 
 	new = ft_env_new(minishell, str);
 	if (!new)
-		return (ft_error(minishell, MALLOC_FAIL, "Error malloc with export",
-				NULL));
+		return (ft_error(minishell, MALLOC_FAIL, ERR_MALLOC_EXPORT, NULL));
 	old = ft_env_find(minishell->head_env, new->name);
 	if (!old)
 	{
 		if (ft_env_add(minishell, new) == GENERAL_ERROR)
-			return (ft_error(minishell, GENERAL_ERROR, "Error adding to export",
-					NULL));
+			return (ft_error(minishell, GENERAL_ERROR, ERR_ADD_EXPORT, NULL));
 	}
 	else
 		old->content = new->content;
@@ -63,15 +61,15 @@ int	ft_export(t_minishell *minishell, int fd, char **args)
 	if (!args || !*args || !args[1])
 		ft_env_print_export_no_param(minishell->head_env, fd);
 	else if (!args[1][0])
-		return (ft_error(minishell, GENERAL_ERROR, "export:",
-				"`': not a valid identifier"));
+		return (ft_error(minishell, GENERAL_ERROR, ERR_EXPORT, ERR_EMPTY_ID));
 	i = 1;
 	while (args[i])
 	{
 		if (args[i] && (ft_is_valid_key_env(args[i]) == 1 || ft_is_only(args[i],
 					ft_isdigit) || (args[i][0] == '=' && !args[i][1])))
-			return (ft_error(minishell, GENERAL_ERROR, ft_strjoin_gc("export: ",
-						args[i], &minishell->gc), ": not a valid identifier"));
+			return (ft_error(minishell, GENERAL_ERROR,
+					ft_strjoin_gc(ERR_EXPORT_PFX, args[i], &minishell->gc),
+					ERR_INVALID_ID));
 		else if (ft_env_format_check(args[i]) == SUCCESS)
 			ft_create_or_update_env(minishell, args[i]);
 		i++;
