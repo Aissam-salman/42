@@ -36,7 +36,8 @@ void	ft_minishell_reset(t_minishell *minishell)
 int	ft_run_shell(t_minishell *minishell)
 {
 	ft_gc_add_node(&minishell->gc, minishell->line);
-	add_history(minishell->line);
+	if (*minishell->line)
+		add_history(minishell->line);
 	if (ft_tokenize(minishell) == GENERAL_ERROR)
 		return (GENERAL_ERROR);
 	if (checker_token(minishell) == ERR_SYNTAX)
