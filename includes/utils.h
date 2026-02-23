@@ -6,7 +6,7 @@
 /*   By: tibras <tibras@student.42.fr>              +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2026/02/19 13:20:04 by alamjada          #+#    #+#             */
-/*   Updated: 2026/02/20 18:03:30 by tibras           ###   ########.fr       */
+/*   Updated: 2026/02/23 12:35:53 by alamjada         ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -38,9 +38,23 @@ t_env	*ft_env_find(t_env *head_env, char *to_find);
 int		ft_env_setup(t_minishell *minishell, char **envp);
 //------
 
+
+// UTILS/ENV_SETUP_UTILS.C
+int	ft_fill_env(t_minishell *minishell, t_env *new, char *str);
+//------
+
 // UTILS/HEREDOC.C
 void	ft_heredoc_handle(t_minishell *minishell, t_cmd *cmd, t_token *token);
 void	ft_heredoc(t_minishell *minishell, t_cmd *cmd, t_token *token, int mod);
+//------
+
+// UTILS/HEREDOC_UTILS.C
+void	ft_signal_heredoc_handler(int sig);
+int		ft_signal_here_ctrld(int saved_stdin, t_token *token);
+int		ft_signal_here_ctrlc(int saved_stdin, char *line);
+int		ft_here_pipe(int pipefd[2]);
+void	ft_heredoc_end(int pipefd[2], t_minishell *minishell, int mod,
+			t_cmd *cmd);
 //------
 
 // UTILS/OUTPUT.C

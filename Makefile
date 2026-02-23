@@ -27,7 +27,9 @@ SRCS = src/main.c \
 		src/utils/output.c \
 		src/utils/tokens.c \
 		src/utils/heredoc.c \
+		src/utils/heredoc_utils.c \
 		src/utils/env_setup.c \
+		src/utils/env_setup_utils.c \
 		src/utils/parser_utils.c \
 		src/utils/errors.c \
 		src/utils/signal_core.c

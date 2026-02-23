@@ -6,10 +6,11 @@
 /*   By: tibras <tibras@student.42.fr>              +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2026/02/12 19:32:38 by fardeau           #+#    #+#             */
-/*   Updated: 2026/02/20 18:36:31 by tibras           ###   ########.fr       */
+/*   Updated: 2026/02/23 12:34:13 by alamjada         ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
+#include "errors.h"
 #include "minishell.h"
 
 t_env	*ft_env_last(t_env *head_env)
@@ -24,7 +25,6 @@ t_env	*ft_env_last(t_env *head_env)
 t_env	*ft_env_new(t_minishell *minishell, char *str)
 {
 	t_env	*new;
-	char	*string_trunc;
 
 	new = ft_calloc_gc(1, sizeof(t_env), &minishell->gc);
 	if (!new)
@@ -32,26 +32,10 @@ t_env	*ft_env_new(t_minishell *minishell, char *str)
 		ft_error(NULL, MALLOC_FAIL, "Error malloc setup env", NULL);
 		return (NULL);
 	}
-	string_trunc = ft_strchr(str, '=');
-	if (string_trunc)
+	if (ft_fill_env(minishell, new, str) == GENERAL_ERROR)
 	{
-		new->name = ft_substr_gc(str, 0, string_trunc - str, &minishell->gc);
-		new->content = ft_strdup_gc(string_trunc + 1, &minishell->gc);
-		if (!new->name || !new->content)
-		{
-			ft_error(NULL, MALLOC_FAIL, "Error malloc setup env", NULL);
-			return (NULL);
-		}
-	}
-	else
-	{
-		new->name = ft_strdup_gc(str, &minishell->gc);
-		new->content = NULL;
-		if (!new->name)
-		{
-			ft_error(minishell, MALLOC_FAIL, "Error malloc setup env", NULL);
-			return (NULL);
-		}
+		ft_error(NULL, MALLOC_FAIL, "Error malloc setup env", NULL);
+		return (NULL);
 	}
 	new->next = NULL;
 	return (new);
@@ -95,7 +79,8 @@ int	ft_env_setup(t_minishell *minishell, char **envp)
 	if (!envp || !*envp)
 	{
 		ft_env_add(minishell, ft_env_new(minishell, "_=/usr/bin/env"));
-		ft_env_add(minishell, ft_env_new(minishell, ft_strjoin_free("PWD=", getcwd (NULL, 0), SECOND)));
+		ft_env_add(minishell, ft_env_new(minishell, ft_strjoin_free("PWD=",
+					getcwd(NULL, 0), SECOND)));
 		return (SUCCESS);
 	}
 	while (envp[i])

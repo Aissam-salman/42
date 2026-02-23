@@ -24,10 +24,12 @@ int		ft_tokenize(t_minishell *minishell);
 //------
 //
 // PARSING/LEXER_UTILS.C
-int	ft_state_inter_space_normal(t_minishell *minishell, char *buffer);
-int	ft_state_inter_ope_normal(t_minishell *minishell, char *buffer, char *line, int index);
-int	ft_state_inter_not_waiting(t_minishell *minishell, char *buffer, char *line, int index);
-int	ft_buffer_add(char *buffer, char c);
+int		ft_state_inter_space_normal(t_minishell *minishell, char *buffer);
+int		ft_state_inter_ope_normal(t_minishell *minishell, char *buffer,
+			char *line, int index);
+int		ft_state_inter_not_waiting(t_minishell *minishell, char *buffer,
+			char *line, int index);
+int		ft_buffer_add(char *buffer, char c);
 //------
 
 // PARSING/PARSER.C
