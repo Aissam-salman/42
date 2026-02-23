@@ -75,7 +75,7 @@ int	ft_token_word_count(t_token *current)
 	{
 		if (current->type == PIPE)
 			return (count);
-		else if (current->type != GARBAGE) 
+		else if (current->type != GARBAGE)
 			count++;
 		current = current->next;
 	}
@@ -95,7 +95,6 @@ int	ft_token_affect(t_minishell *minishell, t_cmd *cmd, t_token **token_ptr,
 		next = token->next;
 	if (token->type == WORD || token->type == FLAG)
 		cmd->args[(*i)++] = token->str;
-
 	// SI CMD => REMPLIR PATH ET ARGV[0]
 	else if (token->type == CMD)
 	{
@@ -156,7 +155,6 @@ int	ft_cmd_lst_create(t_minishell *minishell)
 			// AFFEECT LES DIFFERENTES PARTIES DE CMD A CHAQUE TOKEN
 			if (ft_token_affect(minishell, cmd_new, &tok_current, &i))
 				return (GENERAL_ERROR);
-
 			// DOIT SAUTER LE NOEUD D'APRES
 			// if (tok_current) already moved in ft_token_affect if redirs used
 			if (tok_current)
@@ -171,8 +169,7 @@ int	ft_cmd_lst_create(t_minishell *minishell)
 		{
 			if (tok_current)
 				tok_current = tok_current->next;
-			continue;
-
+			continue ;
 		}
 		// ON AJOUTE LA STRUCT COMMAND A LA LISTE
 		ft_cmd_add(minishell, cmd_new);

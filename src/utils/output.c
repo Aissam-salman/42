@@ -57,7 +57,8 @@ void	ft_cmd_print(t_cmd *head)
 			ft_printf("|{NO PATH YET}|");
 		while (current->args[i++])
 			ft_printf("[ARGV[%d] = %s]\n", i - 1, current->args[i - 1]);
-		ft_printf("|[OUTFILE = %d || INFILE = %d]|\n", current->outfd, current->infd);
+		ft_printf("|[OUTFILE = %d || INFILE = %d]|\n", current->outfd,
+			current->infd);
 		current = current->next;
 	}
 }
