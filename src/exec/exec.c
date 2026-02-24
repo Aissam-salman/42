@@ -6,7 +6,7 @@
 /*   By: tibras <tibras@student.42.fr>              +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2026/02/10 17:17:28 by tibras            #+#    #+#             */
-/*   Updated: 2026/02/19 22:29:13 by alamjada         ###   ########.fr       */
+/*   Updated: 2026/02/23 14:28:00 by alamjada         ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -39,6 +39,8 @@ void	ft_ex(t_minishell *minishell, int size_cmd, int pipe_fd[2], int *pids)
 	t_child	*child;
 
 	child = ft_child_new(minishell, size_cmd);
+	if (!child)
+		return;
 	cmd = minishell->head_cmd;
 	while (++child->index < size_cmd)
 	{

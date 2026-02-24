@@ -81,7 +81,7 @@ void	ft_quotes_utils(t_token *token, t_minishell *minishell,
 			continue ;
 		}
 		else if ((token->str[i] != '\'' || minishell->state == IN_DQUOTE)
-			&& (token->str[i] != '\"' || minishell->state == IN_QUOTE))
+				&& (token->str[i] != '\"' || minishell->state == IN_QUOTE))
 		{
 			if (ft_buffer_add(usable_str, token->str[i]))
 			{

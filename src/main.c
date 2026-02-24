@@ -6,7 +6,7 @@
 /*   By: alamjada <alamjada@student.42.fr>          +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2026/02/19 20:30:32 by alamjada          #+#    #+#             */
-/*   Updated: 2026/02/21 19:06:30 by alamjada         ###   ########.fr       */
+/*   Updated: 2026/02/23 12:42:11 by alamjada         ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -36,7 +36,8 @@ void	ft_minishell_reset(t_minishell *minishell)
 int	ft_run_shell(t_minishell *minishell)
 {
 	ft_gc_add_node(&minishell->gc, minishell->line);
-	add_history(minishell->line);
+	if (*minishell->line)
+		add_history(minishell->line);
 	if (ft_tokenize(minishell) == GENERAL_ERROR)
 		return (GENERAL_ERROR);
 	if (checker_token(minishell) == ERR_SYNTAX)
