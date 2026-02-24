@@ -6,7 +6,7 @@
 /*   By: tibras <tibras@student.42.fr>              +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2026/02/09 17:34:00 by tibras            #+#    #+#             */
-/*   Updated: 2026/02/23 13:13:16 by tibras           ###   ########.fr       */
+/*   Updated: 2026/02/23 16:11:17 by tibras           ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -29,56 +29,56 @@ int	ft_token_word_count(t_token *current)
 	return (count);
 }
 
-// int	ft_token_affect(t_minishell *minishell, t_cmd *cmd, t_token **token_ptr,
-// 		int *i)
-// {
-// 	t_token	*next;
-// 	t_token	*token;
+int	ft_token_affect(t_minishell *minishell, t_cmd *cmd, t_token **token_ptr,
+		int *i)
+{
+	t_token	*next;
+	t_token	*token;
 
-// 	token = *token_ptr;
-// 	// SI WORD = AJOUTE A ARGS
-// 	next = NULL;
-// 	if (token->next)
-// 		next = token->next;
-// 	if (token->type == WORD || token->type == FLAG)
-// 		cmd->args[(*i)++] = token->str;
+	token = *token_ptr;
+	// SI WORD = AJOUTE A ARGS
+	next = NULL;
+	if (token->next)
+		next = token->next;
+	if (token->type == WORD || token->type == FLAG)
+		cmd->args[(*i)++] = token->str;
 
-// 	// SI CMD => REMPLIR PATH ET ARGV[0]
-// 	else if (token->type == CMD)
-// 	{
-// 		cmd->path = token->path;
-// 		cmd->args[0] = token->str;
-// 	}
-// 	else if (token->type == OUT_CHEVRON || token->type == OUT_DCHEVRON
-// 		|| token->type == IN_CHEVRON)
-// 	{
-// 		if (!next || !next->str || !next->str[0])
-// 			return (ft_error(minishell, ERR_SYNTAX,
-// 					ERR_SYNT_NEWLINE, NULL));
-// 		ft_quotes_handle(minishell, next);
-// 		// A MODIFIER : VALEUR DE RETOUR
-// 		ft_redirection_handler(minishell, cmd, token);
-// 		if (minishell->exit_status != ERR_OPEN && minishell->exit_status != 0)
-// 			return (GENERAL_ERROR);
-// 		if (token->next)
-// 			*token_ptr = token->next;
-// 	}
-// 	// GESTION DES HERE_DOC
-// 	else if (token->type == IN_DCHEVRON)
-// 	{
-// 		if (!next || !next->str)
-// 			return (ft_error(minishell, ERR_SYNTAX,
-// 					ERR_SYNT_NEWLINE, NULL));
-// 		else
-// 		{
-// 			if (token->next)
-// 				token->next->type = WORD;
-// 			ft_heredoc_handle(minishell, cmd, token);
-// 			*token_ptr = next;
-// 		}
-// 	}
-// 	return (SUCCESS);
-// }
+	// SI CMD => REMPLIR PATH ET ARGV[0]
+	else if (token->type == CMD)
+	{
+		cmd->path = token->path;
+		cmd->args[0] = token->str;
+	}
+	else if (token->type == OUT_CHEVRON || token->type == OUT_DCHEVRON
+		|| token->type == IN_CHEVRON)
+	{
+		if (!next || !next->str || !next->str[0])
+			return (ft_error(minishell, ERR_SYNTAX,
+					ERR_SYNT_NEWLINE, NULL));
+		ft_quotes_handle(minishell, next);
+		// A MODIFIER : VALEUR DE RETOUR
+		ft_redirection_handler(minishell, cmd, token);
+		if (minishell->exit_status != ERR_OPEN && minishell->exit_status != 0)
+			return (GENERAL_ERROR);
+		if (token->next)
+			*token_ptr = token->next;
+	}
+	// GESTION DES HERE_DOC
+	else if (token->type == IN_DCHEVRON)
+	{
+		if (!next || !next->str)
+			return (ft_error(minishell, ERR_SYNTAX,
+					ERR_SYNT_NEWLINE, NULL));
+		else
+		{
+			if (token->next)
+				token->next->type = WORD;
+			ft_heredoc_handle(minishell, cmd, token);
+			*token_ptr = next;
+		}
+	}
+	return (SUCCESS);
+}
 
 
 
