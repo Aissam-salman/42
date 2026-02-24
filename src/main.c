@@ -3,10 +3,10 @@
 /*                                                        :::      ::::::::   */
 /*   main.c                                             :+:      :+:    :+:   */
 /*                                                    +:+ +:+         +:+     */
-/*   By: alamjada <alamjada@student.42.fr>          +#+  +:+       +#+        */
+/*   By: tibras <tibras@student.42.fr>              +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2026/02/19 20:30:32 by alamjada          #+#    #+#             */
-/*   Updated: 2026/02/23 12:42:11 by alamjada         ###   ########.fr       */
+/*   Updated: 2026/02/24 14:56:40 by tibras           ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -62,7 +62,7 @@ int	main(int argc, char **argv, char **envp)
 	{
 		setup_signal();
 		ft_minishell_reset(&minishell);
-		minishell.line = readline("Break ?   > ");
+		minishell.line = readline("Minishell > ");
 		if (!minishell.line)
 			ft_exit(&minishell, minishell.exit_status, NULL);
 		if (!*minishell.line)
