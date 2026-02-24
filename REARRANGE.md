@@ -36,9 +36,9 @@ Goal: make file ownership consistent (Parsing / Exec / Built-ins / Utils) and re
 - `src/parsing/` (recommended new name: `expand_quotes.c` or `parser_expand.c`)
 
 **Functions impacted:**
-- `ft_expend_separator`
-- `ft_expend_error_val`
-- `ft_expend`
+- `ft_expand_separator`
+- `ft_expand_error_val`
+- `ft_expand`
 - `ft_quotes_utils`
 - `ft_quotes_handle`
 

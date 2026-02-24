@@ -12,7 +12,7 @@
 
 #include "minishell.h"
 
-int	ft_expend_separator(t_minishell *minishell, char *usable_str, char *buffer)
+int	ft_expand_separator(t_minishell *minishell, char *usable_str, char *buffer)
 {
 	if (ft_buffer_add(usable_str, '$') != 0)
 		return (ft_error(minishell, BUFFER_FAIL, ERR_BUF_SIZE,
@@ -23,7 +23,7 @@ int	ft_expend_separator(t_minishell *minishell, char *usable_str, char *buffer)
 	return (SUCCESS);
 }
 
-int	ft_expend_error_val(t_minishell *minishell, char *usable_str, int *start)
+int	ft_expand_error_val(t_minishell *minishell, char *usable_str, int *start)
 {
 	char	*err_value;
 
@@ -37,17 +37,17 @@ int	ft_expend_error_val(t_minishell *minishell, char *usable_str, int *start)
 	return (SUCCESS);
 }
 
-int	ft_expend(char *str, int *start, char *usable_str, t_minishell *minishell)
+int	ft_expand(char *str, int *start, char *usable_str, t_minishell *minishell)
 {
 	char	buffer[BUFFER_SIZE];
 	t_env	*path_env;
 
 	ft_bzero(buffer, BUFFER_SIZE);
 	if (ft_ischarset(str[*start + 1], SEPARATORS) || !str[*start + 1])
-		return ((*start)++, ft_expend_separator(minishell, usable_str, buffer));
+		return ((*start)++, ft_expand_separator(minishell, usable_str, buffer));
 	(*start)++;
 	if (str[*start] && str[*start] == '?')
-		return (ft_expend_error_val(minishell, usable_str, start));
+		return (ft_expand_error_val(minishell, usable_str, start));
 	while (str[*start] && !ft_ischarset(str[*start], SEPARATORS))
 	{
 		if (ft_buffer_add(buffer, str[*start]) != 0)
@@ -76,7 +76,7 @@ void	ft_quotes_utils(t_token *token, t_minishell *minishell,
 		ft_state_detect(token->str[i], minishell);
 		if (token->str[i] == '$' && minishell->state != IN_QUOTE)
 		{
-			if (ft_expend(token->str, &i, usable_str, minishell))
+			if (ft_expand(token->str, &i, usable_str, minishell))
 				return ;
 			continue ;
 		}
