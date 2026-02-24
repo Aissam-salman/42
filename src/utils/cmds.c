@@ -6,7 +6,7 @@
 /*   By: tibras <tibras@student.42.fr>              +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2026/02/09 17:34:00 by tibras            #+#    #+#             */
-/*   Updated: 2026/02/24 08:51:10 by tibras           ###   ########.fr       */
+/*   Updated: 2026/02/24 09:20:27 by tibras           ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -29,112 +29,63 @@ int	ft_token_word_count(t_token *current)
 	return (count);
 }
 
-int	ft_token_affect(t_minishell *minishell, t_cmd *cmd, t_token **token_ptr,
-		int *i)
+static t_cmd	*ft_cmd_init(t_minishell *minishell, t_token *token)
 {
-	t_token	*next;
-	t_token	*token;
+	t_cmd	*cmd;
+	int		count;
 
-	token = *token_ptr;
-	// SI WORD = AJOUTE A ARGS
-	next = NULL;
-	if (token->next)
-		next = token->next;
-	if (token->type == WORD || token->type == FLAG)
-		cmd->args[(*i)++] = token->str;
-
-	// SI CMD => REMPLIR PATH ET ARGV[0]
-	else if (token->type == CMD)
+	count = ft_token_word_count(token);
+	cmd = ft_cmd_new(minishell);
+	if (!cmd)
 	{
-		cmd->path = token->path;
-		cmd->args[0] = token->str;
+		ft_error(minishell, MALLOC_FAIL, "Error malloc", NULL);
+		return (NULL);
 	}
-	else if (token->type == OUT_CHEVRON || token->type == OUT_DCHEVRON
-		|| token->type == IN_CHEVRON)
+	cmd->args = ft_calloc_gc(count + 1, sizeof(char *), &minishell->gc);
+	if (!cmd->args)
 	{
-		if (!next || !next->str || !next->str[0])
-			return (ft_error(minishell, ERR_SYNTAX,
-					ERR_SYNT_NEWLINE, NULL));
-		ft_quotes_handle(minishell, next);
-		// A MODIFIER : VALEUR DE RETOUR
-		ft_redirection_handler(minishell, cmd, token);
-		if (minishell->exit_status != ERR_OPEN && minishell->exit_status != 0)
+		ft_error(minishell, MALLOC_FAIL, "Error malloc", NULL);
+		return (NULL);
+	}
+	return (cmd);
+}
+
+static int	ft_cmd_fill(t_minishell *minishell, t_cmd *cmd, t_token **token)
+{
+	int	i;
+
+	i = 1;
+	while (*token && (*token)->type != PIPE)
+	{
+		if (ft_token_affect(minishell, cmd, token, &i))
 			return (GENERAL_ERROR);
-		if (token->next)
-			*token_ptr = token->next;
+		if (*token)
+			*token = (*token)->next;
 	}
-	// GESTION DES HERE_DOC
-	else if (token->type == IN_DCHEVRON)
-	{
-		if (!next || !next->str)
-			return (ft_error(minishell, ERR_SYNTAX,
-					ERR_SYNT_NEWLINE, NULL));
-		else
-		{
-			if (token->next)
-				token->next->type = WORD;
-			ft_heredoc_handle(minishell, cmd, token);
-			*token_ptr = next;
-		}
-	}
+	cmd->args[i] = NULL;
+	if (!cmd->path)
+		cmd->path = cmd->args[0];
+	if (cmd->args[0] && cmd->args[0][0])
+		ft_cmd_add(minishell, cmd);
+	if (*token)
+		*token = (*token)->next;
 	return (SUCCESS);
 }
 
+int	ft_cmd_lst_create(t_minishell *minishell)
+{
+	t_token	*tok_current;
+	t_cmd	*cmd_new;
 
-
-// // CREER UNE LISTE DE COMMANDE A PARTIR DES TOKENS
-// int	ft_cmd_lst_create(t_minishell *minishell)
-// {
-// 	t_token	*tok_current;
-// 	t_cmd	*cmd_new;
-// 	int		i;
-// 	int		count;
-
-// 	// COMMENCE A PARCOURIR LA CHAINE DE TOKENS
-// 	tok_current = minishell->head_token;
-// 	while (tok_current)
-// 	{
-// 		i = 1;
-// 		// INITIALISE LE NOUVEAU NOEUD
-// 		// A MODIFIER : Bien gerer la protection
-// 		count = ft_token_word_count(tok_current);
-// 		// ALLOUE LE NOMBRE DE WORDS
-// 		cmd_new = ft_cmd_new(minishell);
-// 		if (!cmd_new)
-// 			return (ft_error(minishell, MALLOC_FAIL, "Error malloc", NULL));
-// 		cmd_new->args = ft_calloc_gc(count + 1, sizeof(char *), &minishell->gc);
-// 		if (!cmd_new->args)
-// 			return (ft_error(minishell, MALLOC_FAIL, "Error malloc", NULL));
-
-// 		while (tok_current && tok_current->type != PIPE)
-// 		{
-// 			// AFFEECT LES DIFFERENTES PARTIES DE CMD A CHAQUE TOKEN
-// 			if (ft_token_affect(minishell, cmd_new, &tok_current, &i))
-// 				return (GENERAL_ERROR);
-
-// 			// DOIT SAUTER LE NOEUD D'APRES
-// 			// if (tok_current) already moved in ft_token_affect if redirs used
-// 			if (tok_current)
-// 				tok_current = tok_current->next;
-// 		}
-// 		// SET LE DERNIER NOEUD A NULL
-// 		cmd_new->args[i] = NULL;
-// 		// SI PAS DE PATH
-// 		if (!cmd_new->path)
-// 			cmd_new->path = cmd_new->args[0];
-// 		if (!cmd_new->args[0] || !cmd_new->args[0][0])
-// 		{
-// 			if (tok_current)
-// 				tok_current = tok_current->next;
-// 			continue;
-// 		}
-// 		// ON AJOUTE LA STRUCT COMMAND A LA LISTE
-// 		ft_cmd_add(minishell, cmd_new);
-// 		// WARN: no use the return value
-// 		// PASSER AU NOEUD SUIVANT TOKEN
-// 		if (tok_current)
-// 			tok_current = tok_current->next;
-// 	}
-// 	ft_cmd_add(minishell, NULL);
-// 	return (SUCCESS);
-// }
+	tok_current = minishell->head_token;
+	while (tok_current)
+	{
+		cmd_new = ft_cmd_init(minishell, tok_current);
+		if (!cmd_new)
+			return (GENERAL_ERROR);
+		if (ft_cmd_fill(minishell, cmd_new, &tok_current))
+			return (GENERAL_ERROR);
+	}
+	ft_cmd_add(minishell, NULL);
+	return (SUCCESS);
+}

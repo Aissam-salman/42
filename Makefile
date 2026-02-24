@@ -41,7 +41,7 @@ OBJS = $(SRCS:%.c=$(OBJ_DIR)/%.o)
 CC = cc -Wall -Wextra -Werror -g3
 LIBFT_DIR = libft
 LIBFT = $(LIBFT_DIR)/libft.a
-INCS = -I. -Iincludes -I$(LIBFT_DIR)
+INCS = -I. -Iincludes -I$(LIBFT_DIR) -I$(LIBFT_DIR)/includes
 
 all: $(NAME)
 

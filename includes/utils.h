@@ -6,7 +6,7 @@
 /*   By: tibras <tibras@student.42.fr>              +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2026/02/19 13:20:04 by alamjada          #+#    #+#             */
-/*   Updated: 2026/02/23 12:56:29 by tibras           ###   ########.fr       */
+/*   Updated: 2026/02/24 09:10:44 by tibras           ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -43,9 +43,8 @@ t_env	*ft_env_find(t_env *head_env, char *to_find);
 int		ft_env_setup(t_minishell *minishell, char **envp);
 //------
 
-
 // UTILS/ENV_SETUP_UTILS.C
-int	ft_fill_env(t_minishell *minishell, t_env *new, char *str);
+int		ft_fill_env(t_minishell *minishell, t_env *new, char *str);
 //------
 
 // UTILS/HEREDOC.C
