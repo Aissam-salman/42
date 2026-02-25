@@ -1,47 +1,49 @@
 NAME= minishell
 
-SRCS = src/main.c \
-	   src/display.c \
-		src/parsing/lexer.c \
-		src/parsing/lexer_utils.c \
-		src/parsing/parser.c \
-		src/parsing/check.c \
-		src/parsing/check2.c \
-		src/exec/exec.c \
-		src/exec/child_exec.c \
-		src/exec/child_exec_utils.c \
-		src/exec/handler.c \
-		src/exec/wait.c \
-		src/exec/cntrl.c \
-		src/built_in/extra_bin.c \
-		src/built_in/env.c \
-		src/built_in/export.c \
-		src/built_in/pwd.c \
-		src/built_in/echo.c \
-		src/built_in/exit.c \
-		src/built_in/cd.c \
-		src/built_in/cd_utils.c \
-		src/built_in/unset.c \
-		src/built_in/is_built_in.c \
-		src/utils/cmds.c \
-		src/utils/output.c \
-		src/utils/tokens.c \
-		src/utils/heredoc.c \
-		src/utils/heredoc_utils.c \
-		src/utils/env_setup.c \
-		src/utils/env_setup_utils.c \
-		src/utils/parser_utils.c \
-		src/utils/cmds_utils.c \
-		src/utils/errors.c \
-		src/utils/signal_core.c \
-		src/utils/token_affect.c 
+# ============== COLORS ===================
+RESET = \033[0m
+RED = \033[0;31m
+GREEN = \033[0;32m
+YELLOW = \033[0;33m
+BLUE = \033[0;34m
+CYAN = \033[0;36m
+BOLD = \033[1m
+
+# ============== DIRECTORIES ===================
+SRCS_PATH = src
+INC_PATH = includes
+LIBFT_DIR = libft
+LIBFT = $(LIBFT_DIR)/libft.a
+
+# ============== SUB-DIRECTORIES ===================
+
+PARSING_PATH = $(SRCS_PATH)/parsing
+EXEC_PATH = $(SRCS_PATH)/exec
+BUILT_IN_PATH = $(SRCS_PATH)/built_in
+UTILS_PATH = $(SRCS_PATH)/utils
+
+# ============== SRC-FILES ===================
+
+SKELETON_FILES = main.c display.c 
+PARSING_FILES = tokens.c cmds.c lexer.c lexer_utils.c parser.c check.c check2.c 
+EXEC_FILES = child_exec_utils.c child_exec.c cntrl.c exec.c handler.c wait.c
+BUILT_IN_FILES = cd_utils.c  cd.c echo.c env.c exit.c export.c extra_bin.c is_built_in.c pwd.c unset.c
+UTILS_FILES = cmds_utils.c env_setup_utils.c env_setup.c errors.c heredoc_utils.c heredoc.c output.c parser_utils.c signal_core.c token_affect.c 
+
+SRCS =	$(addprefix $(SRCS_PATH)/, $(SKELETON_FILES)) \
+		$(addprefix $(PARSING_PATH)/, $(PARSING_FILES)) \
+		$(addprefix $(EXEC_PATH)/, $(EXEC_FILES)) \
+		$(addprefix $(BUILT_IN_PATH)/, $(BUILT_IN_FILES)) \
+		$(addprefix $(UTILS_PATH)/, $(UTILS_FILES)) 
 
 OBJ_DIR = objs
 OBJS = $(SRCS:%.c=$(OBJ_DIR)/%.o)
+
+# ============== COMPILATION ===================
+
 CC = cc -Wall -Wextra -Werror -g3
-LIBFT_DIR = libft
-LIBFT = $(LIBFT_DIR)/libft.a
 INCS = -I. -Iincludes -I$(LIBFT_DIR) -I$(LIBFT_DIR)/includes
+LFLAGS = -L$(LIBFT_DIR) -lft -lreadline
 
 all: $(NAME)
 
@@ -49,9 +51,10 @@ $(LIBFT):
 	make -C $(LIBFT_DIR)
 
 $(NAME): $(LIBFT) $(OBJS)
-	@echo "Compiling Minishell..."
-	@$(CC) $(OBJS) $(LIBFT) $(INCS) -lreadline -o $(NAME)
-	@echo "Build finished: ./minishell created."
+	@$(CC) $(OBJS) $(LIBFT) $(INCS) $(LFLAGS) -o $(NAME)
+	@printf "\n$(WHITE)=====================================\n$(RESET)"
+	@printf "	   $(BOLD)$(GREEN)BUILD COMPLETE$(RESET)\n"
+	@printf "$(WHITE)=====================================$(RESET)\n\n"
 
 $(OBJ_DIR)/%.o: %.c
 	@mkdir -p $(dir $@)
@@ -60,12 +63,16 @@ $(OBJ_DIR)/%.o: %.c
 -include $(OBJS:.o=.d)
 
 clean:
-	rm -rf $(OBJ_DIR)
+	@rm -rf $(OBJ_DIR)
 	make clean -C $(LIBFT_DIR)
+	@printf "	   $(BOLD)$(YELLOW)\nCLEAN COMPLETE$(RESET)\n"
 
 fclean: clean
 	rm -f $(NAME)
 	make fclean -C $(LIBFT_DIR)
+	@printf "\n$(WHITE)=====================================\n$(RESET)"
+	@printf "	   $(BOLD)$(YELLOW)FCLEAN COMPLETE$(RESET)\n"
+	@printf "$(WHITE)=====================================$(RESET)\n\n"
 
 re: fclean all
 
@@ -77,3 +84,40 @@ leaksnoenv: $(NAME)
 	env -i valgrind --leak-check=full --show-leak-kinds=all --track-fds=yes \
  		--suppressions=readline.supp --track-origins=yes ./$(NAME)
 
+checknorm: 
+	@printf "\n$(CYAN)=====================================\n$(RESET)"
+	@printf "	   $(BOLD)CHECK NORM LIBFT$(RESET)\n"
+	@printf "$(CYAN)=====================================$(RESET)\n\n"
+	@norminette $(LIBFT_DIR)
+	@printf "\n$(CYAN)=====================================\n$(RESET)"
+	@printf "	   $(BOLD)CHECK NORM INCLUDES$(RESET)\n"
+	@printf "$(CYAN)=====================================$(RESET)\n\n"
+	@norminette $(INC_PATH)
+	@printf "\n$(CYAN)=====================================\n$(RESET)"
+	@printf "	   $(BOLD)CHECK NORM SRCS$(RESET)\n"
+	@printf "	   $(BOLD)CHECK BUILT_IN$(RESET)\n"
+	@printf "$(CYAN)=====================================$(RESET)\n\n"
+	@norminette $(BUILT_IN_PATH)
+	@printf "\n$(CYAN)=====================================\n$(RESET)"
+	@printf "	   $(BOLD)CHECK NORM SRCS$(RESET)\n"
+	@printf "	   $(BOLD)CHECK EXEC$(RESET)\n"
+	@printf "$(CYAN)=====================================$(RESET)\n\n"
+	@norminette $(EXEC_PATH)
+	@printf "\n$(CYAN)=====================================\n$(RESET)"
+	@printf "	   $(BOLD)CHECK NORM SRCS$(RESET)\n"
+	@printf "	   $(BOLD)CHECK PARSING$(RESET)\n"
+	@printf "$(CYAN)=====================================$(RESET)\n\n"
+	@norminette $(PARSING_PATH)
+	@printf "\n$(CYAN)=====================================\n$(RESET)"
+	@printf "	   $(BOLD)CHECK NORM SRCS$(RESET)\n"
+	@printf "	   $(BOLD)CHECK UTILS$(RESET)\n"
+	@printf "$(CYAN)=====================================$(RESET)\n\n"
+	@norminette $(UTILS_PATH)
+	@printf "\n$(CYAN)=====================================\n$(RESET)"
+	@printf "	   $(BOLD)CHECK NORM SRCS$(RESET)\n"
+	@printf "	   $(BOLD)CHECK OTHERS$(RESET)\n"
+	@printf "$(CYAN)=====================================$(RESET)\n\n"
+	@norminette $(SRCS_PATH)/main.c
+	@norminette $(SRCS_PATH)/display.c
+
+.PHONY: clean fclean re leaks leaksnoenv checknorm
