@@ -65,10 +65,13 @@ $(OBJ_DIR)/%.o: %.c
 clean:
 	@rm -rf $(OBJ_DIR)
 	make clean -C $(LIBFT_DIR)
-	@printf "	   $(BOLD)$(YELLOW)\nCLEAN COMPLETE$(RESET)\n"
+	@printf "\n$(WHITE)=====================================\n$(RESET)"
+	@printf "	   $(BOLD)$(YELLOW)CLEAN COMPLETE$(RESET)\n"
+	@printf "$(WHITE)=====================================$(RESET)\n\n"
 
-fclean: clean
-	rm -f $(NAME)
+fclean: 
+	@rm -rf $(OBJ_DIR)
+	@rm -f $(NAME)
 	make fclean -C $(LIBFT_DIR)
 	@printf "\n$(WHITE)=====================================\n$(RESET)"
 	@printf "	   $(BOLD)$(YELLOW)FCLEAN COMPLETE$(RESET)\n"
