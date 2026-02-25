@@ -76,6 +76,12 @@ fclean: clean
 
 re: fclean all
 
+test: all
+	cd minishell_tester && bash tester
+
+testempty:	fclean
+	cd minishell_tester && bash tester
+
 leaks: $(NAME)
 	valgrind --leak-check=full --show-leak-kinds=all --track-fds=yes \
  		--suppressions=readline.supp --track-origins=yes ./$(NAME)
@@ -120,4 +126,4 @@ checknorm:
 	@norminette $(SRCS_PATH)/main.c
 	@norminette $(SRCS_PATH)/display.c
 
-.PHONY: clean fclean re leaks leaksnoenv checknorm
+.PHONY: clean fclean re leaks leaksnoenv checknorm test testempty
