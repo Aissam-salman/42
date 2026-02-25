@@ -3,10 +3,10 @@
 /*                                                        :::      ::::::::   */
 /*   minishell.h                                        :+:      :+:    :+:   */
 /*                                                    +:+ +:+         +:+     */
-/*   By: alamjada <alamjada@student.42.fr>          +#+  +:+       +#+        */
+/*   By: salman <salman@student.42.fr>              +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2026/02/19 20:06:40 by alamjada          #+#    #+#             */
-/*   Updated: 2026/02/21 15:05:37 by alamjada         ###   ########.fr       */
+/*   Updated: 2026/02/25 20:23:08 by salman           ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -29,13 +29,16 @@
 // ── UTILS ───────────────────────────────────────────
 # include "utils.h"
 
+// ── DEBUG ───────────────────────────────────────────
+#include "debug.h"
+
 // PRODUITS IMPORTES
 # include <errno.h>
 # include <fcntl.h>
+# include <stdio.h>
 # include <readline/history.h>
 # include <readline/readline.h>
 # include <signal.h>
-# include <stdio.h>
 # include <stdlib.h>
 # include <sys/stat.h>
 # include <sys/wait.h>

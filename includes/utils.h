@@ -3,10 +3,10 @@
 /*                                                        :::      ::::::::   */
 /*   utils.h                                            :+:      :+:    :+:   */
 /*                                                    +:+ +:+         +:+     */
-/*   By: tibras <tibras@student.42.fr>              +#+  +:+       +#+        */
+/*   By: salman <salman@student.42.fr>              +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2026/02/19 13:20:04 by alamjada          #+#    #+#             */
-/*   Updated: 2026/02/24 09:10:44 by tibras           ###   ########.fr       */
+/*   Updated: 2026/02/25 20:13:14 by salman           ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -64,9 +64,6 @@ void	ft_heredoc_end(int pipefd[2], t_minishell *minishell, int mod,
 // UTILS/OUTPUT.C
 void	ft_env_print(t_env *head, int fd);
 void	ft_env_print_export_no_param(t_env *head, int fd);
-void	ft_cmd_print(t_cmd *head);
-void	ft_tokens_print(t_token *head);
-void	ft_type_print(t_token *token);
 //------
 
 // UTILS/ERRORS.C

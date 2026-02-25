@@ -4,7 +4,7 @@ Goal: make file ownership consistent (Parsing / Exec / Built-ins / Utils) and re
 
 ## Priority 1 (high confidence)
 
-### 1) `src/reformat.c` should disappear (temporary bucket)
+<!-- ### 1) `src/reformat.c` should disappear (temporary bucket)
 `reformat.c` currently contains command-list token assignment logic, not “reformat”.
 
 **Move these functions:**
@@ -22,11 +22,11 @@ Goal: make file ownership consistent (Parsing / Exec / Built-ins / Utils) and re
 
 **After move:**
 - Remove `src/reformat.c` from `SRCS` in `Makefile`.
-- Keep prototype `ft_token_affect` in `includes/utils.h` (or move to a dedicated `cmds.h` if you create one).
+- Keep prototype `ft_token_affect` in `includes/utils.h` (or move to a dedicated `cmds.h` if you create one). -->
 
 ---
 
-### 2) Move parser expansion/quotes helpers out of `utils/`
+<!-- ### 2) Move parser expansion/quotes helpers out of `utils/`
 `src/utils/parser_utils.c` is parsing logic (expansion + quotes), not generic utils.
 
 **Move file:**
@@ -47,11 +47,11 @@ Goal: make file ownership consistent (Parsing / Exec / Built-ins / Utils) and re
 
 **After move:**
 - Update `Makefile` path in `SRCS`.
-- Keep prototypes in `includes/parsing.h` (already partially aligned).
+- Keep prototypes in `includes/parsing.h` (already partially aligned). -->
 
 ---
 
-## Priority 2 (cleanup / consistency)
+<!-- ## Priority 2 (cleanup / consistency)
 
 ### 3) Split debug print functions from runtime env printing
 `src/utils/output.c` mixes production output and debugging dumps.
@@ -70,11 +70,11 @@ Goal: make file ownership consistent (Parsing / Exec / Built-ins / Utils) and re
 
 **Why:**
 - Reduces noise in runtime-oriented files.
-- Makes it easy to exclude debug code later if needed.
+- Makes it easy to exclude debug code later if needed. -->
 
 ---
 
-### 4) Optional: move shell signal setup near shell lifecycle
+<!-- ### 4) Optional: move shell signal setup near shell lifecycle
 `src/utils/signal_core.c` handles interactive shell signals (`setup_signal`).
 
 **Current functions:**
@@ -86,7 +86,7 @@ Goal: make file ownership consistent (Parsing / Exec / Built-ins / Utils) and re
 
 **Why:**
 - This is shell runtime behavior, not generic utility.
-- Heredoc has dedicated signal helpers already, so naming them side-by-side is clearer.
+- Heredoc has dedicated signal helpers already, so naming them side-by-side is clearer. -->
 
 ---
 

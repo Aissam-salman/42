@@ -18,23 +18,25 @@ LIBFT = $(LIBFT_DIR)/libft.a
 # ============== SUB-DIRECTORIES ===================
 
 PARSING_PATH = $(SRCS_PATH)/parsing
-EXEC_PATH = $(SRCS_PATH)/exec
+EXEC_PATH = $(SRCS_PATH)/core
 BUILT_IN_PATH = $(SRCS_PATH)/built_in
 UTILS_PATH = $(SRCS_PATH)/utils
 
 # ============== SRC-FILES ===================
 
-SKELETON_FILES = main.c display.c 
-PARSING_FILES = tokens.c cmds.c lexer.c lexer_utils.c parser.c check.c check2.c 
-EXEC_FILES = child_exec_utils.c child_exec.c cntrl.c exec.c handler.c wait.c
+SKELETON_FILES = main.c display.c
+PARSING_FILES = tokens.c cmds.c lexer.c lexer_utils.c parser.c check.c check2.c parser_utils.c
+EXEC_FILES = child_exec_utils.c child_exec.c cntrl.c exec.c handler.c wait.c signal_shell.c
 BUILT_IN_FILES = cd_utils.c  cd.c echo.c env.c exit.c export.c extra_bin.c is_built_in.c pwd.c unset.c
-UTILS_FILES = cmds_utils.c env_setup_utils.c env_setup.c errors.c heredoc_utils.c heredoc.c output.c parser_utils.c signal_core.c token_affect.c 
+UTILS_FILES = cmds_utils.c env_setup_utils.c env_setup.c errors.c heredoc_utils.c heredoc.c output.c  token_affect.c
+DEBUF_FILES = debug.c
 
 SRCS =	$(addprefix $(SRCS_PATH)/, $(SKELETON_FILES)) \
 		$(addprefix $(PARSING_PATH)/, $(PARSING_FILES)) \
 		$(addprefix $(EXEC_PATH)/, $(EXEC_FILES)) \
 		$(addprefix $(BUILT_IN_PATH)/, $(BUILT_IN_FILES)) \
-		$(addprefix $(UTILS_PATH)/, $(UTILS_FILES)) 
+		$(addprefix $(UTILS_PATH)/, $(UTILS_FILES)) \
+		$(addprefix $(UTILS_PATH)/, $(DEBUF_FILES))
 
 OBJ_DIR = objs
 OBJS = $(SRCS:%.c=$(OBJ_DIR)/%.o)
@@ -69,7 +71,7 @@ clean:
 	@printf "	   $(BOLD)$(YELLOW)CLEAN COMPLETE$(RESET)\n"
 	@printf "$(WHITE)=====================================$(RESET)\n\n"
 
-fclean: 
+fclean:
 	@rm -rf $(OBJ_DIR)
 	@rm -f $(NAME)
 	make fclean -C $(LIBFT_DIR)
@@ -93,7 +95,7 @@ leaksnoenv: $(NAME)
 	env -i valgrind --leak-check=full --show-leak-kinds=all --track-fds=yes \
  		--suppressions=readline.supp --track-origins=yes ./$(NAME)
 
-checknorm: 
+checknorm:
 	@printf "\n$(CYAN)=====================================\n$(RESET)"
 	@printf "	   $(BOLD)CHECK NORM LIBFT$(RESET)\n"
 	@printf "$(CYAN)=====================================$(RESET)\n\n"

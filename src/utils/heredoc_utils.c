@@ -43,8 +43,7 @@ int	ft_here_pipe(int pipefd[2])
 {
 	if (pipe(pipefd) == -1)
 	{
-		ft_error(NULL, GENERAL_ERROR, ERR_HEREDOC,
-			ERR_PIPE_FAIL);
+		ft_error(NULL, GENERAL_ERROR, ERR_HEREDOC, ERR_PIPE_FAIL);
 		return (GENERAL_ERROR);
 	}
 	return (SUCCESS);

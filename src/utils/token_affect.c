@@ -3,10 +3,10 @@
 /*                                                        :::      ::::::::   */
 /*   token_affect.c                                     :+:      :+:    :+:   */
 /*                                                    +:+ +:+         +:+     */
-/*   By: tibras <tibras@student.42.fr>              +#+  +:+       +#+        */
+/*   By: salman <salman@student.42.fr>              +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2026/02/24 15:38:18 by tibras            #+#    #+#             */
-/*   Updated: 2026/02/24 15:38:26 by tibras           ###   ########.fr       */
+/*   Updated: 2026/02/25 20:10:21 by salman           ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -71,5 +71,6 @@ int	ft_token_affect(t_minishell *minishell, t_cmd *cmd, t_token **token_ptr,
 	else if (token->type == IN_DCHEVRON)
 		if (ft_dchevron_treat(minishell, token, cmd, token_ptr) != SUCCESS)
 			return (ERR_SYNTAX);
+	(void)next;
 	return (SUCCESS);
 }
