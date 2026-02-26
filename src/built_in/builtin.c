@@ -57,3 +57,11 @@ void	run_built_in(t_cmd *cmd, t_minishell *minishell)
 	else if (ft_strcmp(str, ":") == 0)
 		ft_extra_bin(minishell, 0);
 }
+
+void	ft_extra_bin(t_minishell *minishell, int mod)
+{
+	if (mod == 0)
+		minishell->exit_status = 0;
+	if (mod == 1)
+		minishell->exit_status = 1;
+}

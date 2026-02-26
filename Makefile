@@ -25,18 +25,21 @@ UTILS_PATH = $(SRCS_PATH)/utils
 # ============== SRC-FILES ===================
 
 SKELETON_FILES = main.c display.c
-PARSING_FILES = tokens.c cmds.c lexer.c lexer_utils.c parser.c check.c check2.c parser_utils.c
-EXEC_FILES = child_exec_utils.c child_exec.c cntrl.c exec.c handler.c wait.c signal_shell.c
-BUILT_IN_FILES = cd_utils.c  cd.c echo.c env.c exit.c export.c extra_bin.c is_built_in.c pwd.c unset.c
-UTILS_FILES = cmds_utils.c env_setup_utils.c env_setup.c errors.c heredoc_utils.c heredoc.c output.c  token_affect.c
-DEBUF_FILES = debug.c
+PARSING_FILES = token.c token_dispatch.c cmds.c lexer.c lexer_utils.c \
+	parser.c syntax_check.c path_resolve.c expander.c
+EXEC_FILES = child.c child_utils.c redir.c exec.c pipe_handler.c \
+	wait.c signal.c heredoc.c heredoc_utils.c
+BUILT_IN_FILES = builtin.c cd.c cd_utils.c echo.c env.c exit.c \
+	export.c pwd.c unset.c
+UTILS_FILES = cmd_list.c env_setup.c env_print.c error.c
+DEBUG_FILES = debug.c
 
 SRCS =	$(addprefix $(SRCS_PATH)/, $(SKELETON_FILES)) \
 		$(addprefix $(PARSING_PATH)/, $(PARSING_FILES)) \
 		$(addprefix $(EXEC_PATH)/, $(EXEC_FILES)) \
 		$(addprefix $(BUILT_IN_PATH)/, $(BUILT_IN_FILES)) \
 		$(addprefix $(UTILS_PATH)/, $(UTILS_FILES)) \
-		$(addprefix $(UTILS_PATH)/, $(DEBUF_FILES))
+		$(addprefix $(UTILS_PATH)/, $(DEBUG_FILES))
 
 OBJ_DIR = objs
 OBJS = $(SRCS:%.c=$(OBJ_DIR)/%.o)

@@ -13,6 +13,28 @@
 #include "errors.h"
 #include "minishell.h"
 
+static int	ft_fill_env(t_minishell *minishell, t_env *new, char *str)
+{
+	char	*separator;
+
+	separator = ft_strchr(str, '=');
+	if (separator)
+	{
+		new->name = ft_substr_gc(str, 0, separator - str, &minishell->gc);
+		new->content = ft_strdup_gc(separator + 1, &minishell->gc);
+		if (!new->name || !new->content)
+			return (GENERAL_ERROR);
+	}
+	else
+	{
+		new->name = ft_strdup_gc(str, &minishell->gc);
+		new->content = NULL;
+		if (!new->name)
+			return (GENERAL_ERROR);
+	}
+	return (SUCCESS);
+}
+
 t_env	*ft_env_new(t_minishell *minishell, char *str)
 {
 	t_env	*new;
