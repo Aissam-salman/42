@@ -3,10 +3,10 @@
 /*                                                        :::      ::::::::   */
 /*   output.c                                           :+:      :+:    :+:   */
 /*                                                    +:+ +:+         +:+     */
-/*   By: salman <salman@student.42.fr>              +#+  +:+       +#+        */
+/*   By: tibras <tibras@student.42.fr>              +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2026/02/06 13:40:37 by tibras            #+#    #+#             */
-/*   Updated: 2026/02/25 20:06:02 by salman           ###   ########.fr       */
+/*   Updated: 2026/02/26 09:01:48 by tibras           ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -35,7 +35,11 @@ void	ft_env_print_export_no_param(t_env *head, int fd)
 		ft_putstr_fd(head->name, fd);
 		ft_putstr_fd("=", fd);
 		if (head->content)
+		{
+			ft_putstr_fd("\"", fd);
 			ft_putstr_fd(head->content, fd);
+			ft_putstr_fd("\"", fd);
+		}
 		ft_putstr_fd("\n", fd);
 		head = head->next;
 	}
