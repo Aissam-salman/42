@@ -13,15 +13,6 @@
 #include "errors.h"
 #include "minishell.h"
 
-t_env	*ft_env_last(t_env *head_env)
-{
-	if (!head_env)
-		return (NULL);
-	while (head_env->next)
-		head_env = head_env->next;
-	return (head_env);
-}
-
 t_env	*ft_env_new(t_minishell *minishell, char *str)
 {
 	t_env	*new;
@@ -37,24 +28,15 @@ t_env	*ft_env_new(t_minishell *minishell, char *str)
 		ft_error(NULL, MALLOC_FAIL, ERR_MALLOC_ENV, NULL);
 		return (NULL);
 	}
-	new->next = NULL;
 	return (new);
 }
 
-// AJOUTE LE NOEUD ENV A LA LISTE
+// AJOUTE LE NOEUD ENV A LA LISTE (generic ft_lstadd_back)
 int	ft_env_add(t_minishell *minishell, t_env *new_env)
 {
-	t_env	*last;
-
 	if (!minishell || !new_env)
 		return (GENERAL_ERROR);
-	if (!minishell->head_env)
-	{
-		minishell->head_env = new_env;
-		return (SUCCESS);
-	}
-	last = ft_env_last(minishell->head_env);
-	last->next = new_env;
+	ft_lstadd_back((t_list **)&minishell->head_env, (t_list *)new_env);
 	return (SUCCESS);
 }
 
@@ -65,7 +47,7 @@ t_env	*ft_env_find(t_env *head_env, char *to_find)
 	{
 		if (ft_strcmp(head_env->name, to_find) == 0)
 			return (head_env);
-		head_env = head_env->next;
+		head_env = (t_env *)head_env->node.next;
 	}
 	return (NULL);
 }

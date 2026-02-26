@@ -14,25 +14,7 @@
 
 int	ft_tokens_count(t_token *head)
 {
-	int	i;
-
-	i = 0;
-	while (head)
-	{
-		i++;
-		head = head->next;
-	}
-	return (i);
-}
-
-// RECUPERE LE DERNIER TOKEN
-t_token	*ft_token_last(t_token *token)
-{
-	if (!token)
-		return (NULL);
-	while (token->next)
-		token = token->next;
-	return (token);
+	return (ft_lstsize((t_list *)head));
 }
 
 // CREATION DU TOKEN A PARTIR DU BUFFER
@@ -47,25 +29,16 @@ t_token	*ft_token_create(t_minishell *minishell, char *buffer)
 	if (!new_token->str)
 		return (NULL);
 	new_token->type = DEFAULT;
-	new_token->next = NULL;
 	ft_bzero(buffer, ft_strlen(buffer));
 	return (new_token);
 }
 
-// AJOUT DU TOKEN A LA LISTE CHAINEE *head_token
+// AJOUT DU TOKEN A LA LISTE CHAINEE *head_token (generic ft_lstadd_back)
 int	ft_token_add(t_minishell *minishell, t_token *to_add)
 {
-	t_token	*last;
-
 	if (!minishell || !to_add)
 		return (GENERAL_ERROR);
-	if (!minishell->head_token)
-	{
-		minishell->head_token = to_add;
-		return (SUCCESS);
-	}
-	last = ft_token_last(minishell->head_token);
-	last->next = to_add;
+	ft_lstadd_back((t_list **)&minishell->head_token, (t_list *)to_add);
 	return (SUCCESS);
 }
 
@@ -75,7 +48,7 @@ int	ft_find_token(t_types type, t_token *head)
 	{
 		if (head->type == type)
 			return (1);
-		head = head->next;
+		head = (t_token *)head->node.next;
 	}
 	return (0);
 }

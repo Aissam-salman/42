@@ -3,10 +3,10 @@
 /*                                                        :::      ::::::::   */
 /*   struct.h                                           :+:      :+:    :+:   */
 /*                                                    +:+ +:+         +:+     */
-/*   By: alamjada <alamjada@student.42.fr>          +#+  +:+       +#+        */
+/*   By: tibras <tibras@student.42.fr>              +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2026/02/19 20:49:28 by alamjada          #+#    #+#             */
-/*   Updated: 2026/02/19 22:00:58 by alamjada         ###   ########.fr       */
+/*   Updated: 2026/02/26 09:37:15 by tibras           ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -43,28 +43,28 @@ typedef enum e_state
 // STRUCTURE POUR CMD
 typedef struct s_cmd
 {
+	t_list			node;
 	char			*path;
 	char			**args;
 	int				infd;
 	int				outfd;
 	int				error_file;
-	struct s_cmd	*next;
 }					t_cmd;
 
 // STRUCTURE POUR UN ELEMENT
 typedef struct s_token
 {
+	t_list			node;
 	char			*str;
 	t_types			type;
-	struct s_token	*next;
 	char			*path;
 }					t_token;
 
 typedef struct s_env
 {
+	t_list			node;
 	char			*name;
 	char			*content;
-	struct s_env	*next;
 }					t_env;
 
 // STRUCTURE GLOBALE POUR LE MINISHELL

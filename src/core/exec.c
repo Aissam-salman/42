@@ -6,7 +6,7 @@
 /*   By: tibras <tibras@student.42.fr>              +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2026/02/10 17:17:28 by tibras            #+#    #+#             */
-/*   Updated: 2026/02/24 09:11:27 by tibras           ###   ########.fr       */
+/*   Updated: 2026/02/26 10:11:21 by tibras           ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -55,7 +55,7 @@ void	ft_ex(t_minishell *minishell, int size_cmd, int pipe_fd[2], int *pids)
 				child_process(minishell, cmd, child, pipe_fd);
 			parent_process(&child->prev_pipe, pipe_fd);
 		}
-		cmd = cmd->next;
+		cmd = (t_cmd *)cmd->node.next;
 	}
 	if (child->prev_pipe != -1)
 		close(child->prev_pipe);

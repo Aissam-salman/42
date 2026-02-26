@@ -6,7 +6,7 @@
 /*   By: tibras <tibras@student.42.fr>              +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2026/02/10 15:49:08 by tibras            #+#    #+#             */
-/*   Updated: 2026/02/19 21:45:14 by alamjada         ###   ########.fr       */
+/*   Updated: 2026/02/26 10:11:21 by tibras           ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -37,7 +37,7 @@ void	ft_open_error(t_token *token, t_cmd *cmd, t_minishell *minishell)
 {
 	cmd->error_file = 1;
 	ft_putstr_fd(ERR_SHELL_PFX, STDERR_FILENO);
-	perror(token->next->str);
+	perror(((t_token *)token->node.next)->str);
 	if (!ft_find_token(PIPE, token))
 		minishell->exit_status = GENERAL_ERROR;
 }
@@ -46,13 +46,13 @@ int	ft_redirection_handler(t_minishell *minishell, t_cmd *cmd, t_token *token)
 {
 	int	fd;
 
-	if (token->next == NULL)
+	if (token->node.next == NULL)
 		return (GENERAL_ERROR);
 	if (cmd->error_file)
 		return (SUCCESS);
 	if (token->type == IN_DCHEVRON)
 		return (ft_heredoc_handle(minishell, cmd, token), 0);
-	fd = ft_open(token->next->str, token->type);
+	fd = ft_open(((t_token *)token->node.next)->str, token->type);
 	if (fd == -1)
 		ft_open_error(token, cmd, minishell);
 	if (fd > 2 && token->type == IN_CHEVRON)

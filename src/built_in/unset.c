@@ -6,7 +6,7 @@
 /*   By: tibras <tibras@student.42.fr>              +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2026/02/13 20:42:27 by alamjada          #+#    #+#             */
-/*   Updated: 2026/02/21 17:37:45 by alamjada         ###   ########.fr       */
+/*   Updated: 2026/02/26 09:40:31 by tibras           ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -24,17 +24,17 @@ void	ft_env_delone(t_env **head_env, char *target_name)
 		if (ft_strcmp(head->name, target_name) == 0 && ft_strcmp(head->name,
 				(*head_env)->name) == 0)
 		{
-			*head_env = head->next;
-			head->next = NULL;
+			*head_env = (t_env *)head->node.next;
+			head->node.next = NULL;
 			return ;
 		}
 		else if (ft_strcmp(head->name, target_name) == 0)
 		{
-			prev->next = head->next;
+			prev->node.next = head->node.next;
 			return ;
 		}
 		prev = head;
-		head = head->next;
+		head = (t_env *)head->node.next;
 	}
 }
 

@@ -6,7 +6,7 @@
 /*   By: tibras <tibras@student.42.fr>              +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2026/02/09 17:34:00 by tibras            #+#    #+#             */
-/*   Updated: 2026/02/24 09:20:27 by tibras           ###   ########.fr       */
+/*   Updated: 2026/02/26 10:11:21 by tibras           ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -24,7 +24,7 @@ int	ft_token_word_count(t_token *current)
 			return (count);
 		else if (current->type != GARBAGE)
 			count++;
-		current = current->next;
+		current = (t_token *)current->node.next;
 	}
 	return (count);
 }
@@ -60,7 +60,7 @@ static int	ft_cmd_fill(t_minishell *minishell, t_cmd *cmd, t_token **token)
 		if (ft_token_affect(minishell, cmd, token, &i))
 			return (GENERAL_ERROR);
 		if (*token)
-			*token = (*token)->next;
+			*token = (t_token *)(*token)->node.next;
 	}
 	cmd->args[i] = NULL;
 	if (!cmd->path)
@@ -68,7 +68,7 @@ static int	ft_cmd_fill(t_minishell *minishell, t_cmd *cmd, t_token **token)
 	if (cmd->args[0] && cmd->args[0][0])
 		ft_cmd_add(minishell, cmd);
 	if (*token)
-		*token = (*token)->next;
+		*token = (t_token *)(*token)->node.next;
 	return (SUCCESS);
 }
 

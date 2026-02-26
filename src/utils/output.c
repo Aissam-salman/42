@@ -23,7 +23,7 @@ void	ft_env_print(t_env *head, int fd)
 			ft_putstr_fd(head->content, fd);
 			ft_putstr_fd("\n", fd);
 		}
-		head = head->next;
+		head = (t_env *)head->node.next;
 	}
 }
 
@@ -41,6 +41,6 @@ void	ft_env_print_export_no_param(t_env *head, int fd)
 			ft_putstr_fd("\"", fd);
 		}
 		ft_putstr_fd("\n", fd);
-		head = head->next;
+		head = (t_env *)head->node.next;
 	}
 }

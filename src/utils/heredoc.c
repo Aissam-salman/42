@@ -6,7 +6,7 @@
 /*   By: tibras <tibras@student.42.fr>              +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2026/02/13 15:04:28 by tibras            #+#    #+#             */
-/*   Updated: 2026/02/23 12:19:20 by alamjada         ###   ########.fr       */
+/*   Updated: 2026/02/26 10:11:21 by tibras           ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -50,7 +50,7 @@ t_token	*ft_heredoc_find_last(t_token *token)
 	{
 		if (token->type == IN_DCHEVRON)
 			last = token;
-		token = token->next;
+		token = (t_token *)token->node.next;
 	}
 	return (last);
 }
@@ -61,7 +61,7 @@ void	ft_heredoc_handle(t_minishell *minishell, t_cmd *cmd, t_token *token)
 
 	last = ft_heredoc_find_last(token);
 	if (token == last)
-		ft_heredoc(minishell, cmd, token->next, 1);
+		ft_heredoc(minishell, cmd, (t_token *)token->node.next, 1);
 	else
-		ft_heredoc(minishell, cmd, token->next, 0);
+		ft_heredoc(minishell, cmd, (t_token *)token->node.next, 0);
 }

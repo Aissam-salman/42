@@ -3,10 +3,10 @@
 /*                                                        :::      ::::::::   */
 /*   lexer.c                                            :+:      :+:    :+:   */
 /*                                                    +:+ +:+         +:+     */
-/*   By: alamjada <alamjada@student.42.fr>          +#+  +:+       +#+        */
+/*   By: tibras <tibras@student.42.fr>              +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2026/02/21 19:04:22 by alamjada          #+#    #+#             */
-/*   Updated: 2026/02/21 19:04:29 by alamjada         ###   ########.fr       */
+/*   Updated: 2026/02/26 09:39:16 by tibras           ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -100,7 +100,7 @@ void	ft_type_affect(t_minishell *minishell)
 		}
 		else
 			current->type = WORD;
-		current = current->next;
+		current = (t_token *)current->node.next;
 	}
 }
 

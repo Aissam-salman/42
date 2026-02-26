@@ -3,10 +3,10 @@
 /*                                                        :::      ::::::::   */
 /*   debug.c                                            :+:      :+:    :+:   */
 /*                                                    +:+ +:+         +:+     */
-/*   By: salman <salman@student.42.fr>              +#+  +:+       +#+        */
+/*   By: tibras <tibras@student.42.fr>              +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2026/02/25 20:01:29 by salman            #+#    #+#             */
-/*   Updated: 2026/02/25 20:05:46 by salman           ###   ########.fr       */
+/*   Updated: 2026/02/26 09:40:30 by tibras           ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -30,7 +30,7 @@ void	ft_cmd_print(t_cmd *head)
 			ft_printf("[ARGV[%d] = %s]\n", i - 1, current->args[i - 1]);
 		ft_printf("|[OUTFILE = %d || INFILE = %d]|\n", current->outfd,
 			current->infd);
-		current = current->next;
+		current = (t_cmd *)current->node.next;
 	}
 }
 
@@ -44,7 +44,7 @@ void	ft_tokens_print(t_token *head)
 	{
 		ft_printf("CONTENT TOKEN = %s\n", current->str);
 		ft_type_print(current);
-		current = current->next;
+		current = (t_token *)current->node.next;
 	}
 }
 
