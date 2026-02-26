@@ -28,6 +28,8 @@ void	ft_exec_only_built_in(t_minishell *minishell, t_cmd *cmd)
 	saved_stdout = dup(STDOUT_FILENO);
 	if (cmd->outfd != STDOUT_FILENO)
 		dup2(cmd->outfd, STDOUT_FILENO);
+	if (ft_strcmp(cmd->args[0], "exit") == 0)
+		close(saved_stdout);
 	run_built_in(cmd, minishell);
 	dup2(saved_stdout, STDOUT_FILENO);
 	close(saved_stdout);
