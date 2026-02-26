@@ -6,7 +6,7 @@
 /*   By: tibras <tibras@student.42.fr>              +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2026/02/12 20:27:53 by fardeau           #+#    #+#             */
-/*   Updated: 2026/02/23 12:59:22 by tibras           ###   ########.fr       */
+/*   Updated: 2026/02/26 12:20:06 by tibras           ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -59,7 +59,7 @@ int	ft_export(t_minishell *minishell, int fd, char **args)
 	int	i;
 
 	if (!args || !*args || !args[1])
-		ft_env_print_export_no_param(minishell->head_env, fd);
+		ft_export_null(minishell, fd);
 	else if (!args[1][0])
 		return (ft_error(minishell, GENERAL_ERROR, ERR_EXPORT, ERR_EMPTY_ID));
 	i = 1;
