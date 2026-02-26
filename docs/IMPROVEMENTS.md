@@ -158,7 +158,7 @@ Start with **Environment** and **Built-ins**. Without them, you cannot properly 
 - **`ft_quotes_handle`**:
     - **Buffer Limit:** uses `BUFFER_SIZE` (likely 4096 or similar). A large variable expansion will crash or truncate. needs dynamic allocation.
     - **Exit Status:** Uses `GENERAL_ERROR` macro for `$?` expansion. MUST use `minishell->exit_status`.
-    - **Forbidden:** Uses `getenv` inside `ft_expend`.
+    - **Forbidden:** Uses `getenv` inside `ft_expand`.
 - **`checker_token`**:
     - Iterates and handles tokens but structure is a bit loose.
     - `handle_redirection` checks validation but doesn't seem to prepare execution fully.
