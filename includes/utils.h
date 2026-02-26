@@ -6,7 +6,7 @@
 /*   By: tibras <tibras@student.42.fr>              +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2026/02/19 13:20:04 by alamjada          #+#    #+#             */
-/*   Updated: 2026/02/26 12:57:08 by tibras           ###   ########.fr       */
+/*   Updated: 2026/02/26 13:06:07 by tibras           ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -36,7 +36,7 @@ int		ft_env_setup(t_minishell *minishell, char **envp);
 
 // UTILS/ENV_PRINT.C
 void	ft_env_print(t_env *head, int fd);
-void	ft_export_print(t_env *head, int fd);
+void	ft_export_print(t_env **arr, int env_size, int fd);
 void	ft_export_null(t_minishell *minishell, int fd);
 
 // UTILS/ERROR.C
@@ -48,6 +48,6 @@ void	signal_callback_handler(int sig);
 void	setup_signal(void);
 
 // UTILS/EXPORT_UTILS.C
-void	ft_export_sort(t_minishell *minishell, t_env *head_env, t_list *gc, int fd);
+void	ft_export_sort(t_env *head_env, t_list *gc, int fd);
 
 #endif

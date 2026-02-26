@@ -6,7 +6,7 @@
 /*   By: tibras <tibras@student.42.fr>              +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2026/02/06 13:40:37 by tibras            #+#    #+#             */
-/*   Updated: 2026/02/26 12:57:33 by tibras           ###   ########.fr       */
+/*   Updated: 2026/02/26 13:07:13 by tibras           ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -27,19 +27,22 @@ void	ft_env_print(t_env *head, int fd)
 	}
 }
 
-void	ft_export_print(t_env *head, int fd)
+void	ft_export_print(t_env **arr, int env_size, int fd)
 {
-	while (head)
+	int i;
+
+	i = 0;
+	while (i < env_size)
 	{
 		ft_putstr_fd("export ", fd);
-		ft_putstr_fd(head->name, fd);
+		ft_putstr_fd(arr[i]->name, fd);
 		ft_putstr_fd("=", fd);
 		ft_putchar_fd('\"', fd);
-		if (head->content)
-			ft_putstr_fd(head->content, fd);
+		if (arr[i]->content)
+			ft_putstr_fd(arr[i]->content, fd);
 		ft_putchar_fd('\"', fd);
 		ft_putstr_fd("\n", fd);
-		head = (t_env *)head->node.next;
+		i++;
 	}
 }
 
@@ -48,6 +51,6 @@ void	ft_export_null(t_minishell *minishell, int fd)
 	t_list *gc_export;
 
 	gc_export = NULL;
-	ft_export_sort(minishell, minishell->head_env, gc_export, fd);
+	ft_export_sort(minishell->head_env, gc_export, fd);
 	ft_gc_free_all(&gc_export);
 }

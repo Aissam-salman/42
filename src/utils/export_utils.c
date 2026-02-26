@@ -6,7 +6,7 @@
 /*   By: tibras <tibras@student.42.fr>              +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2026/02/26 09:03:05 by tibras            #+#    #+#             */
-/*   Updated: 2026/02/26 12:56:43 by tibras           ###   ########.fr       */
+/*   Updated: 2026/02/26 13:05:53 by tibras           ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -72,12 +72,11 @@ static t_env **ft_export_duplicate(t_env *head_env, t_list *gc, int env_size)
 }
 
 // ON DOIT TRIER UNE LISTE CHAINEE PAR ORDRE ALPHABETIQUE EN FONCTION DE KEY
-void	ft_export_sort(t_minishell *minishell, t_env *head_env, t_list *gc, int fd)
+void	ft_export_sort(t_env *head_env, t_list *gc, int fd)
 {
 	int env_size;
 	t_env **arr;
 	
-	(void)minishell;
 	if (!head_env)
 		return;
 	env_size = ft_lstsize((t_list *)head_env);
@@ -85,5 +84,5 @@ void	ft_export_sort(t_minishell *minishell, t_env *head_env, t_list *gc, int fd)
 		return;
 	arr = ft_export_duplicate(head_env, gc, env_size);
 	ft_export_arr_qsort(arr, env_size);
-	ft_export_print(head_env, fd);
+	ft_export_print(arr, env_size, fd);
 }
