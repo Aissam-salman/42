@@ -3,10 +3,10 @@
 /*                                                        :::      ::::::::   */
 /*   minishell.h                                        :+:      :+:    :+:   */
 /*                                                    +:+ +:+         +:+     */
-/*   By: salman <salman@student.42.fr>              +#+  +:+       +#+        */
+/*   By: tibras <tibras@student.42.fr>              +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2026/02/19 20:06:40 by alamjada          #+#    #+#             */
-/*   Updated: 2026/02/25 20:23:08 by salman           ###   ########.fr       */
+/*   Updated: 2026/02/26 12:02:45 by tibras           ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -30,7 +30,7 @@
 # include "utils.h"
 
 // ── DEBUG ───────────────────────────────────────────
-#include "debug.h"
+# include "debug.h"
 
 // PRODUITS IMPORTES
 # include <errno.h>

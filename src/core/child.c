@@ -15,9 +15,7 @@
 void	ft_exec_built_in(t_cmd *cmd, t_minishell *minishell)
 {
 	run_built_in(cmd, minishell);
-	ft_gc_free_all(&minishell->gc);
-	rl_clear_history();
-	exit(SUCCESS);
+	ft_exit(minishell, SUCCESS, NULL);
 }
 
 void	ft_exec_not_xok(t_cmd *cmd, t_minishell *minishell)
@@ -50,7 +48,7 @@ void	close_pipe_and_exec(t_cmd *cmd, t_minishell *minishell, int pipe_fd[2])
 	close(pipe_fd[0]);
 	close(pipe_fd[1]);
 	if (cmd->outfd == -1 || cmd->infd == -1 || cmd->error_file == 1)
-		exit(GENERAL_ERROR);
+		ft_exit(minishell, GENERAL_ERROR, NULL);
 	if (is_built_in(cmd))
 		ft_exec_built_in(cmd, minishell);
 	if (!cmd->path)

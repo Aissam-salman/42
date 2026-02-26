@@ -6,7 +6,7 @@
 /*   By: tibras <tibras@student.42.fr>              +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2026/02/13 15:04:28 by tibras            #+#    #+#             */
-/*   Updated: 2026/02/26 10:11:21 by tibras           ###   ########.fr       */
+/*   Updated: 2026/02/26 12:01:04 by tibras           ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -25,7 +25,7 @@ void	ft_heredoc(t_minishell *minishell, t_cmd *cmd, t_token *token, int mod)
 	while (1)
 	{
 		line = readline("> ");
-		if (!line && ft_signal_here_ctrld(saved_stdin, token))
+		if (!line && !ft_signal_here_ctrld(saved_stdin, token))
 			break ;
 		if (g_signal_glob == SIGINT && ft_signal_here_ctrlc(saved_stdin, line))
 			break ;

@@ -57,13 +57,9 @@ void	ft_buildin_exit(t_minishell *minishell, char **args)
 	else if (ft_atoi_safe(args[1], &code) == GENERAL_ERROR)
 	{
 		ft_error(minishell, 2, args[1], ERR_NUMERIC_ARG);
-		rl_clear_history();
-		ft_gc_free_all(&minishell->gc);
-		exit(2);
+		ft_exit(minishell, 2, NULL);
 	}
 	else if (i == 1)
 		code = minishell->exit_status;
-	ft_gc_free_all(&minishell->gc);
-	rl_clear_history();
-	exit(code % 256);
+	ft_exit(minishell, code % 256, NULL);
 }
