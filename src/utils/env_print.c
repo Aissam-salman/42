@@ -29,7 +29,7 @@ void	ft_env_print(t_env *head, int fd)
 
 void	ft_export_print(t_env **arr, int env_size, int fd)
 {
-	int i;
+	int	i;
 
 	i = 0;
 	while (i < env_size)
