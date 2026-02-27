@@ -3,10 +3,10 @@
 /*                                                        :::      ::::::::   */
 /*   child.c                                            :+:      :+:    :+:   */
 /*                                                    +:+ +:+         +:+     */
-/*   By: tibras <tibras@student.42.fr>              +#+  +:+       +#+        */
+/*   By: salman <salman@student.42.fr>              +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2026/02/13 18:31:47 by alamjada          #+#    #+#             */
-/*   Updated: 2026/02/27 11:32:46 by tibras           ###   ########.fr       */
+/*   Updated: 2026/02/27 19:27:59 by salman           ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -56,6 +56,8 @@ void	close_pipe_and_exec(t_cmd *cmd, t_minishell *minishell, int pipe_fd[2])
 		ft_exit(minishell, GENERAL_ERROR, NULL);
 	if (is_built_in(cmd))
 		ft_exec_built_in(cmd, minishell);
+	if (!cmd->args[0])
+		ft_exit(minishell, SUCCESS, NULL);
 	if (!cmd->path)
 		ft_exit_cmd(minishell, CMD_NOT_FOUND, cmd->args[0],
 			ERR_CMD_NOT_FOUND);

@@ -3,10 +3,10 @@
 /*                                                        :::      ::::::::   */
 /*   token_dispatch.c                                   :+:      :+:    :+:   */
 /*                                                    +:+ +:+         +:+     */
-/*   By: alamjada <alamjada@student.42.fr>          +#+  +:+       +#+        */
+/*   By: salman <salman@student.42.fr>              +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2026/02/24 15:38:18 by tibras            #+#    #+#             */
-/*   Updated: 2026/02/27 13:20:31 by alamjada         ###   ########.fr       */
+/*   Updated: 2026/02/27 19:38:46 by salman           ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -22,6 +22,8 @@ int	ft_dchevron_treat(t_minishell *minishell, t_token *token, t_cmd *cmd,
 		if (token->node.next)
 			((t_token *)token->node.next)->type = WORD;
 		ft_heredoc_handle(minishell, cmd, token);
+		if (minishell->exit_status == 130)
+			return (GENERAL_ERROR);
 		*token_ptr = (t_token *)token->node.next;
 	}
 	return (SUCCESS);

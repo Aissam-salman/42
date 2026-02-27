@@ -95,6 +95,9 @@ leaks: $(NAME)
 	valgrind --leak-check=full --show-leak-kinds=all --track-fds=yes \
  		--suppressions=readline.supp --track-origins=yes ./$(NAME)
 
+testleaks: $(NAME)
+	bash test_fd_leaks.sh
+
 leaksnoenv: $(NAME)
 	env -i valgrind --leak-check=full --show-leak-kinds=all --track-fds=yes \
  		--suppressions=readline.supp --track-origins=yes ./$(NAME)
@@ -135,4 +138,4 @@ checknorm:
 	@norminette $(SRCS_PATH)/main.c
 	@norminette $(SRCS_PATH)/display.c
 
-.PHONY: clean fclean re leaks leaksnoenv checknorm test testempty
+.PHONY: clean fclean re leaks leaksnoenv checknorm test testempty testleaks

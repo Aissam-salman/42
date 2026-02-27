@@ -3,10 +3,10 @@
 /*                                                        :::      ::::::::   */
 /*   cmds.c                                             :+:      :+:    :+:   */
 /*                                                    +:+ +:+         +:+     */
-/*   By: alamjada <alamjada@student.42.fr>          +#+  +:+       +#+        */
+/*   By: salman <salman@student.42.fr>              +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2026/02/09 17:34:00 by tibras            #+#    #+#             */
-/*   Updated: 2026/02/27 13:21:53 by alamjada         ###   ########.fr       */
+/*   Updated: 2026/02/27 19:38:46 by salman           ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -58,13 +58,7 @@ static int	ft_cmd_fill(t_minishell *minishell, t_cmd *cmd, t_token **token)
 	while (*token && (*token)->type != PIPE)
 	{
 		if (ft_token_affect(minishell, cmd, token, &i))
-		{
-			if (cmd->infd > 2)
-				close(cmd->infd);
-			if (cmd->outfd > 2)
-				close(cmd->outfd);
 			return (GENERAL_ERROR);
-		}
 		if (*token)
 			*token = (t_token *)(*token)->node.next;
 	}
@@ -75,10 +69,10 @@ static int	ft_cmd_fill(t_minishell *minishell, t_cmd *cmd, t_token **token)
 		ft_cmd_add(minishell, cmd);
 	else
 	{
-			if (cmd->infd > 2)
-				close(cmd->infd);
-			if (cmd->outfd > 2)
-				close(cmd->outfd);
+		if (cmd->infd > 2)
+			close(cmd->infd);
+		if (cmd->outfd > 2)
+			close(cmd->outfd);
 	}
 	if (*token)
 		*token = (t_token *)(*token)->node.next;

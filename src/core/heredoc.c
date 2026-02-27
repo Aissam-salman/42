@@ -3,37 +3,46 @@
 /*                                                        :::      ::::::::   */
 /*   heredoc.c                                          :+:      :+:    :+:   */
 /*                                                    +:+ +:+         +:+     */
-/*   By: fardeau <fardeau@student.42.fr>            +#+  +:+       +#+        */
+/*   By: salman <salman@student.42.fr>              +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2026/02/13 15:04:28 by tibras            #+#    #+#             */
-/*   Updated: 2026/02/27 17:01:19 by fardeau          ###   ########.fr       */
+/*   Updated: 2026/02/27 19:54:17 by salman           ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
 #include "minishell.h"
 
+static void	setup_heredoc_signal(void)
+{
+	struct sigaction	sa;
+
+	ft_bzero(&sa, sizeof(sa));
+	sa.sa_handler = ft_signal_heredoc_handler;
+	sa.sa_flags = 0;
+	sigemptyset(&sa.sa_mask);
+	sigaction(SIGINT, &sa, NULL);
+}
+
 void	ft_heredoc(t_minishell *minishell, t_cmd *cmd, t_token *token, int mod)
 {
 	char	*line;
 	int		pipefd[2];
-	int		saved_stdin;
 
 	if (ft_here_pipe(pipefd) == GENERAL_ERROR)
 		return ;
-	saved_stdin = dup(STDIN_FILENO);
-	signal(SIGINT, ft_signal_heredoc_handler);
+	setup_heredoc_signal();
 	while (1)
 	{
+		rl_done = 0;
 		line = readline("> ");
 		if (g_signal_glob == SIGINT)
 		{
-			ft_signal_here_ctrlc(pipefd, minishell, saved_stdin, line);
+			ft_signal_here_ctrlc(pipefd, minishell, line);
 			break ;
 		}
 		else if (!line)
 		{
-			close(saved_stdin);
-			ft_signal_here_ctrld(pipefd, minishell, token);
+			ft_signal_here_ctrld(token);
 			break ;
 		}
 		ft_gc_add_node(&minishell->gc, line);
@@ -43,7 +52,6 @@ void	ft_heredoc(t_minishell *minishell, t_cmd *cmd, t_token *token, int mod)
 		ft_putendl_fd(line, pipefd[1]);
 		line = NULL;
 	}
-	close(saved_stdin);
 	ft_heredoc_end(pipefd, minishell, mod, cmd);
 }
 
