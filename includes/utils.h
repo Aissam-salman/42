@@ -42,6 +42,7 @@ void	ft_export_null(t_minishell *minishell, int fd);
 // UTILS/ERROR.C
 int		ft_error(t_minishell *minishell, int error, char *str1, char *str2);
 void	ft_exit(t_minishell *minishell, int error, char *str);
+void	ft_exit_cmd(t_minishell *ms, int err, char *cmd, char *msg);
 
 // UTILS/SIGNAL_CORE.C
 void	signal_callback_handler(int sig);
