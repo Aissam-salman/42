@@ -6,7 +6,7 @@
 /*   By: fardeau <fardeau@student.42.fr>            +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2026/02/10 17:17:28 by tibras            #+#    #+#             */
-/*   Updated: 2026/02/27 18:00:41 by fardeau          ###   ########.fr       */
+/*   Updated: 2026/02/27 20:47:33 by fardeau          ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -87,7 +87,7 @@ void	ft_exec(t_minishell *minishell)
 	int	pipe_fd[2];
 	int	size_cmd;
 
-	size_cmd = ft_cmd_size(minishell->head_cmd);
+	size_cmd = ft_lstsize((t_list *)(minishell->head_cmd));
 	if (!size_cmd)
 		return ;
 	pids = ft_gc_malloc(sizeof(int) * size_cmd, &minishell->gc_line);

@@ -1,12 +1,12 @@
 /* ************************************************************************** */
 /*                                                                            */
 /*                                                        :::      ::::::::   */
-/*   cmds_utils.c                                       :+:      :+:    :+:   */
+/*   cmd_list.c                                         :+:      :+:    :+:   */
 /*                                                    +:+ +:+         +:+     */
-/*   By: tibras <tibras@student.42.fr>              +#+  +:+       +#+        */
+/*   By: fardeau <fardeau@student.42.fr>            +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2026/02/23 12:52:37 by tibras            #+#    #+#             */
-/*   Updated: 2026/02/26 09:38:09 by tibras           ###   ########.fr       */
+/*   Updated: 2026/02/27 20:47:18 by fardeau          ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -23,11 +23,6 @@ t_cmd	*ft_cmd_new(t_minishell *minishell)
 	new->infd = STDIN_FILENO;
 	new->outfd = STDOUT_FILENO;
 	return (new);
-}
-
-int	ft_cmd_size(t_cmd *cmd_head)
-{
-	return (ft_lstsize((t_list *)cmd_head));
 }
 
 int	ft_cmd_add(t_minishell *minishell, t_cmd *to_add)

@@ -6,7 +6,7 @@
 /*   By: fardeau <fardeau@student.42.fr>            +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2026/02/19 13:20:04 by alamjada          #+#    #+#             */
-/*   Updated: 2026/02/27 19:42:00 by fardeau          ###   ########.fr       */
+/*   Updated: 2026/02/27 20:47:37 by fardeau          ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -25,7 +25,6 @@ int		ft_find_token(t_types type, t_token *head);
 
 // UTILS/CMD_LIST.C
 int		ft_cmd_add(t_minishell *minishell, t_cmd *to_add);
-int		ft_cmd_size(t_cmd *cmd_head);
 t_cmd	*ft_cmd_new(t_minishell *minishell);
 
 // UTILS/ENV_SETUP.C

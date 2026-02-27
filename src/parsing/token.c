@@ -1,12 +1,12 @@
 /* ************************************************************************** */
 /*                                                                            */
 /*                                                        :::      ::::::::   */
-/*   tokens.c                                           :+:      :+:    :+:   */
+/*   token.c                                            :+:      :+:    :+:   */
 /*                                                    +:+ +:+         +:+     */
-/*   By: tibras <tibras@student.42.fr>              +#+  +:+       +#+        */
+/*   By: fardeau <fardeau@student.42.fr>            +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2026/02/13 14:14:33 by tibras            #+#    #+#             */
-/*   Updated: 2026/02/21 19:06:58 by alamjada         ###   ########.fr       */
+/*   Updated: 2026/02/27 20:12:08 by fardeau          ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -51,26 +51,4 @@ int	ft_find_token(t_types type, t_token *head)
 		head = (t_token *)head->node.next;
 	}
 	return (0);
-}
-
-void	ft_remove_garbage_tokens(t_minishell *minishell)
-{
-	t_token	*token;
-	t_token	*next;
-
-	token = minishell->head_token;
-	while (token)
-	{
-		next = (t_token *)token->node.next;
-		if (token->type == GARBAGE)
-		{
-			if (token->node.previous)
-				token->node.previous->next = token->node.next;
-			else
-				minishell->head_token = next;
-			if (token->node.next)
-				token->node.next->previous = token->node.previous;
-		}
-		token = next;
-	}
 }

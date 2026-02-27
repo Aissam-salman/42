@@ -6,7 +6,7 @@
 /*   By: fardeau <fardeau@student.42.fr>            +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2026/02/13 19:33:53 by alamjada          #+#    #+#             */
-/*   Updated: 2026/02/27 20:00:40 by fardeau          ###   ########.fr       */
+/*   Updated: 2026/02/27 20:45:48 by fardeau          ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -62,7 +62,6 @@ void	ft_echo(char **args)
 	while (args[i])
 	{
 		ft_write_safe(args[i], ft_strlen(args[i]));
-		// if ((args[i] && args[i + 1]) && args[i][0])
 		if (args[i] && args[i + 1])
 			ft_write_safe(" ", 1);
 		i++;
