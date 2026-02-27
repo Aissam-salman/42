@@ -3,10 +3,10 @@
 /*                                                        :::      ::::::::   */
 /*   builtin.c                                          :+:      :+:    :+:   */
 /*                                                    +:+ +:+         +:+     */
-/*   By: tibras <tibras@student.42.fr>              +#+  +:+       +#+        */
+/*   By: fardeau <fardeau@student.42.fr>            +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2026/02/14 14:15:59 by alamjada          #+#    #+#             */
-/*   Updated: 2026/02/27 09:41:20 by tibras           ###   ########.fr       */
+/*   Updated: 2026/02/27 22:01:32 by fardeau          ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -43,7 +43,7 @@ void	run_built_in(t_cmd *cmd, t_minishell *minishell)
 	else if (ft_strcmp(str, "export") == 0)
 		minishell->exit_status = ft_export(minishell, 1, cmd->args);
 	else if (ft_strcmp(str, "unset") == 0)
-		ft_unset(&minishell->head_env, cmd->args);
+		ft_unset(minishell, cmd->args);
 	else if (ft_strcmp(str, "env") == 0)
 		ft_env(minishell);
 	else if (ft_strcmp(str, "echo") == 0)

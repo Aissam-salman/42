@@ -3,10 +3,10 @@
 /*                                                        :::      ::::::::   */
 /*   built_ins.h                                        :+:      :+:    :+:   */
 /*                                                    +:+ +:+         +:+     */
-/*   By: tibras <tibras@student.42.fr>              +#+  +:+       +#+        */
+/*   By: fardeau <fardeau@student.42.fr>            +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2026/02/18 09:56:55 by tibras            #+#    #+#             */
-/*   Updated: 2026/02/26 11:20:03 by tibras           ###   ########.fr       */
+/*   Updated: 2026/02/27 22:01:39 by fardeau          ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -39,10 +39,12 @@ char	*ft_expand_home(t_minishell *minishell, char *path);
 int		ft_pwd(t_minishell *minishell);
 
 // BUILT_IN/EXPORT.C
+int		ft_env_format_check(char *str);
 int		ft_export(t_minishell *minishell, int fd, char **args);
 
 // BUILT_IN/UNSET.C
-void	ft_unset(t_env **head_env, char **args);
+void	ft_unset(t_minishell *minishell, char **args);
+// void	ft_unset(t_env **head_env, char **args);
 
 // BUILT_IN/ENV.C
 void	ft_env(t_minishell *minishell);

@@ -3,10 +3,10 @@
 /*                                                        :::      ::::::::   */
 /*   unset.c                                            :+:      :+:    :+:   */
 /*                                                    +:+ +:+         +:+     */
-/*   By: tibras <tibras@student.42.fr>              +#+  +:+       +#+        */
+/*   By: fardeau <fardeau@student.42.fr>            +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2026/02/13 20:42:27 by alamjada          #+#    #+#             */
-/*   Updated: 2026/02/26 09:40:31 by tibras           ###   ########.fr       */
+/*   Updated: 2026/02/27 22:02:42 by fardeau          ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -38,7 +38,7 @@ void	ft_env_delone(t_env **head_env, char *target_name)
 	}
 }
 
-void	ft_unset(t_env **head_env, char **args)
+void	ft_unset(t_minishell *minishell, char **args)
 {
 	int	i;
 
@@ -47,7 +47,12 @@ void	ft_unset(t_env **head_env, char **args)
 	i = 1;
 	while (args[i])
 	{
-		ft_env_delone(head_env, args[i]);
+		if (ft_env_format_check(args[i]) == SUCCESS)
+			ft_env_delone((t_env **)&minishell->head_env, args[i]);
+		else
+			ft_error(minishell, GENERAL_ERROR,
+				ft_strjoin_gc(ERR_EXPORT_PFX, args[i], &minishell->gc_tmp),
+				ERR_INVALID_ID);
 		i++;
 	}
 }
