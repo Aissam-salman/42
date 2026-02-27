@@ -3,10 +3,10 @@
 /*                                                        :::      ::::::::   */
 /*   heredoc_utils.c                                    :+:      :+:    :+:   */
 /*                                                    +:+ +:+         +:+     */
-/*   By: tibras <tibras@student.42.fr>              +#+  +:+       +#+        */
+/*   By: alamjada <alamjada@student.42.fr>          +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2026/02/23 12:16:51 by alamjada          #+#    #+#             */
-/*   Updated: 2026/02/26 11:59:02 by tibras           ###   ########.fr       */
+/*   Updated: 2026/02/27 12:31:21 by alamjada         ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -14,16 +14,16 @@
 
 void	ft_signal_heredoc_handler(int sig)
 {
-	(void)sig;
-	g_signal_glob = SIGINT;
+	g_signal_glob = sig;
 	write(1, "\n", 1);
 	close(STDIN_FILENO);
 }
 
-int	ft_signal_here_ctrld(int saved_stdin, t_token *token)
+int	ft_signal_here_ctrld(int pipefd[2],t_minishell *minishell, t_token *token)
 {
-	dup2(saved_stdin, STDIN_FILENO);
-	close(saved_stdin);
+	close(pipefd[0]);
+	close(pipefd[1]);
+	close_all_fds(minishell);
 	ft_putstr_fd("minishell: warning: here-document", 2);
 	ft_putstr_fd("delimited by end-of-file (wanted `", 2);
 	ft_putstr_fd(token->str, 2);
@@ -31,11 +31,15 @@ int	ft_signal_here_ctrld(int saved_stdin, t_token *token)
 	return (SUCCESS);
 }
 
-int	ft_signal_here_ctrlc(int saved_stdin, char *line)
+int	ft_signal_here_ctrlc(int pipefd[2], t_minishell *minishell, int saved_stdin, char *line)
 {
+	close(pipefd[0]);
+	close(pipefd[1]);
 	dup2(saved_stdin, STDIN_FILENO);
 	close(saved_stdin);
-	free(line);
+	close_all_fds(minishell);
+	if (line)
+		free(line);
 	return (SUCCESS);
 }
 

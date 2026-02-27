@@ -32,29 +32,6 @@ int	ft_cd_back(t_minishell *minishell, char *old_pwd)
 	return (SUCCESS);
 }
 
-char	*ft_expand_home(t_minishell *minishell, char *path)
-{
-	t_env	*tmp;
-	char	*new_path;
-
-	if (!path)
-		return (NULL);
-	if (path[0] == '~')
-	{
-		tmp = ft_env_find(minishell->head_env, "HOME");
-		if (!tmp)
-			return (NULL);
-		new_path = ft_strjoin_gc(tmp->content, "/", &minishell->gc);
-		if (!new_path)
-			return (NULL);
-		new_path = ft_strjoin_gc(new_path, path + 1, &minishell->gc);
-		if (!new_path)
-			return (NULL);
-		return (new_path);
-	}
-	return (NULL);
-}
-
 char	*ft_define_path(t_minishell *minishell, char **args)
 {
 	char	*path;
@@ -82,11 +59,28 @@ static int	ft_try_cd(char *path, t_minishell *minishell)
 	return (SUCCESS);
 }
 
+int ft_cd2(t_minishell *minishell, char *path)
+{
+	int		res;
+	char	*old_pwd;
+
+	old_pwd = save_pwd();
+	res = ft_try_cd(path, minishell);
+	if (res != SUCCESS)
+	{
+		free(old_pwd);
+		return (res);
+	}
+	update_old_pwd(&minishell->head_env, old_pwd, minishell);
+	free(old_pwd);
+	update_pwd(&minishell->head_env, minishell);
+	return (SUCCESS);
+}
+
 int	ft_cd(t_minishell *minishell, char **args)
 {
-	char	*old_pwd;
 	char	*path;
-	int		res;
+	char	*old_pwd;
 
 	if (args[2])
 		return (ft_error(minishell, GENERAL_ERROR, ERR_CD_PFX,
@@ -101,27 +95,5 @@ int	ft_cd(t_minishell *minishell, char **args)
 	if (!path)
 		return (ft_error(minishell, GENERAL_ERROR, ERR_CD_PFX,
 				ERR_HOME_NOT_SET));
-	old_pwd = save_pwd();
-	res = ft_try_cd(path, minishell);
-	if (res != SUCCESS)
-		return (res);
-	update_old_pwd(&minishell->head_env, old_pwd, minishell);
-	free(old_pwd);
-	update_pwd(&minishell->head_env, minishell);
-	return (SUCCESS);
+	return (ft_cd2(minishell, path));
 }
-
-// ON LANCE MINISHELL
-// ON CREE CURRENT ET OLD A LA POSITION ACTUELLE (dans env_setup)
-// SI args[2]
-// TROP D'ARGUMENTS
-// SI [cd] ou [cd ~]
-// OLD = CURRENT
-// CURRENT = HOME
-// SINON SI [cd -]
-// OLD = CURRENT
-// CURRENT = OLD
-// SINON SI [cd *str]
-// OLD = CURRENT
-// CURRENT = str
-// ft_try_cd(CURRENT->str, minishell)
