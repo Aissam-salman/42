@@ -3,10 +3,10 @@
 /*                                                        :::      ::::::::   */
 /*   utils.h                                            :+:      :+:    :+:   */
 /*                                                    +:+ +:+         +:+     */
-/*   By: tibras <tibras@student.42.fr>              +#+  +:+       +#+        */
+/*   By: alamjada <alamjada@student.42.fr>          +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2026/02/19 13:20:04 by alamjada          #+#    #+#             */
-/*   Updated: 2026/02/26 13:06:07 by tibras           ###   ########.fr       */
+/*   Updated: 2026/02/27 12:19:24 by alamjada         ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -42,7 +42,7 @@ void	ft_export_null(t_minishell *minishell, int fd);
 // UTILS/ERROR.C
 int		ft_error(t_minishell *minishell, int error, char *str1, char *str2);
 void	ft_exit(t_minishell *minishell, int error, char *str);
-
+void close_all_fds(t_minishell *minishell);
 // UTILS/SIGNAL_CORE.C
 void	signal_callback_handler(int sig);
 void	setup_signal(void);

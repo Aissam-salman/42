@@ -3,10 +3,10 @@
 /*                                                        :::      ::::::::   */
 /*   main.c                                             :+:      :+:    :+:   */
 /*                                                    +:+ +:+         +:+     */
-/*   By: tibras <tibras@student.42.fr>              +#+  +:+       +#+        */
+/*   By: alamjada <alamjada@student.42.fr>          +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2026/02/19 20:30:32 by alamjada          #+#    #+#             */
-/*   Updated: 2026/02/24 14:56:40 by tibras           ###   ########.fr       */
+/*   Updated: 2026/02/27 12:21:41 by alamjada         ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -71,7 +71,11 @@ int	main(int argc, char **argv, char **envp)
 			continue ;
 		}
 		if (ft_run_shell(&minishell) == GENERAL_ERROR)
+		{
+			close_all_fds(&minishell);
 			continue ;
+		}
+		close_all_fds(&minishell);
 	}
 	ft_exit(&minishell, minishell.cached_status, NULL);
 }

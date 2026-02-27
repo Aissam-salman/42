@@ -33,6 +33,7 @@ char	*ft_no_path(t_env *head_env);
 void	update_pwd(t_env **head_env, t_minishell *minishell);
 void	update_old_pwd(t_env **head_env, char *old_pwd, t_minishell *minishell);
 char	*save_pwd(void);
+char	*ft_expand_home(t_minishell *minishell, char *path);
 
 // BUILT_IN/PWD.C
 int		ft_pwd(t_minishell *minishell);

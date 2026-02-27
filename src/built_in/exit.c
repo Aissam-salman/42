@@ -3,10 +3,10 @@
 /*                                                        :::      ::::::::   */
 /*   exit.c                                             :+:      :+:    :+:   */
 /*                                                    +:+ +:+         +:+     */
-/*   By: tibras <tibras@student.42.fr>              +#+  +:+       +#+        */
+/*   By: alamjada <alamjada@student.42.fr>          +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2026/02/13 19:44:40 by alamjada          #+#    #+#             */
-/*   Updated: 2026/02/20 12:38:46 by tibras           ###   ########.fr       */
+/*   Updated: 2026/02/27 12:23:26 by alamjada         ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -37,6 +37,8 @@ long	ft_atoi_safe(const char *nptr, long *res)
 		nptr++;
 	}
 	*res = (long)nbr * sign;
+	if (*res < LONG_MIN || *res > LONG_MAX)
+		return (GENERAL_ERROR);
 	return (SUCCESS);
 }
 
@@ -48,6 +50,7 @@ void	ft_buildin_exit(t_minishell *minishell, char **args)
 	i = 0;
 	while (args[i])
 		i++;
+	close_all_fds(minishell);
 	write(1, "exit\n", 5);
 	if (i > 2)
 	{

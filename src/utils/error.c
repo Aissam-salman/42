@@ -3,10 +3,10 @@
 /*                                                        :::      ::::::::   */
 /*   error.c                                            :+:      :+:    :+:   */
 /*                                                    +:+ +:+         +:+     */
-/*   By: tibras <tibras@student.42.fr>              +#+  +:+       +#+        */
+/*   By: alamjada <alamjada@student.42.fr>          +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2026/02/05 16:28:43 by tibras            #+#    #+#             */
-/*   Updated: 2026/02/26 11:21:25 by tibras           ###   ########.fr       */
+/*   Updated: 2026/02/27 12:14:40 by alamjada         ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -37,9 +37,25 @@ int	ft_error(t_minishell *minishell, int error, char *str1, char *str2)
 	return (error);
 }
 
+void close_all_fds(t_minishell *minishell)
+{
+	t_cmd	*cmd;
+
+	cmd = minishell->head_cmd;
+	while (cmd)
+	{
+		if (cmd->infd > 2)
+			close(cmd->infd);
+		if (cmd->outfd > 2)
+			close(cmd->outfd);
+		cmd = (t_cmd *)cmd->node.next;
+	}
+}
+
 // FONCTION DE FIN DE PROGRAMME, EXIT AVEC VALEUR CODE ERROR
 void	ft_exit(t_minishell *minishell, int error, char *str)
 {
+	close_all_fds(minishell);
 	ft_gc_free_all(&minishell->gc);
 	rl_clear_history();
 	minishell->exit_status = error;

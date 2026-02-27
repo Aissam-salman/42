@@ -25,10 +25,16 @@ void	ft_heredoc(t_minishell *minishell, t_cmd *cmd, t_token *token, int mod)
 	while (1)
 	{
 		line = readline("> ");
-		if (!line && !ft_signal_here_ctrld(saved_stdin, token))
+		if (g_signal_glob == SIGINT)
+		{
+			ft_signal_here_ctrlc(pipefd, saved_stdin, line);
 			break ;
-		if (g_signal_glob == SIGINT && ft_signal_here_ctrlc(saved_stdin, line))
+		}
+		else if (!line)
+		{
+			ft_signal_here_ctrld(pipefd, token);
 			break ;
+		}
 		ft_gc_add_node(&minishell->gc, line);
 		if (!ft_strncmp(line, token->str, ft_strlen(token->str))
 			&& ft_strlen(line) == ft_strlen(token->str))
