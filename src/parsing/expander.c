@@ -1,12 +1,12 @@
 /* ************************************************************************** */
 /*                                                                            */
 /*                                                        :::      ::::::::   */
-/*   parser_utils.c                                     :+:      :+:    :+:   */
+/*   expander.c                                         :+:      :+:    :+:   */
 /*                                                    +:+ +:+         +:+     */
 /*   By: tibras <tibras@student.42.fr>              +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2026/02/11 13:04:05 by tibras            #+#    #+#             */
-/*   Updated: 2026/02/24 09:11:03 by tibras           ###   ########.fr       */
+/*   Updated: 2026/02/27 10:02:52 by tibras           ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -45,7 +45,7 @@ int	ft_expand(char *str, int *start, char *usable_str, t_minishell *minishell)
 	(*start)++;
 	if (str[*start] && str[*start] == '?')
 		return (ft_expand_error_val(minishell, usable_str, start));
-	while (str[*start] && !ft_ischarset(str[*start], SEPARATORS))
+	while (str[*start] && ft_isalnum(str[*start]))
 	{
 		if (ft_buffer_add(buffer, str[*start]) != 0)
 			return (BUFFER_FAIL);
