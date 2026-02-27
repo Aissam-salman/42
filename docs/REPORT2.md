@@ -460,7 +460,7 @@ int ft_check_pipe(char *str)
 
 ## 12. `src/utils/parser_utils.c`
 
-### `ft_expend`: crash when env variable not found
+### `ft_expand`: crash when env variable not found
 ```c
 path_env = ft_env_find(minishell->head_env, buffer);
 if (path_env->content)  // CRASH: path_env can be NULL
@@ -473,7 +473,7 @@ path_env = ft_env_find(minishell->head_env, buffer);
 if (path_env && path_env->content)
 ```
 
-### `ft_expend`: `$?` uses hardcoded `GENERAL_ERROR` instead of actual exit status
+### `ft_expand`: `$?` uses hardcoded `GENERAL_ERROR` instead of actual exit status
 ```c
 err_value = ft_itoa_gc(GENERAL_ERROR, &minishell->gc); [x]
 ```
@@ -482,7 +482,7 @@ This always returns `"1"`. Should use `minishell->exit_status` (which itself nee
 ### `ft_quotes_handle`: complex nested conditions
 The block at lines 84–99 has three `else if` branches for deciding when to add a character. This can be simplified with a helper function `should_add_char(c, state)`.
 
-### Function name: `ft_expend` → should be `ft_expand`
+### Function name: `ft_expand` → should be `ft_expand`
 Typo in the function name.
 
 ### Tips
@@ -493,7 +493,7 @@ Typo in the function name.
 ## 13. `src/parsing/support/expander.c`
 
 ### **Entirely dead code**: `ft_check_expands` is never called
-All calls to `ft_check_expands` in the codebase are **commented out** (in `parser.c`'s `handle_expands`). The expansion logic has been moved to `parser_utils.c` (`ft_quotes_handle` / `ft_expend`). [x]
+All calls to `ft_check_expands` in the codebase are **commented out** (in `parser.c`'s `handle_expands`). The expansion logic has been moved to `parser_utils.c` (`ft_quotes_handle` / `ft_expand`). [x]
 
 **Action:** Delete this entire file and remove it from the Makefile.
 
@@ -1229,7 +1229,7 @@ Alternative (simpler): Use the global variable from fix J. In the heredoc readli
 **Problem:** The subject says heredoc should expand `$VAR` unless the delimiter is quoted (`<<'EOF'` vs `<<EOF`).  
 **Fix:**
 1. When the delimiter has quotes (e.g., `<<'EOF'` or `<<"EOF"`), strip the quotes from the delimiter and **don't** expand.
-2. When the delimiter has no quotes, pass each line through your `ft_expend` function before writing to the pipe:
+2. When the delimiter has no quotes, pass each line through your `ft_expand` function before writing to the pipe:
 ```c
 // After reading `line`, before writing to pipe:
 if (should_expand)
@@ -1313,8 +1313,8 @@ Make sure each builtin returns `0` on success and `1` (or appropriate code) on f
 ### LOW — Edge cases that good testers check
 
 #### W. `$` at end of string or `$` followed by non-alphanumeric
-**Problem:** `echo $` should print `$`. `echo $!` or `echo $@` should print `$!` / `$@` (or nothing — bash behavior varies). Currently `ft_expend` increments `start` past the `$`, then if the next char is not in `SEPARATORS` and not `?`, it reads into a buffer. If the next char is `\0`, the buffer is empty and nothing is appended — so `echo $` prints nothing instead of `$`.  
-**Fix:** In `ft_expend`, after incrementing past `$`, check if the next char is a valid variable name start:
+**Problem:** `echo $` should print `$`. `echo $!` or `echo $@` should print `$!` / `$@` (or nothing — bash behavior varies). Currently `ft_expand` increments `start` past the `$`, then if the next char is not in `SEPARATORS` and not `?`, it reads into a buffer. If the next char is `\0`, the buffer is empty and nothing is appended — so `echo $` prints nothing instead of `$`.  
+**Fix:** In `ft_expand`, after incrementing past `$`, check if the next char is a valid variable name start:
 ```c
 if (!str[*start] || (!ft_isalpha(str[*start]) && str[*start] != '_' && str[*start] != '?'))
 {

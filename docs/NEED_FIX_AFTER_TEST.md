@@ -44,7 +44,7 @@ This should be `&&` not `||`. A letter like `H` passes `ft_isalpha` but fails
 | 17 | `echo "$"` | `$` | *(empty)* |
 | 19 | `echo $` | `$` | *(empty)* |
 
-**Root cause:** `ft_expend` in `src/utils/parser_utils.c` tries to expand `$`
+**Root cause:** `ft_expand` in `src/utils/parser_utils.c` tries to expand `$`
 even when the next character is `"`, `'`, space, or end-of-string. A lone `$`
 should be printed literally.
 

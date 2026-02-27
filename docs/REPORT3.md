@@ -81,7 +81,7 @@ The lexer (`src/parsing/lexer.c` + `src/utils/tokens.c`) splits the input line i
 <!-- ═══════════════════════════════════════════════════════════════ -->
 
 ### Current state
-`src/utils/parser_utils.c` handles quote removal and `$VAR` expansion via `ft_quotes_handle` and `ft_expend`.
+`src/utils/parser_utils.c` handles quote removal and `$VAR` expansion via `ft_quotes_handle` and `ft_expand`.
 
 ### What works ✅
 - Single-quote preservation (no expansion).
@@ -93,14 +93,14 @@ The lexer (`src/parsing/lexer.c` + `src/utils/tokens.c`) splits the input line i
 
 | #  | Issue | File | Description |
 |----|-------|------|-------------|
-| C1 | **`$` at end of string** | `parser_utils.c` | `echo "$"` should print `$`. Currently `ft_expend` increments `*start` past the `$`, then checks `str[*start]`. If `str[*start]` is `\0`, the `while` loop body is skipped, `ft_env_find` gets an empty buffer, returns NULL, and nothing is appended. The `$` is lost. **Fix**: if `str[*start]` is `\0` or `"`, append a literal `$` to `usable_str`. |
-| C2 | **`$` followed by a digit** | `parser_utils.c` | `echo $1` should print nothing (positional params not required). `echo $123` should print `23`. Currently the `while` loop in `ft_expend` reads all alphanums, so `$123` looks up env `123`. **Fix**: if `str[*start]` is a digit, consume only that one char (positional parameter), skip lookup, move on. |
-| C3 | **`$$`** | `parser_utils.c` | `echo $$` in bash prints the PID. Not required by the subject, but `$$` currently triggers `ft_expend` twice in a row — the second `$` sees `\0` or end of string and gets lost. At minimum, `$$` should not crash. **Verify no segfault**. |
+| C1 | **`$` at end of string** | `parser_utils.c` | `echo "$"` should print `$`. Currently `ft_expand` increments `*start` past the `$`, then checks `str[*start]`. If `str[*start]` is `\0`, the `while` loop body is skipped, `ft_env_find` gets an empty buffer, returns NULL, and nothing is appended. The `$` is lost. **Fix**: if `str[*start]` is `\0` or `"`, append a literal `$` to `usable_str`. |
+| C2 | **`$` followed by a digit** | `parser_utils.c` | `echo $1` should print nothing (positional params not required). `echo $123` should print `23`. Currently the `while` loop in `ft_expand` reads all alphanums, so `$123` looks up env `123`. **Fix**: if `str[*start]` is a digit, consume only that one char (positional parameter), skip lookup, move on. |
+| C3 | **`$$`** | `parser_utils.c` | `echo $$` in bash prints the PID. Not required by the subject, but `$$` currently triggers `ft_expand` twice in a row — the second `$` sees `\0` or end of string and gets lost. At minimum, `$$` should not crash. **Verify no segfault**. |
 | C4 | **Empty var in double quotes** | `parser_utils.c` | `echo "$NONEXISTENT"` should print an empty line. Currently it does (ft_env_find returns NULL, nothing appended, `\n` printed by echo). ✅ |
 | C5 | **`$VAR` word splitting** | `parser_utils.c` | After expansion, bash performs word splitting on unquoted `$VAR`. For mandatory minishell this is **not required**, but be aware that `export A="hello world"` then `echo $A` should print `hello world` as **one argument**, not split. Currently since expansion happens at the token level (one token → one string), this is fine. ✅ |
-| C6 | **`$?` immediately followed by text** | `parser_utils.c` | `echo $?abc` should print `0abc` (assuming last exit was 0). Currently `ft_expend` increments `*start` once for `?`, then returns. The remaining `abc` is handled by the outer loop. **Verify** this works. |
+| C6 | **`$?` immediately followed by text** | `parser_utils.c` | `echo $?abc` should print `0abc` (assuming last exit was 0). Currently `ft_expand` increments `*start` once for `?`, then returns. The remaining `abc` is handled by the outer loop. **Verify** this works. |
 | C7 | **Quotes around redirections** | `parser_utils.c` | `echo hello > "outfile"` — the filename token `"outfile"` must be unquoted to `outfile` before `ft_open`. Currently `ft_quotes_handle` is called in `checker_token` which runs before `ft_cmd_lst_create`. The redirection file token (`WORD` after `>`) is processed by `ft_quotes_handle`. **Verify**. |
-| C8 | **Single quotes block expansion** | `parser_utils.c` | `echo '$HOME'` should print `$HOME` literally. Currently the `IN_QUOTE` state blocks entry into `ft_expend`. ✅ |
+| C8 | **Single quotes block expansion** | `parser_utils.c` | `echo '$HOME'` should print `$HOME` literally. Currently the `IN_QUOTE` state blocks entry into `ft_expand`. ✅ |
 | C9 | **Expand in heredoc delimiter** | `heredoc.c` | If heredoc delimiter is quoted (`<< 'EOF'`), no expansion inside the heredoc body. If unquoted (`<< EOF`), `$VAR` is expanded in the body. **Currently not implemented** — the heredoc body is written raw to the pipe with no expansion at all. **Fix**: when delimiter is unquoted, expand `$VAR` in each line before writing to pipe. |
 
 ---
@@ -303,7 +303,7 @@ The lexer (`src/parsing/lexer.c` + `src/utils/tokens.c`) splits the input line i
 
 | #  | Issue | File | Description |
 |----|-------|------|-------------|
-| I1 | **`$?` uses `cached_status`** | `main.c` / `parser_utils.c` | `ft_expend` expands `$?` using `minishell->cached_status` which is set at reset time. This means `echo $?` always shows the **previous** command's status. This is correct behavior. ✅ |
+| I1 | **`$?` uses `cached_status`** | `main.c` / `parser_utils.c` | `ft_expand` expands `$?` using `minishell->cached_status` which is set at reset time. This means `echo $?` always shows the **previous** command's status. This is correct behavior. ✅ |
 | I2 | **`SHLVL`** | `env_setup.c` | Bash increments `SHLVL` on startup. **Fix**: at the end of `ft_env_setup`, find `SHLVL`, increment by 1 (or set to 1 if not present). |
 | I3 | **`_` variable** | N/A | Bash sets `_` to the last argument of the previous command. Not strictly required for mandatory, but some testers check it. |
 | I4 | **Env starts empty** | `env_setup.c` | If minishell is started with `env -i ./minishell`, there's no env at all. `ft_env_find(head_env, "PATH")` returns NULL, and `ft_get_path` returns NULL. Commands like `ls` won't be found. This is correct (bash behaves the same). But `cd` crashes because `ft_no_path` returns NULL → `chdir(NULL)`. **Fix**: null-check in `ft_cd`. |
@@ -579,7 +579,7 @@ Every situation and the expected `$?` value:
 
 **How to learn**:
 - Open bash and test every weird `$` case. Write down what bash does.
-- In `ft_expend`, add a check at the very beginning: if `str[*start]` is `\0`, `"`, `'`, or a space → append literal `$` and return.
+- In `ft_expand`, add a check at the very beginning: if `str[*start]` is `\0`, `"`, `'`, or a space → append literal `$` and return.
 - For digits: if `str[*start]` is a digit → skip one char (positional params not supported) → return.
 - For heredoc expansion: after reading each line in `ft_heredoc`, run the expand logic on it before writing to the pipe (only if delimiter was unquoted).
 

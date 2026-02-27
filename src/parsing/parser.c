@@ -6,7 +6,7 @@
 /*   By: tibras <tibras@student.42.fr>              +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2026/02/06 18:26:24 by alamjada          #+#    #+#             */
-/*   Updated: 2026/02/17 16:44:21 by tibras           ###   ########.fr       */
+/*   Updated: 2026/02/26 09:40:33 by tibras           ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -16,10 +16,13 @@ int	handle_redirection(t_minishell *minishell, t_token *token)
 {
 	if (ft_check_redirection(token->str) == 0)
 		return (ft_error(minishell, ERR_SYNTAX, ERRS_SYNT_NEAR, token->str));
-	if (!token->next)
-		return (ft_error(minishell, ERR_SYNTAX, ERRS_SYNT_NEAR, "`newline'"));
-	if (is_redirection(token->next) || token->next->type == PIPE)
-		return (ft_error(minishell, ERR_SYNTAX, ERRS_SYNT_NEAR, token->next->str));
+	if (!token->node.next)
+		return (ft_error(minishell, ERR_SYNTAX, ERRS_SYNT_NEAR,
+				ERR_TOK_NEWLINE));
+	if (is_redirection((t_token *)token->node.next)
+		|| ((t_token *)token->node.next)->type == PIPE)
+		return (ft_error(minishell, ERR_SYNTAX, ERRS_SYNT_NEAR,
+				((t_token *)token->node.next)->str));
 	return (SUCCESS);
 }
 
@@ -37,9 +40,8 @@ void	handle_word(t_token *token, t_minishell *minishell, int *cmd_find)
 
 int	handle_pipe(t_minishell *minishell, t_token *token, int *cmd_find)
 {
-	// if (!ft_check_pipe(token->str))
-	// 	return (ERR_HANDLE_PIPE);
-	if (*cmd_find == 0 || !token->next || token->next->type == PIPE)
+	if (*cmd_find == 0 || !token->node.next
+		|| ((t_token *)token->node.next)->type == PIPE)
 		return (ft_error(minishell, ERR_SYNTAX, ERRS_SYNT_NEAR, token->str));
 	*cmd_find = 0;
 	return (SUCCESS);
@@ -52,23 +54,24 @@ int	checker_token(t_minishell *minishell)
 
 	cmd_find = 0;
 	token = minishell->head_token;
-	// ft_tokens_print(minishell->head_token);
 	while (token)
 	{
 		ft_quotes_handle(minishell, token);
+		if (!token->str || !token->str[0])
+			token->type = GARBAGE;
 		if (is_redirection(token))
 		{
 			if (handle_redirection(minishell, token))
 				return (ERR_SYNTAX);
-			if (token->next)
-				token = token->next;
+			if (token->node.next)
+				token = (t_token *)token->node.next;
 		}
 		else if (token->type == WORD)
 			handle_word(token, minishell, &cmd_find);
 		else if (token->type == PIPE)
 			if (handle_pipe(minishell, token, &cmd_find))
 				return (ERR_SYNTAX);
-		token = token->next;
+		token = (t_token *)token->node.next;
 	}
 	return (SUCCESS);
 }
