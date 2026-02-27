@@ -3,10 +3,10 @@
 /*                                                        :::      ::::::::   */
 /*   export_utils.c                                     :+:      :+:    :+:   */
 /*                                                    +:+ +:+         +:+     */
-/*   By: tibras <tibras@student.42.fr>              +#+  +:+       +#+        */
+/*   By: fardeau <fardeau@student.42.fr>            +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2026/02/26 09:03:05 by tibras            #+#    #+#             */
-/*   Updated: 2026/02/27 11:40:17 by tibras           ###   ########.fr       */
+/*   Updated: 2026/02/27 17:07:43 by fardeau          ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -15,19 +15,18 @@
 void	ft_export_arr_qsort(t_env **arr, int env_size)
 {
 	int		index;
-	t_env	*current;
 	t_env	*tmp;
 
-	current = arr[0];
 	index = 0;
-	while (index < env_size - 1)
+	while (index < env_size)
 	{
-		if (ft_strcmp(arr[index]->name, arr[index + 1]->name) > 0)
+		if ((arr[index] && arr[index + 1]) &&
+			ft_strcmp(arr[index]->name, arr[index + 1]->name) > 0)
 		{
 			tmp = arr[index];
 			arr[index] = arr[index + 1];
 			arr[index + 1] = tmp;
-			index = 0;
+			index = -1;
 		}
 		index++;
 	}

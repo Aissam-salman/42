@@ -3,10 +3,10 @@
 /*                                                        :::      ::::::::   */
 /*   heredoc.c                                          :+:      :+:    :+:   */
 /*                                                    +:+ +:+         +:+     */
-/*   By: alamjada <alamjada@student.42.fr>          +#+  +:+       +#+        */
+/*   By: fardeau <fardeau@student.42.fr>            +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2026/02/13 15:04:28 by tibras            #+#    #+#             */
-/*   Updated: 2026/02/27 12:58:59 by alamjada         ###   ########.fr       */
+/*   Updated: 2026/02/27 17:01:19 by fardeau          ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -40,8 +40,7 @@ void	ft_heredoc(t_minishell *minishell, t_cmd *cmd, t_token *token, int mod)
 		if (!ft_strncmp(line, token->str, ft_strlen(token->str))
 			&& ft_strlen(line) == ft_strlen(token->str))
 			break ;
-		ft_putstr_fd(line, pipefd[1]);
-		ft_putchar_fd('\n', pipefd[1]);
+		ft_putendl_fd(line, pipefd[1]);
 		line = NULL;
 	}
 	close(saved_stdin);
