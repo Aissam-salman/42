@@ -6,7 +6,7 @@
 /*   By: tibras <tibras@student.42.fr>              +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2026/02/12 19:32:38 by fardeau           #+#    #+#             */
-/*   Updated: 2026/02/23 12:34:13 by alamjada         ###   ########.fr       */
+/*   Updated: 2026/02/27 11:11:12 by tibras           ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -17,20 +17,23 @@ static int	ft_fill_env(t_minishell *minishell, t_env *new, char *str)
 {
 	char	*separator;
 
+	new->str = ft_strdup_gc(str, &minishell->gc);
+	if (!new->str)
+		return (ft_error(minishell, MALLOC_FAIL, ERR_MALLOC_ENV, NULL));
 	separator = ft_strchr(str, '=');
 	if (separator)
 	{
 		new->name = ft_substr_gc(str, 0, separator - str, &minishell->gc);
 		new->content = ft_strdup_gc(separator + 1, &minishell->gc);
 		if (!new->name || !new->content)
-			return (GENERAL_ERROR);
+			return (ft_error(minishell, MALLOC_FAIL, ERR_MALLOC_ENV, NULL));
 	}
 	else
 	{
 		new->name = ft_strdup_gc(str, &minishell->gc);
 		new->content = NULL;
 		if (!new->name)
-			return (GENERAL_ERROR);
+			return (ft_error(minishell, MALLOC_FAIL, ERR_MALLOC_ENV, NULL));
 	}
 	return (SUCCESS);
 }
@@ -80,13 +83,6 @@ int	ft_env_setup(t_minishell *minishell, char **envp)
 	t_env	*new;
 
 	i = 0;
-	if (!envp || !*envp)
-	{
-		ft_env_add(minishell, ft_env_new(minishell, "_=/usr/bin/env"));
-		ft_env_add(minishell, ft_env_new(minishell, ft_strjoin_free("PWD=",
-					getcwd(NULL, 0), SECOND)));
-		return (SUCCESS);
-	}
 	while (envp[i])
 	{
 		new = ft_env_new(minishell, envp[i]);
@@ -96,5 +92,10 @@ int	ft_env_setup(t_minishell *minishell, char **envp)
 			ft_exit(minishell, GENERAL_ERROR, ERR_SETUP_ENV);
 		i++;
 	}
+	if (ft_env_find(minishell->head_env, "_") == NULL)
+		ft_env_add(minishell, ft_env_new(minishell, "_=/usr/bin/env"));
+	if (ft_env_find(minishell->head_env, "PWD") == NULL)
+		ft_env_add(minishell, ft_env_new(minishell, ft_strjoin_free("PWD=",
+					getcwd(NULL, 0), SECOND)));
 	return (SUCCESS);
 }

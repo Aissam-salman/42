@@ -6,7 +6,7 @@
 /*   By: tibras <tibras@student.42.fr>              +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2026/02/11 13:04:05 by tibras            #+#    #+#             */
-/*   Updated: 2026/02/27 10:02:52 by tibras           ###   ########.fr       */
+/*   Updated: 2026/02/27 11:37:10 by tibras           ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -77,7 +77,7 @@ void	ft_quotes_utils(t_token *token, t_minishell *minishell,
 			continue ;
 		}
 		else if ((token->str[i] != '\'' || minishell->state == IN_DQUOTE)
-				&& (token->str[i] != '\"' || minishell->state == IN_QUOTE))
+			&& (token->str[i] != '\"' || minishell->state == IN_QUOTE))
 		{
 			if (ft_buffer_add(usable_str, token->str[i]))
 			{

@@ -6,7 +6,7 @@
 /*   By: tibras <tibras@student.42.fr>              +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2026/02/06 13:40:37 by tibras            #+#    #+#             */
-/*   Updated: 2026/02/26 13:07:13 by tibras           ###   ########.fr       */
+/*   Updated: 2026/02/27 11:40:25 by tibras           ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -46,8 +46,3 @@ void	ft_export_print(t_env **arr, int env_size, int fd)
 	}
 }
 
-void	ft_export_null(t_minishell *minishell, int fd)
-{
-	ft_export_sort(minishell, fd);
-	// ft_gc_free_all(&gc_export);
-}

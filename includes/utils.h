@@ -6,7 +6,7 @@
 /*   By: tibras <tibras@student.42.fr>              +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2026/02/19 13:20:04 by alamjada          #+#    #+#             */
-/*   Updated: 2026/02/26 13:06:07 by tibras           ###   ########.fr       */
+/*   Updated: 2026/02/27 11:41:44 by tibras           ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -49,8 +49,10 @@ void	signal_callback_handler(int sig);
 void	setup_signal(void);
 
 // UTILS/EXPORT_UTILS.C
-// void	ft_export_sort(t_env *head_env, t_list *gc, int fd);
-// void	ft_export_sort(t_minishell *minishell, t_list *gc, int fd);
-void	ft_export_sort(t_minishell *minishell, int fd);
+t_env	**ft_export_duplicate(t_minishell *minishell, int env_size);
+void	ft_export_null(t_minishell *minishell, int fd);
+
+// UTILS/CONVERT.C
+char	**ft_envp_build(t_minishell *minishell);
 
 #endif

@@ -6,7 +6,7 @@
 /*   By: tibras <tibras@student.42.fr>              +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2026/02/26 09:03:05 by tibras            #+#    #+#             */
-/*   Updated: 2026/02/27 10:45:01 by tibras           ###   ########.fr       */
+/*   Updated: 2026/02/27 11:40:17 by tibras           ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -51,15 +51,15 @@ void	ft_export_arr_print(t_env **arr, int env_size, int fd)
 		i++;
 	}
 }
-static t_env	**ft_export_duplicate(t_env *head_env, t_list **gc,
-		int env_size)
+t_env	**ft_export_duplicate(t_minishell *minishell, int env_size)
 {
 	t_env	**arr;
+	t_env	*head_env;
 	int		index;
 
-	env_size = ft_lstsize((t_list *)head_env);
-	ft_printf("ENV SIZE = %d\n", env_size);
-	arr = ft_calloc_gc(env_size, sizeof(t_env *), gc);
+	env_size = ft_lstsize((t_list *)minishell->head_env);
+	head_env = minishell->head_env;
+	arr = ft_calloc_gc(env_size, sizeof(t_env *), &minishell->gc);
 	if (!arr)
 		return (NULL);
 	index = 0;
@@ -73,7 +73,7 @@ static t_env	**ft_export_duplicate(t_env *head_env, t_list **gc,
 }
 
 // ON DOIT TRIER UNE LISTE CHAINEE PAR ORDRE ALPHABETIQUE EN FONCTION DE KEY
-void	ft_export_sort(t_minishell *minishell, int fd)
+void	ft_export_null(t_minishell *minishell, int fd)
 {
 	int		env_size;
 	t_env	**arr;
@@ -83,7 +83,7 @@ void	ft_export_sort(t_minishell *minishell, int fd)
 	env_size = ft_lstsize((t_list *)minishell->head_env);
 	if (env_size < 1)
 		return;
-	arr = ft_export_duplicate(head_env, gc, env_size);
+	arr = ft_export_duplicate(minishell, env_size);
 	if (!arr)
 	{
 		ft_error(NULL, MALLOC_FAIL, "Error malloc creating env arr", NULL);

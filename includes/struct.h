@@ -6,7 +6,7 @@
 /*   By: tibras <tibras@student.42.fr>              +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2026/02/19 20:49:28 by alamjada          #+#    #+#             */
-/*   Updated: 2026/02/26 10:41:01 by tibras           ###   ########.fr       */
+/*   Updated: 2026/02/27 11:17:20 by tibras           ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -46,6 +46,7 @@ typedef struct s_cmd
 	t_list			node;
 	char			*path;
 	char			**args;
+	char			**envp;
 	int				infd;
 	int				outfd;
 	int				error_file;
@@ -63,6 +64,7 @@ typedef struct s_token
 typedef struct s_env
 {
 	t_list			node;
+	char			*str;
 	char			*name;
 	char			*content;
 }					t_env;

@@ -6,7 +6,7 @@
 /*   By: tibras <tibras@student.42.fr>              +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2026/02/13 18:31:47 by alamjada          #+#    #+#             */
-/*   Updated: 2026/02/27 10:46:27 by tibras           ###   ########.fr       */
+/*   Updated: 2026/02/27 11:32:46 by tibras           ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -69,7 +69,7 @@ void	close_pipe_and_exec(t_cmd *cmd, t_minishell *minishell, int pipe_fd[2])
 			ft_exit_cmd(minishell, CMD_NOT_FOUND, cmd->args[0],
 				ERR_CMD_NOT_FOUND);
 	}
-	if (execve(cmd->path, cmd->args, NULL) == -1)
+	if (execve(cmd->path, cmd->args, cmd->envp) == -1)
 		ft_exit(minishell, errno, strerror(errno));
 }
 

@@ -6,7 +6,7 @@
 /*   By: tibras <tibras@student.42.fr>              +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2026/02/12 20:27:53 by fardeau           #+#    #+#             */
-/*   Updated: 2026/02/27 10:46:36 by tibras           ###   ########.fr       */
+/*   Updated: 2026/02/27 11:36:29 by tibras           ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -66,8 +66,8 @@ int	ft_export(t_minishell *minishell, int fd, char **args)
 		if (args[i] && (ft_is_valid_key_env(args[i]) == 1 || ft_is_only(args[i],
 					ft_isdigit) || (args[i][0] == '=' && !args[i][1])))
 			ft_error(minishell, GENERAL_ERROR,
-					ft_strjoin_gc(ERR_EXPORT_PFX, args[i], &minishell->gc),
-					ERR_INVALID_ID);
+				ft_strjoin_gc(ERR_EXPORT_PFX, args[i], &minishell->gc),
+				ERR_INVALID_ID);
 		else if (ft_env_format_check(args[i]) == SUCCESS)
 			ft_create_or_update_env(minishell, args[i]);
 		i++;
