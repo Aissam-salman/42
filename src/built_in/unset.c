@@ -6,7 +6,7 @@
 /*   By: fardeau <fardeau@student.42.fr>            +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2026/02/13 20:42:27 by alamjada          #+#    #+#             */
-/*   Updated: 2026/02/27 22:02:42 by fardeau          ###   ########.fr       */
+/*   Updated: 2026/02/27 22:12:08 by fardeau          ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -49,9 +49,11 @@ void	ft_unset(t_minishell *minishell, char **args)
 	{
 		if (ft_env_format_check(args[i]) == SUCCESS)
 			ft_env_delone((t_env **)&minishell->head_env, args[i]);
+		else if (args[i][0] == '-')
+			ft_error(minishell, ERR_SYNTAX, ERR_UNSET_PFX, ERR_INVALID_OPT);
 		else
 			ft_error(minishell, GENERAL_ERROR,
-				ft_strjoin_gc(ERR_EXPORT_PFX, args[i], &minishell->gc_tmp),
+				ft_strjoin_gc(ERR_UNSET_PFX, args[i], &minishell->gc_tmp),
 				ERR_INVALID_ID);
 		i++;
 	}

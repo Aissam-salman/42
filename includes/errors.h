@@ -3,10 +3,10 @@
 /*                                                        :::      ::::::::   */
 /*   errors.h                                           :+:      :+:    :+:   */
 /*                                                    +:+ +:+         +:+     */
-/*   By: tibras <tibras@student.42.fr>              +#+  +:+       +#+        */
+/*   By: fardeau <fardeau@student.42.fr>            +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2026/02/05 16:31:44 by tibras            #+#    #+#             */
-/*   Updated: 2026/02/27 08:47:03 by tibras           ###   ########.fr       */
+/*   Updated: 2026/02/27 22:08:58 by fardeau          ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -93,5 +93,8 @@ typedef enum e_errors
 # define ERR_EXPORT_PFX "export: "
 # define ERR_EMPTY_ID "`': not a valid identifier"
 # define ERR_INVALID_ID ": not a valid identifier"
+
+# define ERR_UNSET_PFX "unset: "
+# define ERR_INVALID_OPT ": invalid option"
 
 #endif
