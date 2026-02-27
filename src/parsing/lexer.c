@@ -56,7 +56,7 @@ int	ft_token_lst_create(t_minishell *minishell)
 
 	line_len = ft_strlen(minishell->line);
 	minishell->state = NORMAL;
-	buffer = ft_calloc_gc(line_len + 1, sizeof(char), &minishell->gc);
+	buffer = ft_calloc_gc(line_len + 1, sizeof(char), &minishell->gc_line);
 	if (!buffer)
 		return (ft_error(minishell, MALLOC_FAIL, ERR_MALLOC_BUF_INTERP, NULL));
 	i = -1;

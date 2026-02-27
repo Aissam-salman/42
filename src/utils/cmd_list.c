@@ -16,7 +16,7 @@ t_cmd	*ft_cmd_new(t_minishell *minishell)
 {
 	t_cmd	*new;
 
-	new = ft_calloc_gc(1, sizeof(t_cmd), &minishell->gc);
+	new = ft_calloc_gc(1, sizeof(t_cmd), &minishell->gc_line);
 	if (!new)
 		return (NULL);
 	new->args = NULL;

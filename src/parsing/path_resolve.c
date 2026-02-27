@@ -21,7 +21,7 @@ static char	**ft_get_path(t_minishell *minishell)
 	env = ft_env_find(minishell->head_env, "PATH");
 	if (!env)
 		return (NULL);
-	envp = ft_split_sep_gc(env->content, ':', &minishell->gc);
+	envp = ft_split_sep_gc(env->content, ':', &minishell->gc_line);
 	if (!envp)
 		return (NULL);
 	return (envp);
@@ -37,10 +37,10 @@ static int	ft_test_path(t_minishell *minishell, char **envp, t_token *token)
 	i = 0;
 	while (envp[i])
 	{
-		tmp = ft_strjoin_gc(envp[i], "/", &minishell->gc);
+		tmp = ft_strjoin_gc(envp[i], "/", &minishell->gc_line);
 		if (!tmp)
 			return (GENERAL_ERROR);
-		cur_path = ft_strjoin_gc(tmp, token->str, &minishell->gc);
+		cur_path = ft_strjoin_gc(tmp, token->str, &minishell->gc_line);
 		if (!cur_path)
 			return (GENERAL_ERROR);
 		if (stat(cur_path, &stat_file) == 0 && S_ISREG(stat_file.st_mode))

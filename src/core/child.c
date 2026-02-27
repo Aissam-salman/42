@@ -83,5 +83,9 @@ void	child_process(t_minishell *minishell, t_cmd *cmd, t_child *child,
 		handler_last_cmd(cmd->infd, child->prev_pipe, cmd->outfd);
 	else
 		handler_mid_cmd(cmd->infd, child->prev_pipe, cmd->outfd, pipe_fd[1]);
+	if (cmd->infd > 2)
+		cmd->infd = STDIN_FILENO;
+	if (cmd->outfd > 2)
+		cmd->outfd = STDOUT_FILENO;
 	close_pipe_and_exec(cmd, minishell, pipe_fd);
 }

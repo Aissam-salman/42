@@ -66,7 +66,7 @@ int	ft_export(t_minishell *minishell, int fd, char **args)
 		if (args[i] && (ft_is_valid_key_env(args[i]) == 1 || ft_is_only(args[i],
 					ft_isdigit) || (args[i][0] == '=' && !args[i][1])))
 			ft_error(minishell, GENERAL_ERROR,
-				ft_strjoin_gc(ERR_EXPORT_PFX, args[i], &minishell->gc),
+				ft_strjoin_gc(ERR_EXPORT_PFX, args[i], &minishell->gc_tmp),
 				ERR_INVALID_ID);
 		else if (ft_env_format_check(args[i]) == SUCCESS)
 			ft_create_or_update_env(minishell, args[i]);

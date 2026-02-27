@@ -3,10 +3,10 @@
 /*                                                        :::      ::::::::   */
 /*   error.c                                            :+:      :+:    :+:   */
 /*                                                    +:+ +:+         +:+     */
-/*   By: alamjada <alamjada@student.42.fr>          +#+  +:+       +#+        */
+/*   By: fardeau <fardeau@student.42.fr>            +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2026/02/05 16:28:43 by tibras            #+#    #+#             */
-/*   Updated: 2026/02/27 13:17:55 by alamjada         ###   ########.fr       */
+/*   Updated: 2026/02/27 18:05:18 by fardeau          ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -37,7 +37,8 @@ int	ft_error(t_minishell *minishell, int error, char *str1, char *str2)
 	return (error);
 }
 
-void close_all_fds(t_minishell *minishell)
+// CLOSE TOUS LES FDS
+void	close_all_fds(t_minishell *minishell)
 {
 	t_cmd	*cmd;
 
@@ -46,17 +47,14 @@ void close_all_fds(t_minishell *minishell)
 	{
 		if (cmd->infd > 2)
 		{
-			if (close(cmd->infd) == -1)
-				perror("Error closing input file descriptor");
-			cmd->infd = -1;
+			close(cmd->infd);
+			cmd->infd = STDIN_FILENO;
 		}
 		if (cmd->outfd > 2)
 		{
-			if (close(cmd->outfd) == -1)
-				perror("Error closing output file descriptor");
-			cmd->outfd = -1;
+			close(cmd->outfd);
+			cmd->outfd = STDOUT_FILENO;
 		}
-
 		cmd = (t_cmd *)cmd->node.next;
 	}
 }
@@ -65,7 +63,9 @@ void close_all_fds(t_minishell *minishell)
 void	ft_exit(t_minishell *minishell, int error, char *str)
 {
 	close_all_fds(minishell);
-	ft_gc_free_all(&minishell->gc);
+	ft_gc_free_all(&minishell->gc_line);
+	ft_gc_free_all(&minishell->gc_tmp);
+	ft_gc_free_all(&minishell->gc_global);
 	rl_clear_history();
 	minishell->exit_status = error;
 	if (str)

@@ -57,7 +57,7 @@ t_env	**ft_export_duplicate(t_minishell *minishell, int env_size)
 
 	env_size = ft_lstsize((t_list *)minishell->head_env);
 	head_env = minishell->head_env;
-	arr = ft_calloc_gc(env_size, sizeof(t_env *), &minishell->gc);
+	arr = ft_calloc_gc(env_size, sizeof(t_env *), &minishell->gc_tmp);
 	if (!arr)
 		return (NULL);
 	index = 0;

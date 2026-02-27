@@ -3,10 +3,10 @@
 /*                                                        :::      ::::::::   */
 /*   heredoc_utils.c                                    :+:      :+:    :+:   */
 /*                                                    +:+ +:+         +:+     */
-/*   By: alamjada <alamjada@student.42.fr>          +#+  +:+       +#+        */
+/*   By: fardeau <fardeau@student.42.fr>            +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2026/02/23 12:16:51 by alamjada          #+#    #+#             */
-/*   Updated: 2026/02/27 12:31:21 by alamjada         ###   ########.fr       */
+/*   Updated: 2026/02/27 18:07:01 by fardeau          ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -24,7 +24,7 @@ int	ft_signal_here_ctrld(int pipefd[2],t_minishell *minishell, t_token *token)
 	close(pipefd[0]);
 	close(pipefd[1]);
 	close_all_fds(minishell);
-	ft_putstr_fd("minishell: warning: here-document", 2);
+	ft_putstr_fd("minishell: warning: here-document ", 2);
 	ft_putstr_fd("delimited by end-of-file (wanted `", 2);
 	ft_putstr_fd(token->str, 2);
 	ft_putstr_fd("')\n", 2);

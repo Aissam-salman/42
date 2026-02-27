@@ -41,7 +41,7 @@ static t_cmd	*ft_cmd_init(t_minishell *minishell, t_token *token)
 		ft_error(minishell, MALLOC_FAIL, "Error malloc", NULL);
 		return (NULL);
 	}
-	cmd->args = ft_calloc_gc(count + 1, sizeof(char *), &minishell->gc);
+	cmd->args = ft_calloc_gc(count + 1, sizeof(char *), &minishell->gc_line);
 	if (!cmd->args)
 	{
 		ft_error(minishell, MALLOC_FAIL, "Error malloc", NULL);

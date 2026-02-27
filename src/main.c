@@ -26,6 +26,8 @@ void	ft_minishell_reset(t_minishell *minishell)
 		close(STDIN_FILENO);
 		dup2(0, STDIN_FILENO);
 	}
+	ft_gc_free_all(&minishell->gc_line);
+	ft_gc_free_all(&minishell->gc_tmp);
 	minishell->head_token = NULL;
 	minishell->head_cmd = NULL;
 	minishell->state = NORMAL;
@@ -35,7 +37,7 @@ void	ft_minishell_reset(t_minishell *minishell)
 
 int	ft_run_shell(t_minishell *minishell)
 {
-	ft_gc_add_node(&minishell->gc, minishell->line);
+	ft_gc_add_node(&minishell->gc_line, minishell->line);
 	if (*minishell->line)
 		add_history(minishell->line);
 	if (ft_tokenize(minishell) == GENERAL_ERROR)

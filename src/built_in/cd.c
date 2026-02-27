@@ -53,7 +53,7 @@ static int	ft_try_cd(char *path, t_minishell *minishell)
 		return (ft_error(minishell, GENERAL_ERROR, strerror(errno), NULL));
 	if (!S_ISDIR(stat_file.st_mode))
 		return (ft_error(minishell, ENOTDIR, ERR_CD_PFX, ft_strjoin_gc(path,
-					ERR_NOT_A_DIR, &minishell->gc)));
+					ERR_NOT_A_DIR, &minishell->gc_tmp)));
 	if (chdir(path) == -1)
 		return (ft_error(minishell, errno, strerror(errno), NULL));
 	return (SUCCESS);

@@ -25,7 +25,7 @@ int	ft_expand_error_val(t_minishell *minishell, char *usable_str, int *start)
 {
 	char	*err_value;
 
-	err_value = ft_itoa_gc(minishell->cached_status, &minishell->gc);
+	err_value = ft_itoa_gc(minishell->cached_status, &minishell->gc_line);
 	if (!err_value)
 		return (ft_error(minishell, MALLOC_FAIL, ERR_MALLOC_EXPAND, NULL));
 	if (ft_strlcat(usable_str, err_value, BUFFER_SIZE) > BUFFER_SIZE)
@@ -97,7 +97,7 @@ void	ft_quotes_handle(t_minishell *minishell, t_token *token)
 	minishell->state = NORMAL;
 	ft_bzero(usable_str, BUFFER_SIZE);
 	ft_quotes_utils(token, minishell, usable_str);
-	token->str = ft_strdup_gc(usable_str, &minishell->gc);
+	token->str = ft_strdup_gc(usable_str, &minishell->gc_line);
 	if (!token->str)
 		ft_error(minishell, MALLOC_FAIL, ERR_MALLOC_QUOTES, NULL);
 }

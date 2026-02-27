@@ -20,7 +20,7 @@ char	**ft_envp_build(t_minishell *minishell)
 	t_env *current;
 
 	size = ft_lstsize((t_list *)minishell->head_env);
-	envp = ft_gc_malloc((size + 1) * sizeof(char *), &minishell->gc);
+	envp = ft_gc_malloc((size + 1) * sizeof(char *), &minishell->gc_line);
 	if (!envp)
 	{
 		ft_error(minishell, MALLOC_FAIL, ERR_MALLOC_ENV, NULL);

@@ -27,7 +27,7 @@ void	update_pwd(t_env **head_env, t_minishell *minishell)
 			ft_error(minishell, errno, ERR_PWD_NOT_FOUND, NULL);
 			return ;
 		}
-		env_pwd->content = ft_strdup_gc(buff, &minishell->gc);
+		env_pwd->content = ft_strdup_gc(buff, &minishell->gc_global);
 		free(buff);
 		return ;
 	}
@@ -47,9 +47,9 @@ void	update_old_pwd(t_env **head_env, char *old_pwd, t_minishell *minishell)
 		ft_env_add(minishell, env_old_pwd);
 	}
 	if (!old_pwd)
-		env_old_pwd->content = ft_strdup_gc("", &minishell->gc);
+		env_old_pwd->content = ft_strdup_gc("", &minishell->gc_global);
 	else
-		env_old_pwd->content = ft_strdup_gc(old_pwd, &minishell->gc);
+		env_old_pwd->content = ft_strdup_gc(old_pwd, &minishell->gc_global);
 }
 
 char	*save_pwd(void)
@@ -87,10 +87,10 @@ char	*ft_expand_home(t_minishell *minishell, char *path)
 		tmp = ft_env_find(minishell->head_env, "HOME");
 		if (!tmp)
 			return (NULL);
-		new_path = ft_strjoin_gc(tmp->content, "/", &minishell->gc);
+		new_path = ft_strjoin_gc(tmp->content, "/", &minishell->gc_line);
 		if (!new_path)
 			return (NULL);
-		new_path = ft_strjoin_gc(new_path, path + 1, &minishell->gc);
+		new_path = ft_strjoin_gc(new_path, path + 1, &minishell->gc_line);
 		if (!new_path)
 			return (NULL);
 		return (new_path);

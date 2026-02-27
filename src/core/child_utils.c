@@ -25,7 +25,7 @@ t_child	*ft_child_new(t_minishell *minishell, int size_cmd)
 {
 	t_child	*child;
 
-	child = ft_gc_malloc(sizeof(t_child), &minishell->gc);
+	child = ft_gc_malloc(sizeof(t_child), &minishell->gc_line);
 	if (!child)
 		return (NULL);
 	child->index = -1;

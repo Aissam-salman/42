@@ -22,10 +22,10 @@ t_token	*ft_token_create(t_minishell *minishell, char *buffer)
 {
 	t_token	*new_token;
 
-	new_token = ft_calloc_gc(1, sizeof(t_token), &minishell->gc);
+	new_token = ft_calloc_gc(1, sizeof(t_token), &minishell->gc_line);
 	if (!new_token)
 		return (NULL);
-	new_token->str = ft_strdup_gc(buffer, &minishell->gc);
+	new_token->str = ft_strdup_gc(buffer, &minishell->gc_line);
 	if (!new_token->str)
 		return (NULL);
 	new_token->type = DEFAULT;

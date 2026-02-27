@@ -75,7 +75,9 @@ typedef struct s_minishell
 	t_token			*head_token;
 	t_cmd			*head_cmd;
 	t_env			*head_env;
-	t_list			*gc;
+	t_list			*gc_global;
+	t_list			*gc_line;
+	t_list			*gc_tmp;
 	char			*line;
 	t_state			state;
 	int				exit_status;

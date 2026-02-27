@@ -17,20 +17,20 @@ static int	ft_fill_env(t_minishell *minishell, t_env *new, char *str)
 {
 	char	*separator;
 
-	new->str = ft_strdup_gc(str, &minishell->gc);
+	new->str = ft_strdup_gc(str, &minishell->gc_global);
 	if (!new->str)
 		return (ft_error(minishell, MALLOC_FAIL, ERR_MALLOC_ENV, NULL));
 	separator = ft_strchr(str, '=');
 	if (separator)
 	{
-		new->name = ft_substr_gc(str, 0, separator - str, &minishell->gc);
-		new->content = ft_strdup_gc(separator + 1, &minishell->gc);
+		new->name = ft_substr_gc(str, 0, separator - str, &minishell->gc_global);
+		new->content = ft_strdup_gc(separator + 1, &minishell->gc_global);
 		if (!new->name || !new->content)
 			return (ft_error(minishell, MALLOC_FAIL, ERR_MALLOC_ENV, NULL));
 	}
 	else
 	{
-		new->name = ft_strdup_gc(str, &minishell->gc);
+		new->name = ft_strdup_gc(str, &minishell->gc_global);
 		new->content = NULL;
 		if (!new->name)
 			return (ft_error(minishell, MALLOC_FAIL, ERR_MALLOC_ENV, NULL));
@@ -42,7 +42,7 @@ t_env	*ft_env_new(t_minishell *minishell, char *str)
 {
 	t_env	*new;
 
-	new = ft_calloc_gc(1, sizeof(t_env), &minishell->gc);
+	new = ft_calloc_gc(1, sizeof(t_env), &minishell->gc_global);
 	if (!new)
 	{
 		ft_error(NULL, MALLOC_FAIL, ERR_MALLOC_ENV, NULL);
