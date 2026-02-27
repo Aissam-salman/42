@@ -6,7 +6,7 @@
 /*   By: alamjada <alamjada@student.42.fr>          +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2026/02/05 16:28:43 by tibras            #+#    #+#             */
-/*   Updated: 2026/02/27 12:14:40 by alamjada         ###   ########.fr       */
+/*   Updated: 2026/02/27 13:17:55 by alamjada         ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -45,9 +45,18 @@ void close_all_fds(t_minishell *minishell)
 	while (cmd)
 	{
 		if (cmd->infd > 2)
-			close(cmd->infd);
+		{
+			if (close(cmd->infd) == -1)
+				perror("Error closing input file descriptor");
+			cmd->infd = -1;
+		}
 		if (cmd->outfd > 2)
-			close(cmd->outfd);
+		{
+			if (close(cmd->outfd) == -1)
+				perror("Error closing output file descriptor");
+			cmd->outfd = -1;
+		}
+
 		cmd = (t_cmd *)cmd->node.next;
 	}
 }
