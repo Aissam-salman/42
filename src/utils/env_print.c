@@ -29,7 +29,7 @@ void	ft_env_print(t_env *head, int fd)
 
 void	ft_export_print(t_env **arr, int env_size, int fd)
 {
-	int i;
+	int	i;
 
 	i = 0;
 	while (i < env_size)
@@ -48,9 +48,6 @@ void	ft_export_print(t_env **arr, int env_size, int fd)
 
 void	ft_export_null(t_minishell *minishell, int fd)
 {
-	t_list *gc_export;
-
-	gc_export = NULL;
-	ft_export_sort(minishell->head_env, gc_export, fd);
-	ft_gc_free_all(&gc_export);
+	ft_export_sort(minishell, fd);
+	// ft_gc_free_all(&gc_export);
 }

@@ -69,7 +69,7 @@ void	close_pipe_and_exec(t_cmd *cmd, t_minishell *minishell, int pipe_fd[2])
 			ft_exit_cmd(minishell, CMD_NOT_FOUND, cmd->args[0],
 				ERR_CMD_NOT_FOUND);
 	}
-	if (execv(cmd->path, cmd->args) == -1)
+	if (execve(cmd->path, cmd->args, NULL) == -1)
 		ft_exit(minishell, errno, strerror(errno));
 }
 

@@ -49,6 +49,8 @@ void	signal_callback_handler(int sig);
 void	setup_signal(void);
 
 // UTILS/EXPORT_UTILS.C
-void	ft_export_sort(t_env *head_env, t_list *gc, int fd);
+// void	ft_export_sort(t_env *head_env, t_list *gc, int fd);
+// void	ft_export_sort(t_minishell *minishell, t_list *gc, int fd);
+void	ft_export_sort(t_minishell *minishell, int fd);
 
 #endif

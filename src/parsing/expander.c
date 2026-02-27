@@ -15,11 +15,9 @@
 int	ft_expand_separator(t_minishell *minishell, char *usable_str, char *buffer)
 {
 	if (ft_buffer_add(usable_str, '$') != 0)
-		return (ft_error(minishell, BUFFER_FAIL, ERR_BUF_SIZE,
-				NULL));
+		return (ft_error(minishell, BUFFER_FAIL, ERR_BUF_SIZE, NULL));
 	if (ft_strlcat(usable_str, buffer, BUFFER_SIZE) > BUFFER_SIZE)
-		return (ft_error(minishell, BUFFER_FAIL, ERR_BUF_SIZE,
-				NULL));
+		return (ft_error(minishell, BUFFER_FAIL, ERR_BUF_SIZE, NULL));
 	return (SUCCESS);
 }
 
@@ -31,8 +29,7 @@ int	ft_expand_error_val(t_minishell *minishell, char *usable_str, int *start)
 	if (!err_value)
 		return (ft_error(minishell, MALLOC_FAIL, ERR_MALLOC_EXPAND, NULL));
 	if (ft_strlcat(usable_str, err_value, BUFFER_SIZE) > BUFFER_SIZE)
-		return (ft_error(minishell, BUFFER_FAIL, ERR_BUF_SIZE,
-				NULL));
+		return (ft_error(minishell, BUFFER_FAIL, ERR_BUF_SIZE, NULL));
 	(*start)++;
 	return (SUCCESS);
 }
@@ -59,8 +56,7 @@ int	ft_expand(char *str, int *start, char *usable_str, t_minishell *minishell)
 	{
 		if (ft_strlcat(usable_str, path_env->content,
 				BUFFER_SIZE) > BUFFER_SIZE)
-			return (ft_error(minishell, BUFFER_FAIL, ERR_BUF_SIZE,
-					NULL));
+			return (ft_error(minishell, BUFFER_FAIL, ERR_BUF_SIZE, NULL));
 	}
 	return (SUCCESS);
 }
@@ -81,7 +77,7 @@ void	ft_quotes_utils(t_token *token, t_minishell *minishell,
 			continue ;
 		}
 		else if ((token->str[i] != '\'' || minishell->state == IN_DQUOTE)
-			&& (token->str[i] != '\"' || minishell->state == IN_QUOTE))
+				&& (token->str[i] != '\"' || minishell->state == IN_QUOTE))
 		{
 			if (ft_buffer_add(usable_str, token->str[i]))
 			{
@@ -103,6 +99,5 @@ void	ft_quotes_handle(t_minishell *minishell, t_token *token)
 	ft_quotes_utils(token, minishell, usable_str);
 	token->str = ft_strdup_gc(usable_str, &minishell->gc);
 	if (!token->str)
-		ft_error(minishell, MALLOC_FAIL, ERR_MALLOC_QUOTES,
-			NULL);
+		ft_error(minishell, MALLOC_FAIL, ERR_MALLOC_QUOTES, NULL);
 }
