@@ -6,12 +6,13 @@
 /*   By: fardeau <fardeau@student.42.fr>            +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2026/02/13 19:44:40 by alamjada          #+#    #+#             */
-/*   Updated: 2026/02/27 18:37:58 by fardeau          ###   ########.fr       */
+/*   Updated: 2026/02/27 22:50:09 by fardeau          ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
 #include "minishell.h"
 
+// A MODIFIER : FAUT CHECK AVEC UN UNSIGNED LONG LONG SI CA DEPASSE UN LONG
 long	ft_atoi_safe(const char *nptr, long *res)
 {
 	long long	nbr;
@@ -52,15 +53,15 @@ void	ft_buildin_exit(t_minishell *minishell, char **args)
 		i++;
 	close_all_fds(minishell);
 	ft_putendl_fd("exit", STDIN_FILENO);
-	if (i > 2)
+	if (ft_atoi_safe(args[1], &code) == GENERAL_ERROR)
 	{
-		ft_error(minishell, 1, ERR_EXIT_PFX, ERR_TOO_MANY_ARGS);
-		return ;
+		ft_error(minishell, ERR_SYNTAX, args[1], ERR_NUMERIC_ARG);
+		ft_exit(minishell, ERR_SYNTAX, NULL);
 	}
-	else if (ft_atoi_safe(args[1], &code) == GENERAL_ERROR)
+	else if (i > 2)
 	{
-		ft_error(minishell, 2, args[1], ERR_NUMERIC_ARG);
-		ft_exit(minishell, 2, NULL);
+		ft_error(minishell, GENERAL_ERROR, ERR_EXIT_PFX, ERR_TOO_MANY_ARGS);
+		return ;
 	}
 	else if (i == 1)
 		code = minishell->exit_status;

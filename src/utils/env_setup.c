@@ -6,7 +6,7 @@
 /*   By: fardeau <fardeau@student.42.fr>            +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2026/02/12 19:32:38 by fardeau           #+#    #+#             */
-/*   Updated: 2026/02/27 22:18:16 by fardeau          ###   ########.fr       */
+/*   Updated: 2026/02/27 22:29:39 by fardeau          ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -86,6 +86,8 @@ int	ft_env_setup(t_minishell *minishell, char **envp)
 {
 	int		i;
 	t_env	*new;
+	char	*cwd;
+	char	*pwd_str;
 
 	i = -1;
 	while (envp[++i])
@@ -95,8 +97,14 @@ int	ft_env_setup(t_minishell *minishell, char **envp)
 			ft_exit(minishell, GENERAL_ERROR, ERR_SETUP_ENV);
 	}
 	ft_env_ensure(minishell, "_", "_=/usr/bin/env");
-	ft_env_ensure(minishell, "PWD", ft_strjoin_free("PWD=",
-			getcwd(NULL, 0), SECOND));
+	if (ft_env_find(minishell->head_env, "PWD") == NULL)
+	{
+		cwd = getcwd(NULL, 0);
+		pwd_str = ft_strjoin_gc("PWD=", cwd, &minishell->gc_global);
+		free(cwd);
+		if (pwd_str)
+			ft_env_add(minishell, ft_env_new(minishell, pwd_str));
+	}
 	ft_env_ensure(minishell, "OLDPWD", "OLDPWD");
 	ft_env_ensure(minishell, "SHLVL", "SHLVL=1");
 	return (SUCCESS);
