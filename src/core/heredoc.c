@@ -6,7 +6,7 @@
 /*   By: salman <salman@student.42.fr>              +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2026/02/13 15:04:28 by tibras            #+#    #+#             */
-/*   Updated: 2026/02/27 19:54:17 by salman           ###   ########.fr       */
+/*   Updated: 2026/02/27 20:13:11 by salman           ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -27,28 +27,33 @@ void	ft_heredoc(t_minishell *minishell, t_cmd *cmd, t_token *token, int mod)
 {
 	char	*line;
 	int		pipefd[2];
+	int		saved_stdin;
 
 	if (ft_here_pipe(pipefd) == GENERAL_ERROR)
 		return ;
+	saved_stdin = dup(STDIN_FILENO);
 	setup_heredoc_signal();
 	while (1)
 	{
-		rl_done = 0;
 		line = readline("> ");
 		if (g_signal_glob == SIGINT)
 		{
-			ft_signal_here_ctrlc(pipefd, minishell, line);
+			ft_signal_here_ctrlc(pipefd, minishell, saved_stdin, line);
 			break ;
 		}
 		else if (!line)
 		{
+			close(saved_stdin);
 			ft_signal_here_ctrld(token);
 			break ;
 		}
 		ft_gc_add_node(&minishell->gc, line);
 		if (!ft_strncmp(line, token->str, ft_strlen(token->str))
 			&& ft_strlen(line) == ft_strlen(token->str))
+		{
+			close(saved_stdin);
 			break ;
+		}
 		ft_putendl_fd(line, pipefd[1]);
 		line = NULL;
 	}

@@ -16,9 +16,7 @@ void	ft_signal_heredoc_handler(int sig)
 {
 	g_signal_glob = sig;
 	write(1, "\n", 1);
-	rl_on_new_line();
-	rl_replace_line("", 0);
-	rl_done = 1;
+	close(STDIN_FILENO);
 }
 
 int	ft_signal_here_ctrld(t_token *token)
@@ -30,8 +28,11 @@ int	ft_signal_here_ctrld(t_token *token)
 	return (SUCCESS);
 }
 
-int	ft_signal_here_ctrlc(int pipefd[2], t_minishell *minishell, char *line)
+int	ft_signal_here_ctrlc(int pipefd[2], t_minishell *minishell,
+		int saved_stdin, char *line)
 {
+	dup2(saved_stdin, STDIN_FILENO);
+	close(saved_stdin);
 	close(pipefd[0]);
 	close(pipefd[1]);
 	close_all_fds(minishell);
