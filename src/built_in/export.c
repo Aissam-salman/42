@@ -3,10 +3,10 @@
 /*                                                        :::      ::::::::   */
 /*   export.c                                           :+:      :+:    :+:   */
 /*                                                    +:+ +:+         +:+     */
-/*   By: tibras <tibras@student.42.fr>              +#+  +:+       +#+        */
+/*   By: fardeau <fardeau@student.42.fr>            +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2026/02/12 20:27:53 by fardeau           #+#    #+#             */
-/*   Updated: 2026/02/27 11:36:29 by tibras           ###   ########.fr       */
+/*   Updated: 2026/02/27 18:37:17 by fardeau          ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -14,10 +14,17 @@
 
 int	ft_env_format_check(char *str)
 {
-	if (str[0] == '_')
-		return (SUCCESS);
-	if (!ft_isalpha(str[0]))
+	int	i;
+
+	if (str[0] != '_' && !ft_isalpha(str[0]))
 		return (GENERAL_ERROR);
+	i = 1;
+	while (str[i] && str[i] != '=')
+	{
+		if (!ft_isalnum(str[i]) && str[i] != '_')
+			return (GENERAL_ERROR);
+		i++;
+	}
 	return (SUCCESS);
 }
 
@@ -40,20 +47,6 @@ int	ft_create_or_update_env(t_minishell *minishell, char *str)
 	return (SUCCESS);
 }
 
-int	ft_is_valid_key_env(char *str)
-{
-	int	i;
-
-	i = 0;
-	while (str[i] && str[i] != '=')
-	{
-		if (str[i] == '-')
-			return (GENERAL_ERROR);
-		i++;
-	}
-	return (SUCCESS);
-}
-
 int	ft_export(t_minishell *minishell, int fd, char **args)
 {
 	int	i;
@@ -63,12 +56,13 @@ int	ft_export(t_minishell *minishell, int fd, char **args)
 	i = 1;
 	while (args[i])
 	{
-		if (args[i] && (ft_is_valid_key_env(args[i]) == 1 || ft_is_only(args[i],
-					ft_isdigit) || (args[i][0] == '=' && !args[i][1])))
+		if (args[i] && (ft_is_only(args[i],
+					ft_isdigit) || (args[i][0] == '=' && !args[i][1])
+					|| ft_env_format_check(args[i]) != SUCCESS))
 			ft_error(minishell, GENERAL_ERROR,
 				ft_strjoin_gc(ERR_EXPORT_PFX, args[i], &minishell->gc_tmp),
 				ERR_INVALID_ID);
-		else if (ft_env_format_check(args[i]) == SUCCESS)
+		else
 			ft_create_or_update_env(minishell, args[i]);
 		i++;
 	}

@@ -3,20 +3,18 @@
 /*                                                        :::      ::::::::   */
 /*   expander.c                                         :+:      :+:    :+:   */
 /*                                                    +:+ +:+         +:+     */
-/*   By: tibras <tibras@student.42.fr>              +#+  +:+       +#+        */
+/*   By: fardeau <fardeau@student.42.fr>            +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2026/02/11 13:04:05 by tibras            #+#    #+#             */
-/*   Updated: 2026/02/27 11:37:10 by tibras           ###   ########.fr       */
+/*   Updated: 2026/02/27 19:01:37 by fardeau          ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
 #include "minishell.h"
 
-int	ft_expand_separator(t_minishell *minishell, char *usable_str, char *buffer)
+int	ft_expand_separator(t_minishell *minishell, char *usable_str)
 {
 	if (ft_buffer_add(usable_str, '$') != 0)
-		return (ft_error(minishell, BUFFER_FAIL, ERR_BUF_SIZE, NULL));
-	if (ft_strlcat(usable_str, buffer, BUFFER_SIZE) > BUFFER_SIZE)
 		return (ft_error(minishell, BUFFER_FAIL, ERR_BUF_SIZE, NULL));
 	return (SUCCESS);
 }
@@ -40,10 +38,13 @@ int	ft_expand(char *str, int *start, char *usable_str, t_minishell *minishell)
 	t_env	*path_env;
 
 	ft_bzero(buffer, BUFFER_SIZE);
+	if (minishell->state == NORMAL
+		&& (str[*start + 1] == '\'' || str[*start + 1] == '\"'))
+		return ((*start)++, SUCCESS);
 	if (ft_ischarset(str[*start + 1], SEPARATORS) || !str[*start + 1])
-		return ((*start)++, ft_expand_separator(minishell, usable_str, buffer));
+		return ((*start)++, ft_expand_separator(minishell, usable_str));
 	(*start)++;
-	if (str[*start] && str[*start] == '?')
+	if (str[*start] == '?')
 		return (ft_expand_error_val(minishell, usable_str, start));
 	while (str[*start] && ft_isalnum(str[*start]))
 	{
@@ -52,12 +53,9 @@ int	ft_expand(char *str, int *start, char *usable_str, t_minishell *minishell)
 		(*start)++;
 	}
 	path_env = ft_env_find(minishell->head_env, buffer);
-	if (path_env && path_env->content)
-	{
-		if (ft_strlcat(usable_str, path_env->content,
-				BUFFER_SIZE) > BUFFER_SIZE)
-			return (ft_error(minishell, BUFFER_FAIL, ERR_BUF_SIZE, NULL));
-	}
+	if (path_env && path_env->content
+		&& ft_strlcat(usable_str, path_env->content, BUFFER_SIZE) > BUFFER_SIZE)
+		return (ft_error(minishell, BUFFER_FAIL, ERR_BUF_SIZE, NULL));
 	return (SUCCESS);
 }
 

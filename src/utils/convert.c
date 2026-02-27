@@ -3,14 +3,20 @@
 /*                                                        :::      ::::::::   */
 /*   convert.c                                          :+:      :+:    :+:   */
 /*                                                    +:+ +:+         +:+     */
-/*   By: tibras <tibras@student.42.fr>              +#+  +:+       +#+        */
+/*   By: fardeau <fardeau@student.42.fr>            +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2026/02/27 10:56:15 by tibras            #+#    #+#             */
-/*   Updated: 2026/02/27 11:32:16 by tibras           ###   ########.fr       */
+/*   Updated: 2026/02/27 19:15:51 by fardeau          ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
 #include "minishell.h"
+
+void	ft_ignore(void *ptr1, void *ptr2)
+{
+	(void)ptr1;
+	(void)ptr2;
+}
 
 char	**ft_envp_build(t_minishell *minishell)
 {

@@ -3,10 +3,10 @@
 /*                                                        :::      ::::::::   */
 /*   exit.c                                             :+:      :+:    :+:   */
 /*                                                    +:+ +:+         +:+     */
-/*   By: alamjada <alamjada@student.42.fr>          +#+  +:+       +#+        */
+/*   By: fardeau <fardeau@student.42.fr>            +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2026/02/13 19:44:40 by alamjada          #+#    #+#             */
-/*   Updated: 2026/02/27 12:23:26 by alamjada         ###   ########.fr       */
+/*   Updated: 2026/02/27 18:37:58 by fardeau          ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -51,7 +51,7 @@ void	ft_buildin_exit(t_minishell *minishell, char **args)
 	while (args[i])
 		i++;
 	close_all_fds(minishell);
-	write(1, "exit\n", 5);
+	ft_putendl_fd("exit", STDIN_FILENO);
 	if (i > 2)
 	{
 		ft_error(minishell, 1, ERR_EXIT_PFX, ERR_TOO_MANY_ARGS);

@@ -3,10 +3,10 @@
 /*                                                        :::      ::::::::   */
 /*   lexer.c                                            :+:      :+:    :+:   */
 /*                                                    +:+ +:+         +:+     */
-/*   By: tibras <tibras@student.42.fr>              +#+  +:+       +#+        */
+/*   By: fardeau <fardeau@student.42.fr>            +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2026/02/21 19:04:22 by alamjada          #+#    #+#             */
-/*   Updated: 2026/02/26 09:39:16 by tibras           ###   ########.fr       */
+/*   Updated: 2026/02/27 19:31:34 by fardeau          ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -55,7 +55,6 @@ int	ft_token_lst_create(t_minishell *minishell)
 	int		i;
 
 	line_len = ft_strlen(minishell->line);
-	minishell->state = NORMAL;
 	buffer = ft_calloc_gc(line_len + 1, sizeof(char), &minishell->gc_line);
 	if (!buffer)
 		return (ft_error(minishell, MALLOC_FAIL, ERR_MALLOC_BUF_INTERP, NULL));

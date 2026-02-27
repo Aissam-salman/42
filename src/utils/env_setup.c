@@ -3,10 +3,10 @@
 /*                                                        :::      ::::::::   */
 /*   env_setup.c                                        :+:      :+:    :+:   */
 /*                                                    +:+ +:+         +:+     */
-/*   By: tibras <tibras@student.42.fr>              +#+  +:+       +#+        */
+/*   By: fardeau <fardeau@student.42.fr>            +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2026/02/12 19:32:38 by fardeau           #+#    #+#             */
-/*   Updated: 2026/02/27 11:11:12 by tibras           ###   ########.fr       */
+/*   Updated: 2026/02/27 19:28:55 by fardeau          ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -97,5 +97,7 @@ int	ft_env_setup(t_minishell *minishell, char **envp)
 	if (ft_env_find(minishell->head_env, "PWD") == NULL)
 		ft_env_add(minishell, ft_env_new(minishell, ft_strjoin_free("PWD=",
 					getcwd(NULL, 0), SECOND)));
+	if (ft_env_find(minishell->head_env, "OLDPWD") == NULL)
+		ft_env_add(minishell, ft_env_new(minishell, "OLDPWD"));
 	return (SUCCESS);
 }

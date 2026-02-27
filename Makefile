@@ -99,6 +99,9 @@ leaksnoenv: $(NAME)
 	env -i valgrind --leak-check=full --show-leak-kinds=all --track-fds=yes \
  		--suppressions=readline.supp --track-origins=yes ./$(NAME)
 
+noenv: $(NAME)
+	env -i ./$(NAME)
+
 checknorm:
 	@printf "\n$(CYAN)=====================================\n$(RESET)"
 	@printf "	   $(BOLD)CHECK NORM LIBFT$(RESET)\n"

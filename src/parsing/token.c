@@ -52,3 +52,25 @@ int	ft_find_token(t_types type, t_token *head)
 	}
 	return (0);
 }
+
+void	ft_remove_garbage_tokens(t_minishell *minishell)
+{
+	t_token	*token;
+	t_token	*next;
+
+	token = minishell->head_token;
+	while (token)
+	{
+		next = (t_token *)token->node.next;
+		if (token->type == GARBAGE)
+		{
+			if (token->node.previous)
+				token->node.previous->next = token->node.next;
+			else
+				minishell->head_token = next;
+			if (token->node.next)
+				token->node.next->previous = token->node.previous;
+		}
+		token = next;
+	}
+}

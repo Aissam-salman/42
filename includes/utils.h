@@ -3,10 +3,10 @@
 /*                                                        :::      ::::::::   */
 /*   utils.h                                            :+:      :+:    :+:   */
 /*                                                    +:+ +:+         +:+     */
-/*   By: alamjada <alamjada@student.42.fr>          +#+  +:+       +#+        */
+/*   By: fardeau <fardeau@student.42.fr>            +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2026/02/19 13:20:04 by alamjada          #+#    #+#             */
-/*   Updated: 2026/02/27 11:41:44 by tibras           ###   ########.fr       */
+/*   Updated: 2026/02/27 19:42:00 by fardeau          ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -55,5 +55,6 @@ void	ft_export_null(t_minishell *minishell, int fd);
 
 // UTILS/CONVERT.C
 char	**ft_envp_build(t_minishell *minishell);
+void	ft_ignore(void *ptr1, void *ptr2);
 
 #endif
