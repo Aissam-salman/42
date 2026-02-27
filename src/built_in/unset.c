@@ -44,7 +44,7 @@ void	ft_unset(t_env **head_env, char **args)
 
 	if (!args || !*args || !args[1])
 		return ;
-	i = 0;
+	i = 1;
 	while (args[i])
 	{
 		ft_env_delone(head_env, args[i]);
