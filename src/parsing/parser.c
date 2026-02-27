@@ -57,7 +57,7 @@ int	checker_token(t_minishell *minishell)
 	while (token)
 	{
 		ft_quotes_handle(minishell, token);
-		if (!token->str || !token->str[0])
+		if (!token->str || (!token->str[0] && !cmd_find))
 			token->type = GARBAGE;
 		if (is_redirection(token))
 		{

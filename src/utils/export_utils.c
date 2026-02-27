@@ -6,7 +6,7 @@
 /*   By: tibras <tibras@student.42.fr>              +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2026/02/26 09:03:05 by tibras            #+#    #+#             */
-/*   Updated: 2026/02/26 13:05:53 by tibras           ###   ########.fr       */
+/*   Updated: 2026/02/27 10:45:01 by tibras           ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -83,6 +83,11 @@ void	ft_export_sort(t_env *head_env, t_list *gc, int fd)
 	if (env_size < 1)
 		return;
 	arr = ft_export_duplicate(head_env, gc, env_size);
+	if (!arr)
+	{
+		ft_error(NULL, MALLOC_FAIL, "Error malloc creating env arr", NULL);
+		return;
+	}
 	ft_export_arr_qsort(arr, env_size);
 	ft_export_print(arr, env_size, fd);
 }
