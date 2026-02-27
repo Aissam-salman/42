@@ -6,7 +6,7 @@
 /*   By: tibras <tibras@student.42.fr>              +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2026/02/12 20:27:53 by fardeau           #+#    #+#             */
-/*   Updated: 2026/02/26 12:20:06 by tibras           ###   ########.fr       */
+/*   Updated: 2026/02/27 11:36:29 by tibras           ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -59,20 +59,18 @@ int	ft_export(t_minishell *minishell, int fd, char **args)
 	int	i;
 
 	if (!args || !*args || !args[1])
-		ft_export_null(minishell, fd);
-	else if (!args[1][0])
-		return (ft_error(minishell, GENERAL_ERROR, ERR_EXPORT, ERR_EMPTY_ID));
+		return (ft_export_null(minishell, fd), SUCCESS);
 	i = 1;
 	while (args[i])
 	{
 		if (args[i] && (ft_is_valid_key_env(args[i]) == 1 || ft_is_only(args[i],
 					ft_isdigit) || (args[i][0] == '=' && !args[i][1])))
-			return (ft_error(minishell, GENERAL_ERROR,
-					ft_strjoin_gc(ERR_EXPORT_PFX, args[i], &minishell->gc),
-					ERR_INVALID_ID));
+			ft_error(minishell, GENERAL_ERROR,
+				ft_strjoin_gc(ERR_EXPORT_PFX, args[i], &minishell->gc),
+				ERR_INVALID_ID);
 		else if (ft_env_format_check(args[i]) == SUCCESS)
 			ft_create_or_update_env(minishell, args[i]);
 		i++;
 	}
-	return (SUCCESS);
+	return (minishell->exit_status);
 }

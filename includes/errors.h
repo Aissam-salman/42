@@ -6,7 +6,7 @@
 /*   By: tibras <tibras@student.42.fr>              +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2026/02/05 16:31:44 by tibras            #+#    #+#             */
-/*   Updated: 2026/02/19 12:25:48 by tibras           ###   ########.fr       */
+/*   Updated: 2026/02/27 08:47:03 by tibras           ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -61,10 +61,10 @@ typedef enum e_errors
 # define ERR_ADD_EXPORT "Error adding to export"
 
 /* ---- Exec errors ---- */
-# define ERR_PERM_DENIED " Permission denied"
-# define ERR_CMD_NOT_FOUND " command not found"
-# define ERR_NO_FILE_OR_DIR " No such file or directory"
-# define ERR_IS_DIR " Is a directory"
+# define ERR_PERM_DENIED ": Permission denied"
+# define ERR_CMD_NOT_FOUND ": command not found"
+# define ERR_NO_FILE_OR_DIR ": No such file or directory"
+# define ERR_IS_DIR ": Is a directory"
 
 /* ---- Signal errors ---- */
 # define ERR_SIG_INT "signal error SIGINT"

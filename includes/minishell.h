@@ -6,7 +6,7 @@
 /*   By: tibras <tibras@student.42.fr>              +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2026/02/19 20:06:40 by alamjada          #+#    #+#             */
-/*   Updated: 2026/02/26 12:02:45 by tibras           ###   ########.fr       */
+/*   Updated: 2026/02/27 09:52:33 by tibras           ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -47,7 +47,7 @@
 // MACROS
 # define BUFFER_SIZE 5000
 # define OPERATORS "|<>"
-# define SEPARATORS " $\'\"\t0"
+# define SEPARATORS " $\'\"\t0(){}[]"
 
 extern int	g_signal_glob;
 

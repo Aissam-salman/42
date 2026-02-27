@@ -6,7 +6,7 @@
 /*   By: alamjada <alamjada@student.42.fr>          +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2026/02/19 13:20:04 by alamjada          #+#    #+#             */
-/*   Updated: 2026/02/27 12:19:24 by alamjada         ###   ########.fr       */
+/*   Updated: 2026/02/27 11:41:44 by tibras           ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -42,14 +42,18 @@ void	ft_export_null(t_minishell *minishell, int fd);
 // UTILS/ERROR.C
 int		ft_error(t_minishell *minishell, int error, char *str1, char *str2);
 void	ft_exit(t_minishell *minishell, int error, char *str);
+void	ft_exit_cmd(t_minishell *ms, int err, char *cmd, char *msg);
+
 void close_all_fds(t_minishell *minishell);
 // UTILS/SIGNAL_CORE.C
 void	signal_callback_handler(int sig);
 void	setup_signal(void);
 
 // UTILS/EXPORT_UTILS.C
-// void	ft_export_sort(t_env *head_env, t_list *gc, int fd);
-// void	ft_export_sort(t_minishell *minishell, t_list *gc, int fd);
-void	ft_export_sort(t_minishell *minishell, int fd);
+t_env	**ft_export_duplicate(t_minishell *minishell, int env_size);
+void	ft_export_null(t_minishell *minishell, int fd);
+
+// UTILS/CONVERT.C
+char	**ft_envp_build(t_minishell *minishell);
 
 #endif

@@ -6,7 +6,7 @@
 /*   By: tibras <tibras@student.42.fr>              +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2026/02/10 17:17:28 by tibras            #+#    #+#             */
-/*   Updated: 2026/02/26 10:11:21 by tibras           ###   ########.fr       */
+/*   Updated: 2026/02/27 11:36:54 by tibras           ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -49,6 +49,7 @@ void	ft_ex(t_minishell *minishell, int size_cmd, int pipe_fd[2], int *pids)
 	cmd = minishell->head_cmd;
 	while (++child->index < size_cmd)
 	{
+		cmd->envp = ft_envp_build(minishell);
 		if (is_built_in(cmd) && size_cmd == 1)
 			ft_exec_only_built_in(minishell, cmd);
 		else if (pipe(pipe_fd) != -1)

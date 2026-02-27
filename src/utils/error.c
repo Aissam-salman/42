@@ -72,3 +72,13 @@ void	ft_exit(t_minishell *minishell, int error, char *str)
 		ft_putendl_fd(str, STDERR_FILENO);
 	exit(error);
 }
+
+void	ft_exit_cmd(t_minishell *ms, int err, char *cmd, char *msg)
+{
+	ft_putstr_fd(ERR_SHELL_PFX, STDERR_FILENO);
+	if (cmd)
+		ft_putstr_fd(cmd, STDERR_FILENO);
+	if (msg)
+		ft_putendl_fd(msg, STDERR_FILENO);
+	ft_exit(ms, err, NULL);
+}
