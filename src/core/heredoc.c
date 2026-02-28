@@ -12,16 +12,11 @@
 
 #include "minishell.h"
 
-void	ft_heredoc(t_minishell *minishell, t_cmd *cmd, t_token *token, int mod)
+void	ft_heredoc_loop(t_minishell *minishell, t_token *token, int *pipefd,
+	int saved_stdin)
 {
 	char	*line;
-	int		pipefd[2];
-	int		saved_stdin;
 
-	if (ft_here_pipe(pipefd) == GENERAL_ERROR)
-		return ;
-	saved_stdin = dup(STDIN_FILENO);
-	signal(SIGINT, ft_signal_heredoc_handler);
 	while (1)
 	{
 		line = readline("> ");
@@ -42,6 +37,18 @@ void	ft_heredoc(t_minishell *minishell, t_cmd *cmd, t_token *token, int mod)
 		ft_putendl_fd(line, pipefd[1]);
 		line = NULL;
 	}
+}
+
+void	ft_heredoc(t_minishell *minishell, t_cmd *cmd, t_token *token, int mod)
+{
+	int		pipefd[2];
+	int		saved_stdin;
+
+	if (ft_here_pipe(pipefd) == GENERAL_ERROR)
+		return ;
+	saved_stdin = dup(STDIN_FILENO);
+	signal(SIGINT, ft_signal_heredoc_handler);
+	ft_heredoc_loop(minishell, token, pipefd, saved_stdin);
 	close(saved_stdin);
 	ft_heredoc_end(pipefd, minishell, mod, cmd);
 }
