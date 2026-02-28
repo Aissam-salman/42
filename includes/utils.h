@@ -6,7 +6,7 @@
 /*   By: tibras <tibras@student.42.fr>              +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2026/02/19 13:20:04 by alamjada          #+#    #+#             */
-/*   Updated: 2026/02/28 11:47:54 by tibras           ###   ########.fr       */
+/*   Updated: 2026/02/28 12:02:34 by tibras           ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -42,7 +42,8 @@ int		ft_error(t_minishell *minishell, int error, char *str1, char *str2);
 void	ft_exit(t_minishell *minishell, int error, char *str);
 void	ft_exit_cmd(t_minishell *ms, int err, char *cmd, char *msg);
 
-void close_all_fds(t_minishell *minishell);
+void	close_all_fds(t_minishell *minishell);
+
 // UTILS/SIGNAL_CORE.C
 void	signal_callback_handler(int sig);
 void	setup_signal(void);

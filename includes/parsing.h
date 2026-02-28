@@ -6,7 +6,7 @@
 /*   By: tibras <tibras@student.42.fr>              +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2026/02/21 17:22:02 by alamjada          #+#    #+#             */
-/*   Updated: 2026/02/28 11:36:41 by tibras           ###   ########.fr       */
+/*   Updated: 2026/02/28 12:01:49 by tibras           ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -42,9 +42,9 @@ int		is_redirection(t_token *token);
 int		ft_check_pipe(char *str);
 
 // PARSING/EXPANDER.C
-void	ft_quotes_utils(t_token *token, t_minishell *minishell,\
+void	ft_quotes_utils(t_token *token, t_minishell *minishell, \
+	char *usable_str);
 
-		char *usable_str);
 // PARSING/TOKEN_DISPATCH.C
 int		ft_token_affect(t_minishell *minishell, t_cmd *cmd, t_token **token,
 			int *i);
