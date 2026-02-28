@@ -3,19 +3,14 @@
 /*                                                        :::      ::::::::   */
 /*   token.c                                            :+:      :+:    :+:   */
 /*                                                    +:+ +:+         +:+     */
-/*   By: fardeau <fardeau@student.42.fr>            +#+  +:+       +#+        */
+/*   By: tibras <tibras@student.42.fr>              +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2026/02/13 14:14:33 by tibras            #+#    #+#             */
-/*   Updated: 2026/02/27 20:12:08 by fardeau          ###   ########.fr       */
+/*   Updated: 2026/02/28 11:22:22 by tibras           ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
 #include "minishell.h"
-
-int	ft_tokens_count(t_token *head)
-{
-	return (ft_lstsize((t_list *)head));
-}
 
 // CREATION DU TOKEN A PARTIR DU BUFFER
 t_token	*ft_token_create(t_minishell *minishell, char *buffer)

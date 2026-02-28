@@ -59,6 +59,7 @@ typedef struct s_token
 	char			*str;
 	t_types			type;
 	char			*path;
+	int				should_split;
 }					t_token;
 
 typedef struct s_env

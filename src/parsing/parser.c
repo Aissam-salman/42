@@ -12,6 +12,62 @@
 
 #include "minishell.h"
 
+static t_token	*ft_split_new_token(t_minishell *minishell, char *str)
+{
+	t_token	*new_token;
+
+	new_token = ft_token_create(minishell, str);
+	if (!new_token)
+	{
+		ft_error(minishell, MALLOC_FAIL, ERR_MALLOC_INTERP, NULL);
+		return (NULL);
+	}
+	new_token->type = WORD;
+	return (new_token);
+}
+
+static int	ft_split_append_parts(t_minishell *minishell,
+	t_token *token, char **parts)
+{
+	t_token	*prev;
+	t_token	*next;
+	t_token	*new_token;
+	int		i;
+
+	prev = token;
+	next = (t_token *)token->node.next;
+	i = 1;
+	while (parts[i])
+	{
+		new_token = ft_split_new_token(minishell, parts[i++]);
+		if (!new_token)
+			return (GENERAL_ERROR);
+		prev->node.next = (t_list *)new_token;
+		new_token->node.previous = (t_list *)prev;
+		prev = new_token;
+	}
+	prev->node.next = (t_list *)next;
+	if (next)
+		next->node.previous = (t_list *)prev;
+	return (SUCCESS);
+}
+
+static int	ft_split_token_words(t_minishell *minishell, t_token *token)
+{
+	char	**parts;
+
+	if (token->type != WORD || !token->should_split)
+		return (SUCCESS);
+	parts = ft_split_charset_gc(token->str, SPACES, &minishell->gc_line);
+	if (!parts)
+		return (ft_error(minishell, MALLOC_FAIL, ERR_MALLOC_INTERP, NULL));
+	token->str = parts[0];
+	token->should_split = 0;
+	if (!token->str)
+		return (SUCCESS);
+	return (ft_split_append_parts(minishell, token, parts));
+}
+
 int	handle_redirection(t_minishell *minishell, t_token *token)
 {
 	if (ft_check_redirection(token->str) == 0)
@@ -57,6 +113,8 @@ int	checker_token(t_minishell *minishell)
 	while (token)
 	{
 		ft_quotes_handle(minishell, token);
+		if (ft_split_token_words(minishell, token))
+			return (GENERAL_ERROR);
 		if (!token->str || (!token->str[0] && !cmd_find))
 			token->type = GARBAGE;
 		if (is_redirection(token))

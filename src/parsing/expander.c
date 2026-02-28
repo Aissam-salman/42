@@ -70,6 +70,8 @@ void	ft_quotes_utils(t_token *token, t_minishell *minishell,
 		ft_state_detect(token->str[i], minishell);
 		if (token->str[i] == '$' && minishell->state != IN_QUOTE)
 		{
+			if (minishell->state == NORMAL)
+				token->should_split = 1;
 			if (ft_expand(token->str, &i, usable_str, minishell))
 				return ;
 			continue ;
@@ -93,6 +95,7 @@ void	ft_quotes_handle(t_minishell *minishell, t_token *token)
 	char	usable_str[BUFFER_SIZE];
 
 	minishell->state = NORMAL;
+	token->should_split = 0;
 	ft_bzero(usable_str, BUFFER_SIZE);
 	ft_quotes_utils(token, minishell, usable_str);
 	token->str = ft_strdup_gc(usable_str, &minishell->gc_line);
