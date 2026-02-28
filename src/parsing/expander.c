@@ -3,10 +3,10 @@
 /*                                                        :::      ::::::::   */
 /*   expander.c                                         :+:      :+:    :+:   */
 /*                                                    +:+ +:+         +:+     */
-/*   By: fardeau <fardeau@student.42.fr>            +#+  +:+       +#+        */
+/*   By: tibras <tibras@student.42.fr>              +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2026/02/11 13:04:05 by tibras            #+#    #+#             */
-/*   Updated: 2026/02/27 19:01:37 by fardeau          ###   ########.fr       */
+/*   Updated: 2026/02/28 11:34:50 by tibras           ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -87,18 +87,4 @@ void	ft_quotes_utils(t_token *token, t_minishell *minishell,
 		}
 		i++;
 	}
-}
-
-// FONCTION PRINCIPALE POUR GERE LES QUOTES
-void	ft_quotes_handle(t_minishell *minishell, t_token *token)
-{
-	char	usable_str[BUFFER_SIZE];
-
-	minishell->state = NORMAL;
-	token->should_split = 0;
-	ft_bzero(usable_str, BUFFER_SIZE);
-	ft_quotes_utils(token, minishell, usable_str);
-	token->str = ft_strdup_gc(usable_str, &minishell->gc_line);
-	if (!token->str)
-		ft_error(minishell, MALLOC_FAIL, ERR_MALLOC_QUOTES, NULL);
 }

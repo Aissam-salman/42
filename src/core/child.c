@@ -6,7 +6,7 @@
 /*   By: tibras <tibras@student.42.fr>              +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2026/02/13 18:31:47 by alamjada          #+#    #+#             */
-/*   Updated: 2026/02/27 11:32:46 by tibras           ###   ########.fr       */
+/*   Updated: 2026/02/28 11:51:05 by tibras           ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -50,8 +50,7 @@ void	close_pipe_and_exec(t_cmd *cmd, t_minishell *minishell, int pipe_fd[2])
 {
 	struct stat	path_stat;
 
-	close(pipe_fd[0]);
-	close(pipe_fd[1]);
+	ft_fds_close(pipe_fd[0], pipe_fd[1]);
 	if (cmd->outfd == -1 || cmd->infd == -1 || cmd->error_file == 1)
 		ft_exit(minishell, GENERAL_ERROR, NULL);
 	if (is_built_in(cmd))

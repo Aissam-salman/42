@@ -32,7 +32,7 @@ EXEC_FILES = child.c child_utils.c redir.c exec.c pipe_handler.c \
 BUILT_IN_FILES = builtin.c cd.c cd_utils.c echo.c env.c exit.c \
 	export.c pwd.c unset.c
 UTILS_FILES = export_utils.c cmd_list.c env_setup.c env_print.c error.c \
-				convert.c
+				convert.c handlers_utils.c exec_utils.c
 DEBUG_FILES = debug.c
 
 SRCS =	$(addprefix $(SRCS_PATH)/, $(SKELETON_FILES)) \

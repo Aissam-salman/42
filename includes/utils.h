@@ -6,7 +6,7 @@
 /*   By: tibras <tibras@student.42.fr>              +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2026/02/19 13:20:04 by alamjada          #+#    #+#             */
-/*   Updated: 2026/02/28 10:08:49 by tibras           ###   ########.fr       */
+/*   Updated: 2026/02/28 11:47:54 by tibras           ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -55,5 +55,13 @@ void	ft_export_null(t_minishell *minishell, int fd);
 // UTILS/CONVERT.C
 char	**ft_envp_build(t_minishell *minishell);
 void	ft_ignore(void *ptr1, void *ptr2);
+
+// UTILS/HANDLERS_UTILS.C
+int		handle_pipe(t_minishell *minishell, t_token *token, int *cmd_find);
+void	handle_word(t_token *token, t_minishell *minishell, int *cmd_find);
+void	ft_quotes_handle(t_minishell *minishell, t_token *token);
+
+// UTILS/EXEC_UTILS.C
+void	ft_fds_close(int infd, int outfd);
 
 #endif

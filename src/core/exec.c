@@ -6,7 +6,7 @@
 /*   By: tibras <tibras@student.42.fr>              +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2026/02/10 17:17:28 by tibras            #+#    #+#             */
-/*   Updated: 2026/02/28 10:10:34 by tibras           ###   ########.fr       */
+/*   Updated: 2026/02/28 11:48:33 by tibras           ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -41,15 +41,11 @@ void	ft_exec_only_built_in(t_minishell *minishell, t_cmd *cmd)
 		cmd->outfd = STDOUT_FILENO;
 	}
 	if (ft_strcmp(cmd->args[0], "exit") == 0)
-	{
-		close(saved_stdout);
-		close(saved_stdin);
-	}
+		ft_fds_close(saved_stdin, saved_stdout);
 	run_built_in(cmd, minishell);
 	dup2(saved_stdout, STDOUT_FILENO);
 	dup2(saved_stdin, STDIN_FILENO);
-	close(saved_stdout);
-	close(saved_stdin);
+	ft_fds_close(saved_stdin, saved_stdout);
 }
 
 void	ft_ex(t_minishell *minishell, int size_cmd, int pipe_fd[2], int *pids)

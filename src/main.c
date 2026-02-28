@@ -6,7 +6,7 @@
 /*   By: tibras <tibras@student.42.fr>              +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2026/02/19 20:30:32 by alamjada          #+#    #+#             */
-/*   Updated: 2026/02/28 10:00:06 by tibras           ###   ########.fr       */
+/*   Updated: 2026/02/28 11:50:19 by tibras           ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -16,16 +16,6 @@ int		g_signal_glob = 0;
 
 void	ft_minishell_reset(t_minishell *minishell)
 {
-	if (STDOUT_FILENO != 1)
-	{
-		close(STDOUT_FILENO);
-		dup2(1, STDOUT_FILENO);
-	}
-	if (STDIN_FILENO != 0)
-	{
-		close(STDIN_FILENO);
-		dup2(0, STDIN_FILENO);
-	}
 	ft_gc_free_all(&minishell->gc_line);
 	ft_gc_free_all(&minishell->gc_tmp);
 	minishell->head_token = NULL;

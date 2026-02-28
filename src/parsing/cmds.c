@@ -6,7 +6,7 @@
 /*   By: tibras <tibras@student.42.fr>              +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2026/02/09 17:34:00 by tibras            #+#    #+#             */
-/*   Updated: 2026/02/28 10:06:58 by tibras           ###   ########.fr       */
+/*   Updated: 2026/02/28 11:54:05 by tibras           ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -50,14 +50,6 @@ static t_cmd	*ft_cmd_init(t_minishell *minishell, t_token *token)
 	return (cmd);
 }
 
-void	ft_cmd_fds_close(int *infd, int *outfd)
-{
-	if (*infd > 2)
-		close(*infd);
-	if (*outfd > 2)
-		close(*outfd);
-}
-
 static int	ft_cmd_fill(t_minishell *minishell, t_cmd *cmd, t_token **token)
 {
 	int	i;
@@ -67,7 +59,7 @@ static int	ft_cmd_fill(t_minishell *minishell, t_cmd *cmd, t_token **token)
 	{
 		if (ft_token_affect(minishell, cmd, token, &i))
 		{
-			ft_cmd_fds_close(&cmd->infd, &cmd->outfd);
+			ft_fds_close(cmd->infd, cmd->outfd);
 			return (GENERAL_ERROR);
 		}
 		if (*token)
@@ -79,7 +71,7 @@ static int	ft_cmd_fill(t_minishell *minishell, t_cmd *cmd, t_token **token)
 	if (cmd->args[0] && cmd->args[0][0])
 		ft_cmd_add(minishell, cmd);
 	else
-		ft_cmd_fds_close(&cmd->infd, &cmd->outfd);
+		ft_fds_close(cmd->infd, cmd->outfd);
 	if (*token)
 		*token = (t_token *)(*token)->node.next;
 	return (SUCCESS);
