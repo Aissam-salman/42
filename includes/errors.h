@@ -34,6 +34,7 @@ typedef enum e_errors
 
 /* ---- Shell prefix ---- */
 # define ERR_SHELL_PFX "bash : "
+# define OVERFLOW_ERROR 2
 
 /* ---- Syntax errors ---- */
 # define ERRS_SYNT_NEAR "Syntax error near unexpected token "
