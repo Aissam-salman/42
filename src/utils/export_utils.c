@@ -3,14 +3,23 @@
 /*                                                        :::      ::::::::   */
 /*   export_utils.c                                     :+:      :+:    :+:   */
 /*                                                    +:+ +:+         +:+     */
-/*   By: fardeau <fardeau@student.42.fr>            +#+  +:+       +#+        */
+/*   By: tibras <tibras@student.42.fr>              +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2026/02/26 09:03:05 by tibras            #+#    #+#             */
-/*   Updated: 2026/02/27 17:29:32 by fardeau          ###   ########.fr       */
+/*   Updated: 2026/02/28 10:10:07 by tibras           ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
 #include "minishell.h"
+
+// AJOUTE LE NOEUD ENV A LA LISTE (generic ft_lstadd_back)
+int	ft_env_add(t_minishell *minishell, t_env *new_env)
+{
+	if (!minishell || !new_env)
+		return (GENERAL_ERROR);
+	ft_lstadd_back((t_list **)&minishell->head_env, (t_list *)new_env);
+	return (SUCCESS);
+}
 
 void	ft_export_arr_qsort(t_env **arr, int env_size)
 {
@@ -49,7 +58,8 @@ void	ft_export_arr_print(t_env **arr, int env_size, int fd)
 		i++;
 	}
 }
-t_env	**ft_export_duplicate(t_minishell *minishell, int env_size)
+
+t_env	**ft_export_duplicate( t_minishell *minishell, int env_size)
 {
 	t_env	**arr;
 	t_env	*head_env;
@@ -80,12 +90,12 @@ void	ft_export_null(t_minishell *minishell, int fd)
 		return ;
 	env_size = ft_lstsize((t_list *)minishell->head_env);
 	if (env_size < 1)
-		return;
+		return ;
 	arr = ft_export_duplicate(minishell, env_size);
 	if (!arr)
 	{
 		ft_error(NULL, MALLOC_FAIL, "Error malloc creating env arr", NULL);
-		return;
+		return ;
 	}
 	ft_export_arr_qsort(arr, env_size);
 	ft_export_print(arr, env_size, fd);

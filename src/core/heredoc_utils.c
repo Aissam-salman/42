@@ -3,10 +3,10 @@
 /*                                                        :::      ::::::::   */
 /*   heredoc_utils.c                                    :+:      :+:    :+:   */
 /*                                                    +:+ +:+         +:+     */
-/*   By: fardeau <fardeau@student.42.fr>            +#+  +:+       +#+        */
+/*   By: tibras <tibras@student.42.fr>              +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2026/02/23 12:16:51 by alamjada          #+#    #+#             */
-/*   Updated: 2026/02/27 18:07:01 by fardeau          ###   ########.fr       */
+/*   Updated: 2026/02/28 10:13:56 by tibras           ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -19,7 +19,7 @@ void	ft_signal_heredoc_handler(int sig)
 	close(STDIN_FILENO);
 }
 
-int	ft_signal_here_ctrld(int pipefd[2],t_minishell *minishell, t_token *token)
+int	ft_signal_here_ctrld(int pipefd[2], t_minishell *minishell, t_token *token)
 {
 	close(pipefd[0]);
 	close(pipefd[1]);
@@ -31,7 +31,8 @@ int	ft_signal_here_ctrld(int pipefd[2],t_minishell *minishell, t_token *token)
 	return (SUCCESS);
 }
 
-int	ft_signal_here_ctrlc(int pipefd[2], t_minishell *minishell, int saved_stdin, char *line)
+int	ft_signal_here_ctrlc(int pipefd[2], t_minishell *minishell, int saved_stdin,
+	char *line)
 {
 	close(pipefd[0]);
 	close(pipefd[1]);

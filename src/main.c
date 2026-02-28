@@ -3,10 +3,10 @@
 /*                                                        :::      ::::::::   */
 /*   main.c                                             :+:      :+:    :+:   */
 /*                                                    +:+ +:+         +:+     */
-/*   By: alamjada <alamjada@student.42.fr>          +#+  +:+       +#+        */
+/*   By: tibras <tibras@student.42.fr>              +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2026/02/19 20:30:32 by alamjada          #+#    #+#             */
-/*   Updated: 2026/02/27 12:21:41 by alamjada         ###   ########.fr       */
+/*   Updated: 2026/02/28 10:00:06 by tibras           ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -56,8 +56,7 @@ int	main(int argc, char **argv, char **envp)
 {
 	t_minishell	minishell;
 
-	(void)argv;
-	(void)argc;
+	ft_ignore((void *)&argc, (void *)argv);
 	ft_bzero(&minishell, sizeof(t_minishell));
 	ft_env_setup(&minishell, envp);
 	while (1)

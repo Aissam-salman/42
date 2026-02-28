@@ -3,10 +3,10 @@
 /*                                                        :::      ::::::::   */
 /*   env_setup.c                                        :+:      :+:    :+:   */
 /*                                                    +:+ +:+         +:+     */
-/*   By: fardeau <fardeau@student.42.fr>            +#+  +:+       +#+        */
+/*   By: tibras <tibras@student.42.fr>              +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2026/02/12 19:32:38 by fardeau           #+#    #+#             */
-/*   Updated: 2026/02/27 22:29:39 by fardeau          ###   ########.fr       */
+/*   Updated: 2026/02/28 10:09:19 by tibras           ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -53,15 +53,6 @@ t_env	*ft_env_new(t_minishell *minishell, char *str)
 		return (NULL);
 	}
 	return (new);
-}
-
-// AJOUTE LE NOEUD ENV A LA LISTE (generic ft_lstadd_back)
-int	ft_env_add(t_minishell *minishell, t_env *new_env)
-{
-	if (!minishell || !new_env)
-		return (GENERAL_ERROR);
-	ft_lstadd_back((t_list **)&minishell->head_env, (t_list *)new_env);
-	return (SUCCESS);
 }
 
 // TROUVE UN ENV A PARTIR DU NOM

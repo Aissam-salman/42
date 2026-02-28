@@ -3,10 +3,10 @@
 /*                                                        :::      ::::::::   */
 /*   convert.c                                          :+:      :+:    :+:   */
 /*                                                    +:+ +:+         +:+     */
-/*   By: fardeau <fardeau@student.42.fr>            +#+  +:+       +#+        */
+/*   By: tibras <tibras@student.42.fr>              +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2026/02/27 10:56:15 by tibras            #+#    #+#             */
-/*   Updated: 2026/02/27 19:15:51 by fardeau          ###   ########.fr       */
+/*   Updated: 2026/02/28 10:08:01 by tibras           ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -20,10 +20,10 @@ void	ft_ignore(void *ptr1, void *ptr2)
 
 char	**ft_envp_build(t_minishell *minishell)
 {
-	int size;
-	char **envp;
-	int i;
-	t_env *current;
+	int		size;
+	char	**envp;
+	int		i;
+	t_env	*current;
 
 	size = ft_lstsize((t_list *)minishell->head_env);
 	envp = ft_gc_malloc((size + 1) * sizeof(char *), &minishell->gc_line);

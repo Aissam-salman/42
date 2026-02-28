@@ -3,16 +3,17 @@
 /*                                                        :::      ::::::::   */
 /*   exit.c                                             :+:      :+:    :+:   */
 /*                                                    +:+ +:+         +:+     */
-/*   By: fardeau <fardeau@student.42.fr>            +#+  +:+       +#+        */
+/*   By: tibras <tibras@student.42.fr>              +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2026/02/13 19:44:40 by alamjada          #+#    #+#             */
-/*   Updated: 2026/02/27 22:50:09 by fardeau          ###   ########.fr       */
+/*   Updated: 2026/02/28 10:01:34 by tibras           ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
 #include "minishell.h"
 
 // A MODIFIER : FAUT CHECK AVEC UN UNSIGNED LONG LONG SI CA DEPASSE UN LONG
+// REVENIR DESSUS
 long	ft_atoi_safe(const char *nptr, long *res)
 {
 	long long	nbr;

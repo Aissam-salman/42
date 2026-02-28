@@ -3,10 +3,10 @@
 /*                                                        :::      ::::::::   */
 /*   token_dispatch.c                                   :+:      :+:    :+:   */
 /*                                                    +:+ +:+         +:+     */
-/*   By: alamjada <alamjada@student.42.fr>          +#+  +:+       +#+        */
+/*   By: tibras <tibras@student.42.fr>              +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2026/02/24 15:38:18 by tibras            #+#    #+#             */
-/*   Updated: 2026/02/27 13:20:31 by alamjada         ###   ########.fr       */
+/*   Updated: 2026/02/28 10:05:26 by tibras           ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -49,13 +49,9 @@ static int	ft_simple_redirection(t_minishell *minishell, t_token **token_ptr,
 int	ft_token_affect(t_minishell *minishell, t_cmd *cmd, t_token **token_ptr,
 		int *i)
 {
-	t_token	*next;
 	t_token	*token;
 
 	token = *token_ptr;
-	next = NULL;
-	if (token->node.next)
-		next = (t_token *)token->node.next;
 	if (token->type == WORD || token->type == FLAG)
 		cmd->args[(*i)++] = token->str;
 	else if (token->type == CMD)
@@ -71,6 +67,5 @@ int	ft_token_affect(t_minishell *minishell, t_cmd *cmd, t_token **token_ptr,
 	else if (token->type == IN_DCHEVRON)
 		if (ft_dchevron_treat(minishell, token, cmd, token_ptr) != SUCCESS)
 			return (ERR_SYNTAX);
-	(void)next;
 	return (SUCCESS);
 }

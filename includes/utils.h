@@ -3,10 +3,10 @@
 /*                                                        :::      ::::::::   */
 /*   utils.h                                            :+:      :+:    :+:   */
 /*                                                    +:+ +:+         +:+     */
-/*   By: fardeau <fardeau@student.42.fr>            +#+  +:+       +#+        */
+/*   By: tibras <tibras@student.42.fr>              +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2026/02/19 13:20:04 by alamjada          #+#    #+#             */
-/*   Updated: 2026/02/27 20:47:37 by fardeau          ###   ########.fr       */
+/*   Updated: 2026/02/28 10:08:49 by tibras           ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -29,7 +29,6 @@ t_cmd	*ft_cmd_new(t_minishell *minishell);
 
 // UTILS/ENV_SETUP.C
 t_env	*ft_env_new(t_minishell *minishell, char *str);
-int		ft_env_add(t_minishell *minishell, t_env *new_env);
 t_env	*ft_env_find(t_env *head_env, char *to_find);
 int		ft_env_setup(t_minishell *minishell, char **envp);
 
@@ -49,6 +48,7 @@ void	signal_callback_handler(int sig);
 void	setup_signal(void);
 
 // UTILS/EXPORT_UTILS.C
+int		ft_env_add(t_minishell *minishell, t_env *new_env);
 t_env	**ft_export_duplicate(t_minishell *minishell, int env_size);
 void	ft_export_null(t_minishell *minishell, int fd);
 

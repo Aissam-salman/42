@@ -6,7 +6,7 @@
 /*   By: tibras <tibras@student.42.fr>              +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2026/02/13 19:49:15 by alamjada          #+#    #+#             */
-/*   Updated: 2026/02/23 12:58:27 by tibras           ###   ########.fr       */
+/*   Updated: 2026/02/28 10:00:30 by tibras           ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -59,7 +59,7 @@ static int	ft_try_cd(char *path, t_minishell *minishell)
 	return (SUCCESS);
 }
 
-int ft_cd2(t_minishell *minishell, char *path)
+int	ft_cd2(t_minishell *minishell, char *path)
 {
 	int		res;
 	char	*old_pwd;
