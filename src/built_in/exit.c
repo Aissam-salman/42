@@ -12,15 +12,39 @@
 
 #include "minishell.h"
 
-// A MODIFIER : FAUT CHECK AVEC UN UNSIGNED LONG LONG SI CA DEPASSE UN LONG
-// REVENIR DESSUS
-long	ft_atoi_safe(const char *nptr, long *res)
+
+
+long long	ft_compute(char *nptr, long long sign, long long *res)
 {
-	long long	nbr;
-	int			sign;
+	unsigned long long	nbr;
+	int					digit;
+
+	nbr = 0;
+	while (ft_isdigit((unsigned char)*nptr))
+	{
+		digit = *nptr - '0';
+		if (nbr > LLONG_MAX / 10)
+			return (OVERFLOW_ERROR);
+		nbr = nbr * 10;
+		if (sign == 1 && nbr > (unsigned long long)LLONG_MAX - digit)
+			return (OVERFLOW_ERROR);
+		if (sign == -1 && nbr > (unsigned long long)-(LLONG_MIN + 1) + 1
+			- digit)
+			return (OVERFLOW_ERROR);
+		nbr += digit;
+		nptr++;
+	}
+	*res = nbr * sign;
+	(void)res;
+	return (nbr);
+}
+
+int	ft_atoi_safe(const char *nptr, long long *res)
+{
+	long long	sign;
 
 	if (!nptr)
-		return (-1);
+		return (GENERAL_ERROR);
 	while (ft_isspace((unsigned char)*nptr))
 		nptr++;
 	sign = 1;
@@ -32,22 +56,15 @@ long	ft_atoi_safe(const char *nptr, long *res)
 	}
 	if (!ft_isdigit(*nptr))
 		return (GENERAL_ERROR);
-	nbr = 0;
-	while (ft_isdigit((unsigned char)*nptr))
-	{
-		nbr = nbr * 10 + (*nptr - '0');
-		nptr++;
-	}
-	*res = (long)nbr * sign;
-	if (*res < LONG_MIN || *res > LONG_MAX)
+	if (ft_compute((char *)nptr, sign, res) == OVERFLOW_ERROR)
 		return (GENERAL_ERROR);
 	return (SUCCESS);
 }
 
 void	ft_buildin_exit(t_minishell *minishell, char **args)
 {
-	long	code;
-	int		i;
+	long long	code;
+	int			i;
 
 	i = 0;
 	while (args[i])
@@ -68,3 +85,4 @@ void	ft_buildin_exit(t_minishell *minishell, char **args)
 		code = minishell->exit_status;
 	ft_exit(minishell, code % 256, NULL);
 }
+
