@@ -12,8 +12,6 @@
 
 #include "minishell.h"
 
-
-
 long long	ft_compute(char *nptr, long long sign, long long *res)
 {
 	unsigned long long	nbr;
