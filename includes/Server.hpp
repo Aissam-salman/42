@@ -6,7 +6,7 @@
 /*   By: alamjada <alamjada@student.42.fr>          +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2026/05/15 11:32:01 by alamjada          #+#    #+#             */
-/*   Updated: 2026/05/15 11:48:42 by alamjada         ###   ########.fr       */
+/*   Updated: 2026/05/20 14:34:31 by alamjada         ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -19,6 +19,7 @@
 
 class Client;
 class Channel;
+class IrcMessage;
 
 class Server {
 	private:
@@ -31,8 +32,6 @@ class Server {
 		std::map<std::string, Channel *> _channels;
 		std::vector<int> _fdToRemove;
 
-
-
 	public:
 		Server(int port, const std::string &pass);
 		~Server(void);
@@ -42,6 +41,18 @@ class Server {
 		void acceptNewClient(void);
 		void handleReadClient(int fd);
 		void handleWriteClient(int fd);
+		void deleteClient(int fd);
+		void handleMessage(Client *client, const IrcMessage &msg);
 
+		Client *getClientByNickname(const std::string &nickname);
+		Channel *getChannel(const std::string &channelName);
+		Channel *getOrCreateChannel(const std::string &channelName);
+		bool isNicknameExist(const std::string &nickname) const;
+
+		// msg
+		void sendToOne(int fd, const std::string &msg);
+		void sendToAll(const std::string &msg, Channel* ch, Client *exclude = NULL);
+		void sendToChannel(const std::string &msg, Client *client);
+		void sendWelcome(Client *client);
 };
 

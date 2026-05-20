@@ -3,7 +3,7 @@ NAME = irc
 CXX = c++
 CXXFLAGS = -Werror -Wextra -Wall -std=c++98
 
-SRCS = srcs/main.cpp
+SRCS = srcs/main.cpp srcs/utils.cpp srcs/Server.cpp
 
 OBJ_DIR = objs
 
