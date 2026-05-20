@@ -6,7 +6,7 @@
 /*   By: alamjada <alamjada@student.42.fr>          +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2026/05/15 11:32:01 by alamjada          #+#    #+#             */
-/*   Updated: 2026/05/20 14:34:31 by alamjada         ###   ########.fr       */
+/*   Updated: 2026/05/20 15:47:57 by alamjada         ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -37,6 +37,7 @@ class Server {
 		~Server(void);
 
 		// run socket server, bind, listen 
+		void setup(void);
 		void run(void);
 		void acceptNewClient(void);
 		void handleReadClient(int fd);

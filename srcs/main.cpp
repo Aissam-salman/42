@@ -6,10 +6,11 @@
 /*   By: alamjada <alamjada@student.42.fr>          +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2026/05/14 18:43:55 by alamjada          #+#    #+#             */
-/*   Updated: 2026/05/20 14:41:28 by alamjada         ###   ########.fr       */
+/*   Updated: 2026/05/20 14:52:40 by alamjada         ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
+#include "Server.hpp"
 #include "irc.hpp"
 #include <ios>
 #include <iostream>
@@ -35,6 +36,9 @@ int main(int ac, char **av) {
     std::cerr << "Error: invalid password" << std::endl;
     return 1;
   }
+
+	Server serv = Server(port, pass);
+	serv.run();
 
   return 0;
 }
