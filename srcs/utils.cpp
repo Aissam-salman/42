@@ -6,7 +6,7 @@
 /*   By: alamjada <alamjada@student.42.fr>          +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2026/05/20 14:18:37 by alamjada          #+#    #+#             */
-/*   Updated: 2026/05/20 14:26:16 by alamjada         ###   ########.fr       */
+/*   Updated: 2026/05/21 13:35:42 by alamjada         ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -35,3 +35,4 @@ bool isValidPassword(const std::string & pass) {
 	}
 	return true;
 }
+

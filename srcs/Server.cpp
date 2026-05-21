@@ -6,20 +6,19 @@
 /*   By: alamjada <alamjada@student.42.fr>          +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2026/05/19 12:06:07 by alamjada          #+#    #+#             */
-/*   Updated: 2026/05/20 15:57:37 by alamjada         ###   ########.fr       */
+/*   Updated: 2026/05/21 13:40:34 by alamjada         ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
-#include "../includes/Server.hpp"
+#include "Server.hpp"
 #include "../includes/irc.hpp"
-#include <sys/poll.h>
 
 Server::Server(int port, const std::string &pass)
     : _fd(-1), _port(port), _password(pass) {}
 
 void Server::setup(void) {
   // create socket server  AF_INET ET PF_INET same
-	 _fd = socket(PF_INET, SOCK_STREAM, 0);
+  _fd = socket(PF_INET, SOCK_STREAM, 0);
   if (_fd == -1) {
     std::cerr << "Error: socket: " << strerror(errno) << std::endl;
     return;
@@ -61,21 +60,27 @@ void Server::setup(void) {
 }
 
 void Server::acceptNewClient(void) {
-		int clientFd = accept(_fd, NULL, NULL);
-		if (clientFd == -1) {
-			std::cerr << "Error: accept client: " << strerror(errno) << std::endl;
-			return;
-		}
-		struct pollfd clientPfd;
-		clientPfd.fd = clientFd;
-		clientPfd.events = POLLIN;
-		clientPfd.revents = 0;
-		_fds.push_back(clientPfd);
-		std::cout << "New client: connected fd: " << clientFd << std::endl;
+  int clientFd = accept(_fd, NULL, NULL);
+  if (clientFd == -1) {
+    std::cerr << "Error: accept client: " << strerror(errno) << std::endl;
+    return;
+  }
+  struct pollfd clientPfd;
+  clientPfd.fd = clientFd;
+  clientPfd.events = POLLIN;
+  clientPfd.revents = 0;
+  _fds.push_back(clientPfd);
+  std::cout << "New client: connected fd: " << clientFd << std::endl;
+  char ipStr[INET_ADDRSTRLEN];
+  struct sockaddr_in client;
+  inet_ntop(AF_INET, &client.sin_addr, ipStr, sizeof(ipStr));
+  std::cout << "IP client: " << ipStr << std::endl;
+  _clients.insert(std::make_pair<int, Client *>(
+      clientFd, new Client(clientFd, std::string(ipStr))));
 }
 
 void Server::run(void) {
-	setup();
+  setup();
   while (true) {
     // watch all fds
     int ret = poll(_fds.data(), _fds.size(), -1);
@@ -83,50 +88,79 @@ void Server::run(void) {
       std::cerr << "Error: listen: " << strerror(errno) << std::endl;
       return;
     }
-		if (ret == 0) continue;
+    if (ret == 0)
+      continue;
     for (size_t i = 0; i < _fds.size(); i++) {
       // nothing to read in this fd
       if (_fds[i].revents == 0)
         continue;
 
       // new client
-			// create new client, need to ask pass, username and nickname, and get hostname, and realname
       if (_fds[i].fd == _fd) {
-				acceptNewClient();
+        acceptNewClient();
       } else {
-				int fd = _fds[i].fd;
-				if (_fds[i].revents & (POLLHUP | POLLERR | POLLNVAL)){
-					_fdToRemove.push_back(fd);
-					continue;
-				}
-				if (_fds[i].revents & POLLIN)
-					handleReadClient(fd);
-				else if (_fds[i].revents & POLLOUT)
-					handleWriteClient(fd);
-
-        // message from client
-        // char buffer[1024] = {0};
-        // int bytes = recv(_fds[i].fd, buffer, sizeof(buffer) - 1, 0);
-        // // deconnexion or error
-        // if (bytes <= 0) {
-        //   std::cout << "Client fd: " << _fds[i].fd << " disconnect"
-        //             << std::endl;
-        //   close(_fds[i].fd);
-        //   _fds.erase(_fds.begin() + i);
-        //   i--;
-        // } else {
-        //   std::cout << "Message: " << buffer << std::endl;
-        // }
+        int fd = _fds[i].fd;
+        // leave client
+        if (_fds[i].revents & (POLLHUP | POLLERR | POLLNVAL)) {
+          _fdToRemove.push_back(fd);
+          continue;
+        }
+        // read msg from client
+        if (_fds[i].revents & POLLIN)
+          handleReadClient(fd);
+        else if (_fds[i].revents & POLLOUT)
+          handleWriteClient(fd);
       }
-			
     }
-
-		for (size_t i = 0; i < _fdToRemove.size(); i++) {
-			deleteClient(_fdToRemove[i]);
-		}
-		_fdToRemove.clear();
+    for (size_t i = 0; i < _fdToRemove.size(); i++) {
+      deleteClient(_fdToRemove[i]);
+    }
+    _fdToRemove.clear();
   }
   close(_fd);
 }
 
 Server::~Server(void) {}
+
+void Server::handleReadClient(int fd) {
+  (void)fd;
+  Client *client = _clients[fd];
+  if (!client)
+    return;
+  char buffer[BUFFER_MSG] = {0};
+  int bytes = recv(fd, buffer, sizeof(buffer) - 1, 0);
+  // deconnexion or error
+  if (bytes <= 0) {
+    std::cout << "Client fd: " << fd << " disconnect" << std::endl;
+    deleteClient(fd);
+  } else {
+    std::cout << "Message: " << buffer << std::endl;
+  }
+  client->appendRecvBuffer(buffer);
+}
+
+void Server::handleWriteClient(int fd) {
+  (void)fd;
+  std::cout << "write client" << std::endl;
+}
+
+void Server::deleteClient(int fd) {
+  (void)fd;
+  std::cout << "delete client" << std::endl;
+}
+
+void Server::handleMessage(Client *client, const IrcMessage &msg) {
+  (void)client;
+  (void)msg;
+}
+
+Client *Server::getClientByNickname(const std::string &nickname) {
+  std::map<int, Client *>::const_iterator it = _clients.begin();
+  std::map<int, Client *>::const_iterator ite = _clients.end();
+
+  for (; it != ite; ++it) {
+    if ((it->second)->getNickname() == nickname)
+      return it->second;
+  }
+  return NULL;
+}

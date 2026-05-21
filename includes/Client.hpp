@@ -6,19 +6,20 @@
 /*   By: alamjada <alamjada@student.42.fr>          +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2026/05/19 11:04:11 by alamjada          #+#    #+#             */
-/*   Updated: 2026/05/19 11:20:24 by alamjada         ###   ########.fr       */
+/*   Updated: 2026/05/21 13:35:10 by alamjada         ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
 #pragma once
+#include "irc.hpp"
 #include <string>
 
 class Client {
 	private:
-		int fd;
+		int _fd;
 		std::string _nickname;
 		std::string _username;
-		std::string _realHostname;
+		std::string _realname;
 		std::string _hostname;
 		std::string _recvBuffer;
 		std::string _sendBuffer;
@@ -28,10 +29,30 @@ class Client {
 		bool _isRegistered;
 
 	public:
-		Client(int fd, std::string const &hostname);
+		Client(int fd, const std::string &hostname);
+		~Client(void);
 
-		// getter, setters
-		// append to recv and send buffer
-		//
+		void appendRecvBuffer(char msg[BUFFER_MSG]);
+		void appendSendBuffer(char msg[BUFFER_MSG]);
 
+		const std::string &getNickname(void) const;
+		const std::string &getUsername(void) const;
+		const std::string &getRealname(void) const;
+		const std::string &getHostname(void) const;
+		void setNickname(const std::string &nickname);
+		void setUsername(const std::string &username);
+		void setRealname(const std::string &realname);
+		void setHostname(const std::string &hostname);
+
+		bool isPassworOk(void);
+		bool isNicknameOk(void);
+		bool isUsernameOk(void);
+		bool isRegistered(void);
+
+		void setPasswordOk(bool val);
+		void setNicknameOk(bool val);
+		void setUsernameOk(bool val);
+		void setIsregistered(bool val);
+		
+		bool checkRegister(void);
 };
