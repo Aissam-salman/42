@@ -6,7 +6,7 @@
 /*   By: alamjada <alamjada@student.42.fr>          +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2026/05/19 12:06:07 by alamjada          #+#    #+#             */
-/*   Updated: 2026/05/22 10:43:59 by alamjada         ###   ########.fr       */
+/*   Updated: 2026/05/22 11:09:29 by alamjada         ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -180,3 +180,53 @@ Client *Server::getClientByNickname(const std::string &nickname) {
   }
   return NULL;
 }
+
+Channel *Server::getChannel(const std::string &channelName) {
+	std::map<std::string, Channel *>::const_iterator it = _channels.begin();
+	std::map<std::string, Channel *>::const_iterator ite = _channels.end();
+	for (; it != ite; ++it) {
+		if (it->first == channelName)
+			return it->second;
+	}
+	return NULL;
+}
+
+Channel *Server::getOrCreateChannel(const std::string &channelName) {
+	Channel *ch = getChannel(channelName);
+	if (!ch) {
+		ch = new Channel(channelName);
+	}
+	return ch;
+}
+
+bool Server::isNicknameExist(const std::string &nickname) const {
+  std::map<int, Client *>::const_iterator it = _clients.begin();
+  std::map<int, Client *>::const_iterator ite = _clients.end();
+  for (; it != ite; ++it) {
+    if ((it->second)->getNickname() == nickname)
+      return true;
+  }
+	return false;
+}
+
+void Server::sendToOne(int fd, const std::string &msg){
+	std::cout << "FD: " << fd << " -> " << msg << std::endl;
+}
+
+void Server::sendToAll(const std::string &msg, Channel *ch, Client *exclude) {
+	std::cout << "Send to all: " << ch->getName() << std::endl;
+	std::cout << "Exclude " << exclude->getNickname() << std::endl;
+	std::cout << msg << std::endl;
+
+}
+
+void Server::sendToChannel(const std::string &msg, Client *client) {
+	std::cout << client->getNickname() << " send to channel." << std::endl;
+	std::cout << msg << std::endl;
+}
+
+void Server::sendWelcome(Client *client) {
+	std::cout << client->getNickname() << " Welcome" << std::endl;
+}
+
+

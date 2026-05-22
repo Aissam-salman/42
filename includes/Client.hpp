@@ -6,7 +6,7 @@
 /*   By: alamjada <alamjada@student.42.fr>          +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2026/05/19 11:04:11 by alamjada          #+#    #+#             */
-/*   Updated: 2026/05/21 13:35:10 by alamjada         ###   ########.fr       */
+/*   Updated: 2026/05/22 11:47:26 by alamjada         ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -55,4 +55,7 @@ class Client {
 		void setIsregistered(bool val);
 		
 		bool checkRegister(void);
+
+		bool hasCompleteMsg(void) const;
+		std::string extractMsg(void);
 };
