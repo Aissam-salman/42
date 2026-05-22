@@ -6,12 +6,14 @@
 /*   By: alamjada <alamjada@student.42.fr>          +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2026/05/19 12:06:07 by alamjada          #+#    #+#             */
-/*   Updated: 2026/05/22 11:09:29 by alamjada         ###   ########.fr       */
+/*   Updated: 2026/05/22 12:37:19 by alamjada         ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
 #include "Server.hpp"
 #include "../includes/irc.hpp"
+#include "IrcMessage.hpp"
+#include <sys/poll.h>
 
 Server::Server(int port, const std::string &pass)
     : _fd(-1), _port(port), _password(pass) {}
@@ -133,41 +135,92 @@ void Server::handleReadClient(int fd) {
   if (bytes <= 0) {
     std::cout << "Client fd: " << fd << " disconnect" << std::endl;
     deleteClient(fd);
-		return;
+    return;
   } else {
     std::cout << "Message: " << buffer << std::endl;
   }
   client->appendRecvBuffer(buffer);
+
+  while (client->hasCompleteMsg()) {
+    std::string msg = client->extractMsg();
+    IrcMessage ircMsg = parseMsg(msg);
+    // WARN: parseMsg can return NULL
+    handleMessage(client, ircMsg);
+  }
 }
 
 void Server::handleWriteClient(int fd) {
-  (void)fd;
-  std::cout << "write client" << std::endl;
+  Client *client = _clients[fd];
+  if (!client)
+    return;
+  if (client->flush() == -1) {
+    _fdToRemove.push_back(fd);
+    return;
+  }
+  if (!client->hasCurrentSend()) {
+    for (size_t i = 0; i < _fds.size(); i++) {
+      if (_fds[i].fd == fd) {
+        // disable pollout
+        _fds[i].events &= ~POLLOUT;
+      }
+    }
+  }
 }
 
 void Server::deleteClient(int fd) {
   (void)fd;
   std::cout << "delete client" << std::endl;
-	std::map<int, Client *>::iterator it = _clients.begin();
-	std::map<int, Client *>::iterator ite = _clients.end();
-	for (; it != ite; ++it){
-		if (it->first == fd)
-		{
-			delete it->second;
-			_clients.erase(it);
-			break;
-		}
-	}
-	for (size_t i = 0; i < _fds.size(); i++) {
-		if (_fds[i].fd == fd) {
-			_fds.erase(_fds.begin() + i);
-		}
-	}
+  std::map<int, Client *>::iterator it = _clients.begin();
+  std::map<int, Client *>::iterator ite = _clients.end();
+
+	//TODO: notif and remove from channel 
+  for (; it != ite; ++it) {
+    if (it->first == fd) {
+      delete it->second;
+      break;
+    }
+  }
+  for (size_t i = 0; i < _fds.size(); i++) {
+    if (_fds[i].fd == fd) {
+      _fds.erase(_fds.begin() + i);
+    }
+  }
+	close(fd);
+	_clients.erase(it);
 }
 
 void Server::handleMessage(Client *client, const IrcMessage &msg) {
   (void)client;
-  (void)msg;
+  if (msg.cmd.empty())
+    return;
+
+  // auth client
+  if (msg.cmd == "CAP")
+    return;
+  // PASS
+  // NICK
+  // USER
+  // QUIT
+
+  // need register for other cmd
+
+  // check if register
+  // if not sendToOne (451 msg)
+  // 		return
+
+  // PING
+  // JOIN
+  // PART
+  // PRIVMSG
+  // NOTICE
+  // KICK
+  // INVITE
+  // TOPIC
+  // MODE
+  // NAMES
+  //
+  //
+  // cmd unknown sentToOne (421 msg)
 }
 
 Client *Server::getClientByNickname(const std::string &nickname) {
@@ -182,21 +235,21 @@ Client *Server::getClientByNickname(const std::string &nickname) {
 }
 
 Channel *Server::getChannel(const std::string &channelName) {
-	std::map<std::string, Channel *>::const_iterator it = _channels.begin();
-	std::map<std::string, Channel *>::const_iterator ite = _channels.end();
-	for (; it != ite; ++it) {
-		if (it->first == channelName)
-			return it->second;
-	}
-	return NULL;
+  std::map<std::string, Channel *>::const_iterator it = _channels.begin();
+  std::map<std::string, Channel *>::const_iterator ite = _channels.end();
+  for (; it != ite; ++it) {
+    if (it->first == channelName)
+      return it->second;
+  }
+  return NULL;
 }
 
 Channel *Server::getOrCreateChannel(const std::string &channelName) {
-	Channel *ch = getChannel(channelName);
-	if (!ch) {
-		ch = new Channel(channelName);
-	}
-	return ch;
+  Channel *ch = getChannel(channelName);
+  if (!ch) {
+    ch = new Channel(channelName);
+  }
+  return ch;
 }
 
 bool Server::isNicknameExist(const std::string &nickname) const {
@@ -206,27 +259,33 @@ bool Server::isNicknameExist(const std::string &nickname) const {
     if ((it->second)->getNickname() == nickname)
       return true;
   }
-	return false;
+  return false;
 }
 
-void Server::sendToOne(int fd, const std::string &msg){
-	std::cout << "FD: " << fd << " -> " << msg << std::endl;
+void Server::sendToOne(int fd, std::string &msg) {
+  Client *client = _clients[fd];
+  if (!client)
+    return;
+  client->appendSendBuffer(msg);
+  for (size_t i = 0; i < _fds.size(); i++) {
+    if (_fds[i].fd == fd) {
+      // active pollout
+      _fds[i].events |= POLLOUT;
+    }
+  }
 }
 
-void Server::sendToAll(const std::string &msg, Channel *ch, Client *exclude) {
-	std::cout << "Send to all: " << ch->getName() << std::endl;
-	std::cout << "Exclude " << exclude->getNickname() << std::endl;
-	std::cout << msg << std::endl;
-
+void Server::sendToAll(std::string &msg, Channel *ch, Client *exclude) {
+  std::cout << "Send to all: " << ch->getName() << std::endl;
+  std::cout << "Exclude " << exclude->getNickname() << std::endl;
+  std::cout << msg << std::endl;
 }
 
-void Server::sendToChannel(const std::string &msg, Client *client) {
-	std::cout << client->getNickname() << " send to channel." << std::endl;
-	std::cout << msg << std::endl;
+void Server::sendToChannel(std::string &msg, Client *client) {
+  std::cout << client->getNickname() << " send to channel." << std::endl;
+  std::cout << msg << std::endl;
 }
 
 void Server::sendWelcome(Client *client) {
-	std::cout << client->getNickname() << " Welcome" << std::endl;
+  std::cout << client->getNickname() << " Welcome" << std::endl;
 }
-
-

@@ -6,7 +6,7 @@
 /*   By: alamjada <alamjada@student.42.fr>          +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2026/05/19 11:04:11 by alamjada          #+#    #+#             */
-/*   Updated: 2026/05/22 11:47:26 by alamjada         ###   ########.fr       */
+/*   Updated: 2026/05/22 12:29:16 by alamjada         ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -33,7 +33,7 @@ class Client {
 		~Client(void);
 
 		void appendRecvBuffer(char msg[BUFFER_MSG]);
-		void appendSendBuffer(char msg[BUFFER_MSG]);
+		void appendSendBuffer(const std::string &msg);
 
 		const std::string &getNickname(void) const;
 		const std::string &getUsername(void) const;
@@ -58,4 +58,7 @@ class Client {
 
 		bool hasCompleteMsg(void) const;
 		std::string extractMsg(void);
+
+		bool hasCurrentSend(void) const;
+		int flush(void);
 };

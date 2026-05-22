@@ -6,11 +6,14 @@
 /*   By: alamjada <alamjada@student.42.fr>          +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2026/05/20 16:13:00 by alamjada          #+#    #+#             */
-/*   Updated: 2026/05/22 12:04:25 by alamjada         ###   ########.fr       */
+/*   Updated: 2026/05/22 12:32:41 by alamjada         ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
 #include "../includes/irc.hpp"
+#include <cerrno>
+#include <cstddef>
+#include <sys/socket.h>
 
 Client::Client(int fd, const std::string &hostname) {
   this->_fd = fd;
@@ -45,7 +48,7 @@ void Client::setHostname(const std::string &hostname) {
 
 void Client::appendRecvBuffer(char *msg) { _recvBuffer.append(msg); }
 
-void Client::appendSendBuffer(char *msg) { _sendBuffer.append(msg); }
+void Client::appendSendBuffer(const std::string &msg) { _sendBuffer.append(msg); }
 
 bool Client::isPassworOk(void) { return _passwordOk; }
 
@@ -95,4 +98,23 @@ std::string Client::extractMsg(void) {
     msg.erase(msg.size() - 1);
   _recvBuffer = _recvBuffer.substr(pos + add);
   return msg;
+}
+
+bool Client::hasCurrentSend(void) const {
+	return false;
+}
+
+int Client::flush(void) {
+	if (_sendBuffer.empty())
+		return 0;
+	size_t s = send(_fd, _sendBuffer.c_str(), _sendBuffer.size(), MSG_NOSIGNAL);
+	if (s <= 0) {
+		// no ready to write
+		if (errno == EAGAIN || errno == EWOULDBLOCK)
+			return 0;
+		return -1;
+	}
+	// remove part writed by send()
+	_sendBuffer = _sendBuffer.substr(s);
+	return 0;
 }

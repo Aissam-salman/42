@@ -6,7 +6,7 @@
 /*   By: alamjada <alamjada@student.42.fr>          +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2026/05/15 11:32:01 by alamjada          #+#    #+#             */
-/*   Updated: 2026/05/21 12:52:15 by alamjada         ###   ########.fr       */
+/*   Updated: 2026/05/22 12:20:52 by alamjada         ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -51,9 +51,9 @@ class Server {
 		bool isNicknameExist(const std::string &nickname) const;
 
 		// msg
-		void sendToOne(int fd, const std::string &msg);
-		void sendToAll(const std::string &msg, Channel* ch, Client *exclude = NULL);
-		void sendToChannel(const std::string &msg, Client *client);
+		void sendToOne(int fd, std::string &msg);
+		void sendToAll(std::string &msg, Channel* ch, Client *exclude = NULL);
+		void sendToChannel(std::string &msg, Client *client);
 		void sendWelcome(Client *client);
 };
 
