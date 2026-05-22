@@ -6,7 +6,7 @@
 /*   By: alamjada <alamjada@student.42.fr>          +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2026/05/19 12:06:07 by alamjada          #+#    #+#             */
-/*   Updated: 2026/05/21 13:40:34 by alamjada         ###   ########.fr       */
+/*   Updated: 2026/05/22 10:43:59 by alamjada         ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -133,6 +133,7 @@ void Server::handleReadClient(int fd) {
   if (bytes <= 0) {
     std::cout << "Client fd: " << fd << " disconnect" << std::endl;
     deleteClient(fd);
+		return;
   } else {
     std::cout << "Message: " << buffer << std::endl;
   }
@@ -147,6 +148,21 @@ void Server::handleWriteClient(int fd) {
 void Server::deleteClient(int fd) {
   (void)fd;
   std::cout << "delete client" << std::endl;
+	std::map<int, Client *>::iterator it = _clients.begin();
+	std::map<int, Client *>::iterator ite = _clients.end();
+	for (; it != ite; ++it){
+		if (it->first == fd)
+		{
+			delete it->second;
+			_clients.erase(it);
+			break;
+		}
+	}
+	for (size_t i = 0; i < _fds.size(); i++) {
+		if (_fds[i].fd == fd) {
+			_fds.erase(_fds.begin() + i);
+		}
+	}
 }
 
 void Server::handleMessage(Client *client, const IrcMessage &msg) {
