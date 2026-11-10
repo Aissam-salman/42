@@ -1,16 +1,15 @@
 services:
   caddy:
     container_name: server_reverse_proxy
-    image: caddy:2.11.9-alpine
+    build:
+      dockerfile: ./docker_config/caddy/Dockerfile
+      context: .
     restart: unless-stopped
     ports:
       - "80:80"
       - "443:443"
-    environment:
-      URL: ${URL:-localhost}
+    env_file: ".env"
     volumes:
-      - ./docker_config/caddy/Caddyfile:/etc/caddy/Caddyfile:ro
-      - ./apps/frontend/dist:/srv:ro
       - caddy_data:/data
       - caddy_config:/config
     networks: [edge]
@@ -24,8 +23,12 @@ services:
       dockerfile: ./docker_config/adonis/Dockerfile
       context: .
     environment:
-      HOST: ${HOST:-0.0.0.0}
-      PORT: 3333
+      HOST: 0.0.0.0
+    env_file: "apps/backend/.env"
+    healthcheck:
+      test: ["CMD", "node", "-e", "fetch('http://localhost:3333').then(r => process.exit(r.status === 200 ? 0 : 1)).catch(() => process.exit(1))"]
+      interval: 5s
+      timeout: 6s
     expose:
       - "3333"
     networks: [edge, backend_net]
@@ -36,10 +39,7 @@ services:
     restart: always
     volumes:
       - postgres_data:/var/lib/postgresql
-    environment:
-      POSTGRES_USER: ${POSTGRES_USER:-postgres}
-      POSTGRES_PASSWORD: ${POSTGRES_PASS:-thisissecretpassword}
-      POSTGRES_DB: ${POSTGRES_DB:-example}
+    env_file: ".env"
     networks: [backend_net]
 
 volumes:
