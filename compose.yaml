@@ -20,14 +20,15 @@ services:
 
   backend:
     container_name: api_adonisjs
-    build: ./docker_config/adonis/Dockerfile
-    volumes:
-      - ./apps/backend:/app:ro
+    build:
+      dockerfile: ./docker_config/adonis/Dockerfile
+      context: .
     environment:
       HOST: ${HOST:-0.0.0.0}
       PORT: 3333
     expose:
       - "3333"
+    networks: [edge, backend_net]
 
   db:
     container_name: database_postgres
@@ -39,8 +40,14 @@ services:
       POSTGRES_USER: ${POSTGRES_USER:-postgres}
       POSTGRES_PASSWORD: ${POSTGRES_PASS:-thisissecretpassword}
       POSTGRES_DB: ${POSTGRES_DB:-example}
+    networks: [backend_net]
 
 volumes:
   caddy_data:
   caddy_config:
   postgres_data:
+
+networks:
+  edge: {}
+  backend_net:
+    internal: true

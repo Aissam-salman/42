@@ -5,15 +5,17 @@ FROM node:lts-bookworm-slim AS base
 # ----------------------------
 FROM base AS deps
 WORKDIR /app
-COPY package*.json ./
+COPY package*.json package.json ./
+COPY apps/backend/package.json apps/backend/
+COPY apps/frontend/package.json apps/frontend/
 RUN npm ci
 
 # ----------------------------
 # Stage 2: Build the application
 # ----------------------------
 FROM deps AS build
-WORKDIR /app
-COPY . .
+COPY apps/backend apps/backend
+WORKDIR /app/apps/backend
 RUN node ace build
 
 # ----------------------------
@@ -22,9 +24,11 @@ RUN node ace build
 FROM base AS production
 WORKDIR /app
 ENV NODE_ENV=production
-
-COPY --from=build /app/build ./
-RUN npm ci --omit=dev
-
+COPY package.json package-lock.json ./
+COPY apps/backend/package.json apps/backend/
+COPY apps/frontend/package.json apps/frontend/
+RUN npm ci --omit=dev -w /app/apps/backend
+COPY --from=build /app/apps/backend/build apps/backend/build
+WORKDIR /app/apps/backend/build
 EXPOSE 3333
 CMD ["node", "bin/server.js"]
