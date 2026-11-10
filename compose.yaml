@@ -1,4 +1,46 @@
 services:
-  front:
-    image: caddy:2.11.9-builder-alpine
-    port:
+  caddy:
+    container_name: server_reverse_proxy
+    image: caddy:2.11.9-alpine
+    restart: unless-stopped
+    ports:
+      - "80:80"
+      - "443:443"
+    environment:
+      URL: ${URL:-localhost}
+    volumes:
+      - ./docker_config/caddy/Caddyfile:/etc/caddy/Caddyfile:ro
+      - ./apps/frontend/dist:/srv:ro
+      - caddy_data:/data
+      - caddy_config:/config
+    networks: [edge]
+    depends_on:
+      backend:
+        condition: service_healthy
+
+  backend:
+    container_name: api_adonisjs
+    build: ./docker_config/adonis/Dockerfile
+    volumes:
+      - ./apps/backend:/app:ro
+    environment:
+      HOST: ${HOST:-0.0.0.0}
+      PORT: 3333
+    expose:
+      - "3333"
+
+  db:
+    container_name: database_postgres
+    image: postgres:18-alpine
+    restart: always
+    volumes:
+      - postgres_data:/var/lib/postgresql
+    environment:
+      POSTGRES_USER: ${POSTGRES_USER:-postgres}
+      POSTGRES_PASSWORD: ${POSTGRES_PASS:-thisissecretpassword}
+      POSTGRES_DB: ${POSTGRES_DB:-example}
+
+volumes:
+  caddy_data:
+  caddy_config:
+  postgres_data:

@@ -1,0 +1,14 @@
+{$URL} {
+  encode
+
+  handle /api/v1/* {
+    reverse_proxy backend:3333
+  }
+
+  handle {
+    root * /srv
+    try_files {path} /index.html
+    file_server
+  }
+
+}
