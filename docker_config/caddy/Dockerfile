@@ -4,7 +4,6 @@ FROM caddy:2.11.9-alpine AS base
 # ----------------------------
 FROM node:24-alpine AS builder
 WORKDIR /app
-RUN apk update && apk add --no-cache --update build-base python3
 COPY package*.json package.json ./
 COPY apps/backend/package.json apps/backend/
 COPY apps/frontend/package.json apps/frontend/

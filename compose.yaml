@@ -4,6 +4,7 @@ services:
     build:
       dockerfile: ./docker_config/caddy/Dockerfile
       context: .
+    image: ghcr.io/aissam-salman/caddy_serv
     restart: unless-stopped
     ports:
       - "80:80"
@@ -16,12 +17,14 @@ services:
     depends_on:
       backend:
         condition: service_healthy
+    platform: linux/amd64
 
   backend:
     container_name: api_adonisjs
     build:
       dockerfile: ./docker_config/adonis/Dockerfile
       context: .
+    image: ghcr.io/aissam-salman/transcendence_backend
     environment:
       HOST: 0.0.0.0
     env_file: "apps/backend/.env"
@@ -32,6 +35,10 @@ services:
     expose:
       - "3333"
     networks: [edge, backend_net]
+    platform: linux/amd64
+    depends_on:
+      db:
+        condition: service_healthy
 
   db:
     container_name: database_postgres
@@ -41,6 +48,9 @@ services:
       - postgres_data:/var/lib/postgresql
     env_file: ".env"
     networks: [backend_net]
+    platform: linux/amd64
+    healthcheck:
+      test: ["CMD", "pg_isready", "-U", "postgres"]
 
 volumes:
   caddy_data:
