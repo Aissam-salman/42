@@ -50,3 +50,11 @@ jobs:
       #   run: npm test
       - name: God bless if he pass 👏
         run: npm run build
+
+  deploy:
+    needs: build-app
+    if: ${{github.ref_name == 'prod'}}
+    runs-on: ubuntu-latest
+    steps:
+      - name: Prepare docker image
+        run: echo "Yolo"
