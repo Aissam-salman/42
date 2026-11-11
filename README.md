@@ -43,6 +43,43 @@ Env files :
 
 Images are published to `ghcr.io/aissam-salman/caddy_serv` and `ghcr.io/aissam-salman/transcendence_backend` (built for `linux/amd64`).
 
+In normal use you don't deploy by hand: merging into `prod` deploys automatically (see below).
+
+## git workflow
+
+```
+feature/<name>  ──PR──▶  test  ──PR──▶  prod  ──▶  deployed
+```
+
+- one branch per feature, always prefixed with `feature/` (otherwise CI doesn't run on push)
+- open a PR to `test` and wait for green checks before merging
+- `test` → `prod` with **Create a merge commit** only (squash/rebase make `test` and `prod` diverge)
+- no direct push to `prod`; if it happens, merge `prod` back into `test`
+- `main` is kept as a base branch
+
+## CI/CD
+
+Workflow: `.github/workflows/main.yml`
+
+| event | `build-app` | `deploy` |
+| --- | --- | --- |
+| push on `main`, `feature/**`, `test` | ✅ | — |
+| PR to `test` or `prod` | ✅ (on the merge result) | — |
+| push on `prod` (merged PR) | ✅ | ✅ if `build-app` passes |
+
+- `build-app` : `npm ci`, lint, typecheck, build on Node 24 and 26 (`fail-fast: false`)
+- concurrency : one run per branch, newer runs cancel older ones, except on `prod` where deploys queue
+- `deploy` :
+  1. login to GHCR, build and push the `caddy` and `backend` images
+  2. SSH to the VM as a dedicated user whose key can only run the deploy script
+  3. the script pulls the images, runs `docker compose up -d --no-build --wait` and prunes old images
+
+Repo secrets : `TOKEN_WRITE_PACKAGE`, `SSH_PRIVATE_KEY`, `SSH_USER`, `VPS_ADDRESS`, `KNOWN_HOSTS`.
+
+Known limitation : `compose.yaml` on the VM is not synced by the deploy. Copy it by hand when it changes (see `last_option_plus_cicd_upgrade.md`).
+
+When a check is red : open the **Actions** tab, click the failed step, and reproduce locally with the matching `npm run` script.
+
 ## scripts
 
 | command | description |
@@ -59,4 +96,4 @@ Images are published to `ghcr.io/aissam-salman/caddy_serv` and `ghcr.io/aissam-s
 frontend: reactjs, react router, tuyau/core, zustand
 backend: adonisjs mode api
 database: postgresql
-Devops: docker, caddy, github action and vps server
+Devops: docker, caddy, github actions, ghcr, azure vm
