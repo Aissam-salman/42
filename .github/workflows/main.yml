@@ -56,5 +56,17 @@ jobs:
     if: ${{github.ref_name == 'prod'}}
     runs-on: ubuntu-latest
     steps:
-      - name: Prepare docker image
-        run: echo "Yolo"
+      - name: Connection to container register
+        env:
+          TOKEN: ${{ secrets.TOKEN_WRITE_PACKAGE }}
+        run: echo "$TOKEN" | docker login ghcr.io -u aissam-salman --password-stdin
+      - name: Check out repo code
+        uses: actions/checkout@v6
+      - name: copy fake .env
+        run: cp .env.example .env && cp apps/backend/.env.example apps/backend/.env
+      - name: Prepare image
+        run: docker compose build
+      - name: Push image to container register
+        run: docker compose push
+      - name: SSH stuff
+        run: echo "SSH connection, docker compose pull and docker compose up --no-build"
