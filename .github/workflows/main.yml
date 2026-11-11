@@ -1,0 +1,50 @@
+
+name: Transcendence CI
+run-name: ${{ github.actor }} is running this Actions !!
+on:
+  push:
+    branches:
+      - 'main'
+      - 'feature/**'
+      - 'test'
+      - 'prod'
+  pull_request:
+    branches:
+      - 'test'
+      - 'prod'
+
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.head_ref || github.ref_name }}
+  cancel-in-progress: ${{ github.ref_name != 'prod' }}
+
+jobs:
+  build-app:
+    runs-on: ubuntu-latest
+    strategy:
+      matrix:
+        node-version: [24.x, 26.x]
+      fail-fast: false
+      max-parallel: 2
+    steps:
+      - run: echo "🎉 The job was automatically triggered by a ${{ github.event_name }} event."
+      - run: echo "🐧 This job is now running on a ${{ runner.os }} server hosted by GitHub!"
+      - run: echo "🔎 The name of your branch is ${{ github.ref }} and your repository is ${{ github.repository }}."
+      - name: Check out repo code
+        uses: actions/checkout@v6
+      - run: echo "💡 The ${{ github.repository }} repository has been cloned to the runner."
+      - name: Use Node.js ${{ matrix.node-version }}
+        uses: actions/setup-node@v7
+        with:
+          node-version: ${{ matrix.node-version }}
+          cache: 'npm'
+      - name: Install package npm
+        run: npm ci
+      - name: Linter control
+        run: npm run lint
+      - name: Typescript Check
+        run: npm run typecheck
+      # - name: Go test this app 👊
+      #   run: npm test
+      - name: God bless if he pass 👏
+        run: npm run build
