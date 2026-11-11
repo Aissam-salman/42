@@ -68,5 +68,15 @@ jobs:
         run: docker compose build
       - name: Push image to container register
         run: docker compose push
-      - name: SSH stuff
-        run: echo "SSH connection, docker compose pull and docker compose up --no-build"
+      - name: SSH deplay with bilbon
+        env:
+          PRIVATE_KEY: ${{ secrets.SSH_PRIVATE_KEY }}
+          USER_VPS: ${{ secrets.SSH_USER }}
+          ADDRESS: ${{ secrets.VPS_ADDRESS }}
+          KNOWN: ${{ secrets.KNOWN_HOSTS }}
+        run: |
+          mkdir -p ~/.ssh
+          echo "$PRIVATE_KEY" > ~/.ssh/trans
+          chmod 600 ~/.ssh/trans
+          echo "$KNOWN" > ~/.ssh/known_hosts
+          ssh -o BatchMode=yes -i ~/.ssh/trans "$USER_VPS@$ADDRESS"
