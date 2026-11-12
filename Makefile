@@ -7,5 +7,3 @@ run-docker:
 
 test:
   npm run test
-
-deploy:
