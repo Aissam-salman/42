@@ -13,6 +13,7 @@ export interface ApiDefinition {
   profile: {
     profile: {
       show: typeof routes['profile.profile.show']
+      uploadAvatar: typeof routes['profile.profile.upload_avatar']
     }
     accessTokens: {
       destroy: typeof routes['profile.access_tokens.destroy']

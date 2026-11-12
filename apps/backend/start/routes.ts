@@ -28,6 +28,7 @@ router
     router
       .group(() => {
         router.get('profile', [controllers.Profile, 'show'])
+        router.post('avatar', [controllers.Profile, 'uploadAvatar'])
         router.post('logout', [controllers.AccessTokens, 'destroy'])
       })
       .prefix('account')

@@ -14,6 +14,13 @@ export const signupValidator = vine.create({
   email: email().unique({ table: 'users', column: 'email' }),
   password: password(),
   passwordConfirmation: password().sameAs('password'),
+
+  avatar: vine
+    .file({
+      size: '12mb',
+      extnames: ['jpg', 'png', 'jpeg'],
+    })
+    .optional(),
 })
 
 /**
@@ -23,4 +30,11 @@ export const signupValidator = vine.create({
 export const loginValidator = vine.create({
   email: email(),
   password: vine.string(),
+})
+
+export const avatarValidator = vine.create({
+  avatar: vine.file({
+    size: '12mb',
+    extnames: ['jpg', 'png', 'jpeg'],
+  }),
 })
