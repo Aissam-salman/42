@@ -15,8 +15,8 @@ insert_final_newline = unset
 indent_style = unset
 insert_final_newline = unset
 
-[MakeFile]
-indent_style = space
+[Makefile]
+indent_style = tab
 
 [*.md]
 trim_trailing_whitespace = false
