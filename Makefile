@@ -20,7 +20,6 @@ apps/backend/.env: | node_modules
 
 apps/frontend/.env:
 	cp apps/frontend/.env.example $@
-
 db:
 	$(COMPOSE_DEV) up -d --wait
 

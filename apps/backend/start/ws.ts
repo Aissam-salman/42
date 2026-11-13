@@ -5,7 +5,10 @@ import server from '@adonisjs/core/services/server'
 app.ready(() => {
   const io = new Server(server.getNodeServer(), {
     cors: {
-      origin
-    }
+      origin: '*',
+    },
+  })
+  io?.on('connection', (socket) => {
+    console.log('WS connection', socket.id)
   })
 })
