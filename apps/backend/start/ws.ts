@@ -1,14 +1,13 @@
 import app from '@adonisjs/core/services/app'
-import { Server } from 'socket.io'
-import server from '@adonisjs/core/services/server'
+import WebSocket from '#services/web_socket'
 
 app.ready(() => {
-  const io = new Server(server.getNodeServer(), {
-    cors: {
-      origin: '*',
-    },
-  })
+  WebSocket.boot()
+  const io = WebSocket.io
   io?.on('connection', (socket) => {
-    console.log('WS connection', socket.id)
+    socket.on('pong', (s) => {
+      console.log('WS pong', s.message)
+    })
+    socket.emit('ping', { message: 'From adonisjs' })
   })
 })
