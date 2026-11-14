@@ -10,7 +10,13 @@ const password = () => vine.string().minLength(8).maxLength(32)
  * Validator to use when performing self-signup
  */
 export const signupValidator = vine.create({
-  fullName: vine.string().nullable(),
+  nickname: vine
+    .string()
+    .trim()
+    .minLength(3)
+    .maxLength(20)
+    .alphaNumeric()
+    .unique({ table: 'users', column: 'nickname' }),
   email: email().unique({ table: 'users', column: 'email' }),
   password: password(),
   passwordConfirmation: password().sameAs('password'),
@@ -38,3 +44,23 @@ export const avatarValidator = vine.create({
     extnames: ['jpg', 'png', 'jpeg'],
   }),
 })
+
+export const updateProfileValidator = (userId: number) =>
+  vine.create({
+    nickname: vine
+      .string()
+      .trim()
+      .minLength(3)
+      .maxLength(20)
+      .alphaNumeric()
+      .unique(async (db, value) => {
+        const user = await db
+          .from('users')
+
+          .where('nickname', value)
+          .whereNot('id', userId)
+          .first()
+        return !user
+      })
+      .optional(),
+  })

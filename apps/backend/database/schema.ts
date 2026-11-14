@@ -48,8 +48,8 @@ export class UserSchema extends BaseModel {
     'avatarUrl',
     'createdAt',
     'email',
-    'fullName',
     'id',
+    'nickname',
     'password',
     'updatedAt',
   ] as const
@@ -60,10 +60,10 @@ export class UserSchema extends BaseModel {
   declare createdAt: DateTime
   @column()
   declare email: string
-  @column()
-  declare fullName: string | null
   @column({ isPrimary: true })
   declare id: number
+  @column()
+  declare nickname: string
   @column({ serializeAs: null })
   declare password: string
   @column.dateTime({ autoCreate: true, autoUpdate: true })

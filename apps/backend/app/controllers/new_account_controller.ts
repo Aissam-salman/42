@@ -6,7 +6,7 @@ import app from '@adonisjs/core/services/app'
 
 export default class NewAccountController {
   async store({ request, serialize }: HttpContext) {
-    const { fullName, email, password, avatar } = await request.validateUsing(signupValidator)
+    const { nickname, email, password, avatar } = await request.validateUsing(signupValidator)
 
     let avatarUrl = null
 
@@ -15,7 +15,7 @@ export default class NewAccountController {
       avatarUrl = `/avatars/${avatar.fileName}`
     }
 
-    const user = await User.create({ fullName, email, password, avatarUrl })
+    const user = await User.create({ nickname, email, password, avatarUrl })
     const token = await User.accessTokens.create(user)
 
     return serialize({

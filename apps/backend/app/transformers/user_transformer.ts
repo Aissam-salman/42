@@ -6,7 +6,7 @@ export default class UserTransformer extends BaseTransformer<User> {
   toObject() {
     const data = this.pick(this.resource, [
       'id',
-      'fullName',
+      'nickname',
       'email',
       'avatarUrl',
       'createdAt',

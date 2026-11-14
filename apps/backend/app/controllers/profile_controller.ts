@@ -1,5 +1,5 @@
 import UserTransformer from '#transformers/user_transformer'
-import { avatarValidator } from '#validators/user'
+import { avatarValidator, updateProfileValidator } from '#validators/user'
 import type { HttpContext } from '@adonisjs/core/http'
 import app from '@adonisjs/core/services/app'
 import { unlink } from 'node:fs/promises'
@@ -14,23 +14,30 @@ export default class ProfileController {
     const { avatar } = await request.validateUsing(avatarValidator)
 
     //delete old avatar if exists (banana)
-    console.log(`[DEBUG] Request received! Current avatar in DB is: ${user.avatarUrl}`)
     if (user.avatarUrl) {
       try {
         const cleanPath = user.avatarUrl.replace(/^\//, '')
         const oldFilePath = app.makePath('public', cleanPath)
-        console.log(`[DEBUG] Sufully deleted!`)
         await unlink(oldFilePath)
-        console.log(`[DEBUG] Successfully deleted!`)
-      } catch (error) {
-        console.error(`[DEBUG] Deletion failed for ${user.avatarUrl}:`, error)
-      }
+      } catch (error) {}
     }
 
     await avatar.move(app.makePath('public/avatars'))
     user.avatarUrl = `/avatars/${avatar.fileName}`
     await user.save()
 
+    return serialize(UserTransformer.transform(user))
+  }
+
+  async update({ request, auth, serialize }: HttpContext) {
+    const user = auth.getUserOrFail()
+    const payload = await request.validateUsing(updateProfileValidator(user.id))
+
+    if (payload.nickname !== undefined) {
+      user.nickname = payload.nickname
+    }
+
+    await user.save()
     return serialize(UserTransformer.transform(user))
   }
 }
