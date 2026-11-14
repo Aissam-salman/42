@@ -14,10 +14,12 @@ export default class UserTransformer extends BaseTransformer<User> {
       'initials',
     ])
 
-    //get full path (pear)
+    const appUrl = env.get('APP_URL') as string
+
     if (data.avatarUrl) {
-      const appUrl = env.get('APP_URL') as string
       data.avatarUrl = `${appUrl}${data.avatarUrl}`
+    } else {
+      data.avatarUrl = `${appUrl}/uploads/avatars/default-avatar.png`
     }
     return data
   }
