@@ -1,13 +1,15 @@
 import app from '@adonisjs/core/services/app'
-import WebSocket from '#services/web_socket'
+import realtime from '#services/realtime'
 
+// like routes.ts but for realtime -> web socket
 app.ready(() => {
-  WebSocket.boot()
-  const io = WebSocket.io
-  io?.on('connection', (socket) => {
-    socket.on('pong', (s) => {
-      console.log('WS pong', s.message)
+  realtime.boot()
+  const io = realtime.io!
+
+  io.on('connection', (socket) => {
+    socket.on('hello', async (playload, ack) => {
+      console.log(playload)
+      ack({ ok: true })
     })
-    socket.emit('ping', { message: 'From adonisjs' })
   })
 })

@@ -1,7 +1,7 @@
 import server from '@adonisjs/core/services/server'
 import { Server } from 'socket.io'
 
-class WebSocket {
+class Realtime {
   io: Server | undefined
   private booted = false
 
@@ -18,4 +18,4 @@ class WebSocket {
   }
 }
 
-export default new WebSocket()
+export default new Realtime()

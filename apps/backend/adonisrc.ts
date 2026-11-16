@@ -67,7 +67,10 @@ export default defineConfig({
     () => import('#start/routes'),
     () => import('#start/kernel'),
     () => import('#start/validator'),
-    () => import('#start/ws')
+    {
+      file: () => import('#start/ws'),
+      environment: ['web'],
+    },
   ],
 
   /*
