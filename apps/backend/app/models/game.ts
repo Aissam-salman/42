@@ -5,8 +5,8 @@ import User from '#models/user'
 import Room from '#models/room'
 
 export default class Game extends GameSchema {
-	@hasMany(() => User)
-	declare users: HasMany<typeof User>
-	@hasOne(() => Room)
-	declare room: HasOne<typeof Room>
+  @hasMany(() => User)
+  declare users: HasMany<typeof User>
+  @hasOne(() => Room)
+  declare room: HasOne<typeof Room>
 }

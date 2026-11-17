@@ -15,7 +15,6 @@ router.get('/', () => {
   return { hello: 'world' }
 })
 
-
 router
   .group(() => {
     router
