@@ -7,8 +7,8 @@ import type { HasMany } from '@adonisjs/lucid/types/relations'
 import Game from '#models/game'
 
 export default class Card extends CardSchema {
-	@belongsTo(() => Family)
-	declare family: BelongsTo<typeof Family>
-	@hasMany(() => Game)
-	declare games: HasMany<typeof Game>
+  @belongsTo(() => Family)
+  declare family: BelongsTo<typeof Family>
+  @hasMany(() => Game)
+  declare games: HasMany<typeof Game>
 }

@@ -1,5 +1,5 @@
 import { BaseTransformer } from '@adonisjs/core/transformers'
-import Card from '#models/card'
+import type Card from '#models/card'
 
 export default class CardTransformer extends BaseTransformer<Card> {
   toObject() {
