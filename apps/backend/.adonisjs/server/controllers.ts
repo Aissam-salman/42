@@ -8,4 +8,5 @@ export const controllers = {
   Cards: () => import('#controllers/cards_controller'),
   NewAccount: () => import('#controllers/new_account_controller'),
   Profile: () => import('#controllers/profile_controller'),
+  TwoFactorAuths: () => import('#controllers/two_factor_auths_controller'),
 }
