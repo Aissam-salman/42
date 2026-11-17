@@ -49,8 +49,10 @@ export class UserSchema extends BaseModel {
     'createdAt',
     'email',
     'id',
+    'isTwoFactorEnabled',
     'nickname',
     'password',
+    'twoFactorSecret',
     'updatedAt',
   ] as const
   $columns = UserSchema.$columns
@@ -63,9 +65,13 @@ export class UserSchema extends BaseModel {
   @column({ isPrimary: true })
   declare id: number
   @column()
+  declare isTwoFactorEnabled: boolean | null
+  @column()
   declare nickname: string
   @column({ serializeAs: null })
   declare password: string
+  @column()
+  declare twoFactorSecret: string | null
   @column.dateTime({ autoCreate: true, autoUpdate: true })
   declare updatedAt: DateTime | null
 }
