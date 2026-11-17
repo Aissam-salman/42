@@ -68,6 +68,10 @@ export default defineConfig({
     () => import('#start/routes'),
     () => import('#start/kernel'),
     () => import('#start/validator'),
+    {
+      file: () => import('#start/ws'),
+      environment: ['web'],
+    },
   ],
 
   /*
@@ -114,7 +118,7 @@ export default defineConfig({
   hooks: {
     init: [
       indexEntities({
-        transformers: { enabled: true },
+        transformers: { enabled: true, withSharedProps: true },
       }),
       generateRegistry(),
     ],

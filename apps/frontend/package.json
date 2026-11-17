@@ -15,8 +15,11 @@
     "react": "^19.3.1",
     "react-dom": "^19.3.1",
     "react-router": "^8.5.1",
+    "socket.io-client": "^4.8.4",
     "tailwindcss": "^4.3.5",
-    "zustand": "^5.1.0"
+    "zustand": "^5.1.0",
+    "@api-starter-kit/backend": "*",
+    "@api-starter-kit/types": "*"
   },
   "devDependencies": {
     "@eslint/js": "^10.0.1",

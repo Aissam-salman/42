@@ -8,6 +8,7 @@ WORKDIR /app
 COPY package*.json package.json ./
 COPY apps/backend/package.json apps/backend/
 COPY apps/frontend/package.json apps/frontend/
+COPY apps/types/package.json apps/types/
 RUN npm ci
 
 # ----------------------------
@@ -15,7 +16,10 @@ RUN npm ci
 # ----------------------------
 FROM deps AS build
 COPY apps/backend apps/backend
+COPY apps/types apps/types
 WORKDIR /app/apps/backend
+# codegen boots the app: it needs a throwaway .env with an APP_KEY
+RUN cp .env.example .env && node ace generate:key --force && node ace codegen && rm .env
 RUN node ace build
 
 # ----------------------------
@@ -27,6 +31,7 @@ ENV NODE_ENV=production
 COPY package.json package-lock.json ./
 COPY apps/backend/package.json apps/backend/
 COPY apps/frontend/package.json apps/frontend/
+COPY apps/types/package.json apps/types/
 RUN npm ci --omit=dev -w /app/apps/backend
 COPY --from=build /app/apps/backend/build apps/backend/build
 WORKDIR /app/apps/backend/build
