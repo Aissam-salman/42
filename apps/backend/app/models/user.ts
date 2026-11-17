@@ -6,6 +6,7 @@ import { type AccessToken, DbAccessTokensProvider } from '@adonisjs/auth/access_
 import { hasOne, hasMany } from '@adonisjs/lucid/orm'
 import type { HasOne, HasMany } from '@adonisjs/lucid/types/relations'
 import Game from '#models/game'
+import { column } from '@adonisjs/lucid/orm'
 
 export default class User extends compose(UserSchema, withAuthFinder(hash)) {
   static accessTokens = DbAccessTokensProvider.forModel(User)
@@ -16,12 +17,15 @@ export default class User extends compose(UserSchema, withAuthFinder(hash)) {
 
   @hasMany(() => User)
   declare friends: HasMany<typeof User>
+  @column()
+  declare twoFactorSecret: string | null
+
+  @column()
+  declare isTwoFactorEnabled: boolean
 
   get initials() {
-    const [first, last] = this.fullName ? this.fullName.split(' ') : this.email.split('@')
-    if (first && last) {
-      return `${first.charAt(0)}${last.charAt(0)}`.toUpperCase()
-    }
-    return `${first.slice(0, 2)}`.toUpperCase()
+    return this.nickname
+      ? this.nickname.substring(0, 2).toUpperCase()
+      : this.email.substring(0, 2).toUpperCase()
   }
 }

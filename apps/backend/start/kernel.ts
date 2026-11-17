@@ -26,6 +26,7 @@ server.use([
   () => import('#middleware/force_json_response_middleware'),
   () => import('#middleware/container_bindings_middleware'),
   () => import('@adonisjs/cors/cors_middleware'),
+  () => import('@adonisjs/static/static_middleware'),
 ])
 
 /**
@@ -45,5 +46,6 @@ router.use([
  * the routes or the routes group.
  */
 export const middleware = router.named({
+  requireFullAccess: () => import('#middleware/require_full_access_middleware'),
   auth: () => import('#middleware/auth_middleware'),
 })
