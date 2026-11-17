@@ -5,10 +5,13 @@
     reverse_proxy backend:3333
   }
 
+  handle /socket.io/* {
+    reverse_proxy backend:3333
+  }
+
   handle {
     root * /srv
     try_files {path} /index.html
     file_server
   }
-
 }

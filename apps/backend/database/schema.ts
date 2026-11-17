@@ -44,7 +44,15 @@ export class AuthAccessTokenSchema extends BaseModel {
 }
 
 export class CardSchema extends BaseModel {
-  static $columns = ['createdAt', 'familyId', 'id', 'imageUrl', 'name', 'updatedAt', 'value'] as const
+  static $columns = [
+    'createdAt',
+    'familyId',
+    'id',
+    'imageUrl',
+    'name',
+    'updatedAt',
+    'value',
+  ] as const
   $columns = CardSchema.$columns
   @column.dateTime({ autoCreate: true })
   declare createdAt: DateTime | null

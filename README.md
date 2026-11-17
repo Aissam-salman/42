@@ -89,6 +89,12 @@ When a check is red : open the **Actions** tab, click the failed step, and repro
 | `npm run lint` | lint all apps |
 | `npm run typecheck` | typecheck all apps |
 | `npm run test` | run tests |
+| `make install` | `npm ci`, create missing `.env` files, generate `APP_KEY` once |
+| `make` / `make local` | install, start the dev db and wait until it is healthy, then `npm run dev` |
+| `make migration` | run backend migrations against the dev db |
+| `make clean` | stop the dev db, remove build outputs |
+| `make fclean` | `clean` + wipe the dev db volume and `node_modules` |
+| `make re` | `fclean` then `local` |
 | `make local` / `make run-docker` / `make test` | shortcuts |
 
 ## Stack
