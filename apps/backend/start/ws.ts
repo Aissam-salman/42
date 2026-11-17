@@ -2,6 +2,7 @@ import app from '@adonisjs/core/services/app'
 import realtime from '#services/realtime'
 
 const MAX_USERS = 4
+let nextId = 1
 
 // like routes.ts but for realtime (websocket)
 app.ready(() => {
@@ -34,7 +35,7 @@ app.ready(() => {
 
       //Get other members of room, to check how many
       const sockets = await io.in(cRoom).fetchSockets()
-      //les sockets déjà dans le salon, avant que le nouveau entre. s.data.name est string | undefined (optionnel) : le filter avec type guard donne un vrai string[].
+      // socket in room, before the new, s.data.name is string or undefined, filter with type guard give real string[]
       const users = sockets.map((s) => s.data.name).filter((n): n is string => n !== undefined)
 
       if (users.length >= MAX_USERS) {
@@ -61,12 +62,27 @@ app.ready(() => {
 
       const { room, name } = socket.data
       if (!room || !name) {
-        return ack
+        return ack({ ok: false, error: 'Join a room first' })
       }
+
+      if (typeof text !== 'string') {
+        return ack({ ok: false, error: 'Invalid data' })
+      }
+
+      const cText = text.trim()
+      if (!cText || cText.length > 500) {
+        return ack({ ok: false, error: 'Msg is empty or too long' })
+      }
+      // all sockets recive message
+      io.to(room).emit('message:new', nextId++, name, cText, Date.now())
+      ack({ ok: true })
     })
 
-    socket.on('disconnect', (reason) => {
-      console.log('disconnected', socket.id, reason)
+    socket.on('disconnect', () => {
+      const { room, name } = socket.data
+      if (room && name) {
+        socket.to(room).emit('room:user-left', name)
+      }
     })
   })
 })

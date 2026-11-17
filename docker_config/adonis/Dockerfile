@@ -8,6 +8,7 @@ WORKDIR /app
 COPY package*.json package.json ./
 COPY apps/backend/package.json apps/backend/
 COPY apps/frontend/package.json apps/frontend/
+COPY apps/types/package.json apps/types/
 RUN npm ci
 
 # ----------------------------
@@ -15,6 +16,7 @@ RUN npm ci
 # ----------------------------
 FROM deps AS build
 COPY apps/backend apps/backend
+COPY apps/types apps/types
 WORKDIR /app/apps/backend
 RUN node ace build
 
@@ -27,6 +29,7 @@ ENV NODE_ENV=production
 COPY package.json package-lock.json ./
 COPY apps/backend/package.json apps/backend/
 COPY apps/frontend/package.json apps/frontend/
+COPY apps/types/package.json apps/types/
 RUN npm ci --omit=dev -w /app/apps/backend
 COPY --from=build /app/apps/backend/build apps/backend/build
 WORKDIR /app/apps/backend/build
