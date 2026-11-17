@@ -1,8 +1,22 @@
 import server from '@adonisjs/core/services/server'
 import { Server } from 'socket.io'
+import type {
+  ClientToServerEvents,
+  InterServerEvents,
+  ServerToClientEvents,
+  SocketData,
+} from '@api-starter-kit/types/ws_type'
+import app from '@adonisjs/core/services/app'
+
+export type RealtimeServer = Server<
+  ClientToServerEvents,
+  ServerToClientEvents,
+  InterServerEvents,
+  SocketData
+>
 
 class Realtime {
-  io: Server | undefined
+  io: RealtimeServer | undefined
   private booted = false
 
   boot() {
@@ -11,9 +25,7 @@ class Realtime {
     }
     this.booted = true
     this.io = new Server(server.getNodeServer(), {
-      cors: {
-        origin: '*',
-      },
+      cors: app.inProduction ? undefined : { origin: ['http://localhost:5173'] },
     })
   }
 }

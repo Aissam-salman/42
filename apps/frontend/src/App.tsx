@@ -1,7 +1,4 @@
-import { api } from './lib/api'
-
 function App() {
-  console.log("DEBUG", api);
   return (
     <>
       <section className="bg-olive-400">

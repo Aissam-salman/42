@@ -112,7 +112,7 @@ export default defineConfig({
   hooks: {
     init: [
       indexEntities({
-        transformers: { enabled: true },
+        transformers: { enabled: true, withSharedProps: true },
       }),
       generateRegistry(),
     ],
