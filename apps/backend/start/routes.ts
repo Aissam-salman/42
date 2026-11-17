@@ -36,6 +36,7 @@ router
         router.post('logout', [controllers.AccessTokens, 'destroy'])
         router.post('2fa/generate', [controllers.TwoFactorAuths, 'generate'])
         router.post('2fa/enable', [controllers.TwoFactorAuths, 'enable'])
+        router.patch('password', [controllers.Profile, 'updatePassword'])
       })
       .prefix('account')
       .as('profile')

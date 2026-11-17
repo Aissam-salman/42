@@ -19,6 +19,7 @@ export interface ApiDefinition {
       show: typeof routes['profile.profile.show']
       uploadAvatar: typeof routes['profile.profile.upload_avatar']
       update: typeof routes['profile.profile.update']
+      updatePassword: typeof routes['profile.profile.update_password']
     }
     accessTokens: {
       destroy: typeof routes['profile.access_tokens.destroy']

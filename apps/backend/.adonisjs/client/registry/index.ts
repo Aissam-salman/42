@@ -20,16 +20,17 @@ const routes = {
     tokens: [[0,"api"],[0,"v1"],[0,"auth"],[0,"login"]],
     types: placeholder as Registry['auth.access_tokens.store']['types'],
   },
-  'cards.show': {
-    methods: ["GET","HEAD"],
-    pattern: '/api/v1/card',
-    tokens: [[0,"api"],[0,"v1"],[0,"card"]],
-    types: placeholder as Registry['cards.show']['types'],
   'auth.access_tokens.verify_2_fa': {
     methods: ["POST"],
     pattern: '/api/v1/auth/login/verify',
     tokens: [[0,"api"],[0,"v1"],[0,"auth"],[0,"login"],[0,"verify"]],
     types: placeholder as Registry['auth.access_tokens.verify_2_fa']['types'],
+  },
+  'cards.show': {
+    methods: ["GET","HEAD"],
+    pattern: '/api/v1/card',
+    tokens: [[0,"api"],[0,"v1"],[0,"card"]],
+    types: placeholder as Registry['cards.show']['types'],
   },
   'profile.profile.show': {
     methods: ["GET","HEAD"],
@@ -66,6 +67,12 @@ const routes = {
     pattern: '/api/v1/account/2fa/enable',
     tokens: [[0,"api"],[0,"v1"],[0,"account"],[0,"2fa"],[0,"enable"]],
     types: placeholder as Registry['profile.two_factor_auths.enable']['types'],
+  },
+  'profile.profile.update_password': {
+    methods: ["PATCH"],
+    pattern: '/api/v1/account/password',
+    tokens: [[0,"api"],[0,"v1"],[0,"account"],[0,"password"]],
+    types: placeholder as Registry['profile.profile.update_password']['types'],
   },
 } as const satisfies Record<string, AdonisEndpoint>
 
