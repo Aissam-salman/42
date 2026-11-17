@@ -10,6 +10,9 @@ export interface ApiDefinition {
       store: typeof routes['auth.access_tokens.store']
     }
   }
+  cards: {
+    show: typeof routes['cards.show']
+  }
   profile: {
     profile: {
       show: typeof routes['profile.profile.show']

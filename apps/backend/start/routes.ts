@@ -15,6 +15,7 @@ router.get('/', () => {
   return { hello: 'world' }
 })
 
+
 router
   .group(() => {
     router
@@ -24,6 +25,8 @@ router
       })
       .prefix('auth')
       .as('auth')
+
+    router.get('card', [controllers.Cards, 'show'])
 
     router
       .group(() => {

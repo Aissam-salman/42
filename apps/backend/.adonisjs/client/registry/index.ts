@@ -20,6 +20,12 @@ const routes = {
     tokens: [[0,"api"],[0,"v1"],[0,"auth"],[0,"login"]],
     types: placeholder as Registry['auth.access_tokens.store']['types'],
   },
+  'cards.show': {
+    methods: ["GET","HEAD"],
+    pattern: '/api/v1/card',
+    tokens: [[0,"api"],[0,"v1"],[0,"card"]],
+    types: placeholder as Registry['cards.show']['types'],
+  },
   'profile.profile.show': {
     methods: ["GET","HEAD"],
     pattern: '/api/v1/account/profile',
