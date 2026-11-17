@@ -18,6 +18,8 @@ FROM deps AS build
 COPY apps/backend apps/backend
 COPY apps/types apps/types
 WORKDIR /app/apps/backend
+# codegen boots the app: it needs a throwaway .env with an APP_KEY
+RUN cp .env.example .env && node ace generate:key --force && node ace codegen && rm .env
 RUN node ace build
 
 # ----------------------------

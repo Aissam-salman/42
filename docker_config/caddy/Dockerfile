@@ -15,6 +15,9 @@ RUN npm ci
 FROM builder AS build
 ENV NODE_ENV=production
 COPY apps apps
+WORKDIR /app/apps/backend
+# codegen boots the app: it needs a throwaway .env with an APP_KEY
+RUN cp .env.example .env && node ace generate:key --force && node ace codegen && rm .env
 WORKDIR /app/apps/frontend
 RUN npm run build
 # ----------------------------
