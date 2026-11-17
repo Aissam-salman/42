@@ -8,14 +8,21 @@ export interface ApiDefinition {
     }
     accessTokens: {
       store: typeof routes['auth.access_tokens.store']
+      verify2Fa: typeof routes['auth.access_tokens.verify_2_fa']
     }
   }
   profile: {
     profile: {
       show: typeof routes['profile.profile.show']
+      uploadAvatar: typeof routes['profile.profile.upload_avatar']
+      update: typeof routes['profile.profile.update']
     }
     accessTokens: {
       destroy: typeof routes['profile.access_tokens.destroy']
+    }
+    twoFactorAuths: {
+      generate: typeof routes['profile.two_factor_auths.generate']
+      enable: typeof routes['profile.two_factor_auths.enable']
     }
   }
 }
