@@ -17,6 +17,8 @@ export default defineConfig([
     ],
     languageOptions: {
       globals: globals.browser,
+      // Editors run ESLint from the monorepo root, so pin the tsconfig lookup to this app
+      parserOptions: { tsconfigRootDir: import.meta.dirname },
     },
   },
 ])

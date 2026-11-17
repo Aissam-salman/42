@@ -29,5 +29,15 @@
     "experimentalDecorators": true,
     "emitDecoratorMetadata": true,
   },
-  "include": ["src"],
+  "include": [
+      "./**/*.ts",
+      "./**/*.tsx",
+      "../backend/**/*.ts",
+      "../backend/.adonisjs/**/*.ts"
+    ],
+    "exclude": [
+      "node_modules",
+      "../backend/build",
+      "../backend/node_modules"
+    ]
 }
