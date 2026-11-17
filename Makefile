@@ -1,5 +1,6 @@
 <<<<<<< Updated upstream
 local:
+  docker compose -f compose.dev.yaml up -d
   npm run dev
 =======
 COMPOSE_DEV := docker compose -f compose.dev.yaml

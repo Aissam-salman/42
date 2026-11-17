@@ -5,15 +5,16 @@
 - npm ≥ 11.x
 - docker & docker compose
 
-## getting started 
+## getting started (dev)
 
-To run backend and the frontend at the same time : 
+The database runs in Docker, backend and frontend run locally :
 ```
 git clone https://github.com/AliceTh0rel/Transcendence
 cd Transcendence
 npm install
 cp apps/backend/.env.example apps/backend/.env
 cp apps/frontend/.env.example apps/frontend/.env
+docker compose -f compose.dev.yaml up -d
 cd apps/backend
 node ace generate:key
 node ace migration:run
@@ -94,10 +95,11 @@ When a check is red : open the **Actions** tab, click the failed step, and repro
 | `make clean` | stop the dev db, remove build outputs |
 | `make fclean` | `clean` + wipe the dev db volume and `node_modules` |
 | `make re` | `fclean` then `local` |
+| `make local` / `make run-docker` / `make test` | shortcuts |
 
 ## Stack
 
 frontend: reactjs, react router, tuyau/core, zustand
 backend: adonisjs mode api
 database: postgresql
-Devops: docker, github action and vps server
+Devops: docker, caddy, github actions, ghcr, azure vm

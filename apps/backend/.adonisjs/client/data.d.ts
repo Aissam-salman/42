@@ -5,15 +5,14 @@
 
 /// <reference path="./manifest.d.ts" />
 import type { InferData, InferVariants } from '@adonisjs/core/types/transformers'
-import type { InferSharedProps, InferFlashData } from '@adonisjs/inertia/types'
-import type GameTransformer from '#transformers/game_transformer'
+import type CardTransformer from '#transformers/card_transformer'
 import type UserTransformer from '#transformers/user_transformer'
 import type InertiaMiddleware from '#middleware/inertia_middleware'
 
 export namespace Data {
-  export type Game = InferData<GameTransformer>
-  export namespace Game {
-    export type Variants = InferVariants<GameTransformer>
+  export type Card = InferData<CardTransformer>
+  export namespace Card {
+    export type Variants = InferVariants<CardTransformer>
   }
   export type User = InferData<UserTransformer>
   export namespace User {

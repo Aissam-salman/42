@@ -1,0 +1,79 @@
+name: Transcendence CI
+run-name: ${{ github.actor }} is running this Actions !!
+on:
+  push:
+    branches:
+      - 'main'
+      - 'feature/**'
+      - 'test'
+      - 'prod'
+  pull_request:
+    branches:
+      - 'test'
+      - 'prod'
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.head_ref || github.ref_name }}
+  cancel-in-progress: ${{ github.ref_name != 'prod' }}
+
+jobs:
+  build-app:
+    runs-on: ubuntu-latest
+    strategy:
+      matrix:
+        node-version: [24.x]
+        # node-version: [24.x, 26.x]
+      fail-fast: false
+      max-parallel: 2
+    steps:
+      - run: echo "🎉 The job was automatically triggered by a ${{ github.event_name }} event."
+      - run: echo "🐧 This job is now running on a ${{ runner.os }} server hosted by GitHub!"
+      - run: echo "🔎 The name of your branch is ${{ github.ref }} and your repository is ${{ github.repository }}."
+      - name: Check out repo code
+        uses: actions/checkout@v6
+      - run: echo "💡 The ${{ github.repository }} repository has been cloned to the runner."
+      - name: Use Node.js ${{ matrix.node-version }}
+        uses: actions/setup-node@v7
+        with:
+          node-version: ${{ matrix.node-version }}
+          cache: 'npm'
+      - name: Install package npm
+        run: npm ci
+      - name: Linter control
+        run: npm run lint
+      - name: Typescript Check
+        run: npm run typecheck
+      # - name: Go test this app 👊
+      #   run: npm test
+      - name: God bless if he pass 👏
+        run: npm run build
+
+  deploy:
+    needs: build-app
+    if: ${{github.ref_name == 'prod'}}
+    runs-on: ubuntu-latest
+    steps:
+      - name: Connection to container register
+        env:
+          TOKEN: ${{ secrets.TOKEN_WRITE_PACKAGE }}
+        run: echo "$TOKEN" | docker login ghcr.io -u aissam-salman --password-stdin
+      - name: Check out repo code
+        uses: actions/checkout@v6
+      - name: copy fake .env
+        run: cp .env.example .env && cp apps/backend/.env.example apps/backend/.env
+      - name: Prepare image
+        run: docker compose build
+      - name: Push image to container register
+        run: docker compose push
+      - name: SSH deplay with bilbon
+        env:
+          PRIVATE_KEY: ${{ secrets.SSH_PRIVATE_KEY }}
+          USER_VPS: ${{ secrets.SSH_USER }}
+          ADDRESS: ${{ secrets.VPS_ADDRESS }}
+          KNOWN: ${{ secrets.KNOWN_HOSTS }}
+        run: |
+          mkdir -p ~/.ssh
+          echo "$PRIVATE_KEY" > ~/.ssh/trans
+          chmod 600 ~/.ssh/trans
+          echo "$KNOWN" > ~/.ssh/known_hosts
+          ssh -o BatchMode=yes -i ~/.ssh/trans "$USER_VPS@$ADDRESS"
