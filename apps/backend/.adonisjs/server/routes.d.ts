@@ -6,6 +6,7 @@ export type ScannedRoutes = {
   ALL: {
     'auth.new_account.store': { paramsTuple?: []; params?: {} }
     'auth.access_tokens.store': { paramsTuple?: []; params?: {} }
+    'cards.show': { paramsTuple?: []; params?: {} }
     'auth.access_tokens.verify_2_fa': { paramsTuple?: []; params?: {} }
     'profile.profile.show': { paramsTuple?: []; params?: {} }
     'profile.profile.upload_avatar': { paramsTuple?: []; params?: {} }
@@ -15,9 +16,11 @@ export type ScannedRoutes = {
     'profile.two_factor_auths.enable': { paramsTuple?: []; params?: {} }
   }
   GET: {
+    'cards.show': { paramsTuple?: []; params?: {} }
     'profile.profile.show': { paramsTuple?: []; params?: {} }
   }
   HEAD: {
+    'cards.show': { paramsTuple?: []; params?: {} }
     'profile.profile.show': { paramsTuple?: []; params?: {} }
   }
   POST: {

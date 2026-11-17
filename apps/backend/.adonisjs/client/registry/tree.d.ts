@@ -11,6 +11,9 @@ export interface ApiDefinition {
       verify2Fa: typeof routes['auth.access_tokens.verify_2_fa']
     }
   }
+  cards: {
+    show: typeof routes['cards.show']
+  }
   profile: {
     profile: {
       show: typeof routes['profile.profile.show']
