@@ -8,4 +8,9 @@ export default defineConfig({
     react(),
     tailwindcss()
   ],
+  resolve: {
+    alias: {
+      '@generated': `${import.meta.dirname}/.adonijs/client/`,
+    }
+  }
 })

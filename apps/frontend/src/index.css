@@ -7,6 +7,37 @@
   --color-dark-custom: oklch(0.1776 0 0);
 }
 
+/* Semantic tokens used by ui components */
+:root {
+  --background: var(--color-dark-custom);
+  --foreground: oklch(0.985 0 0);
+  --primary: var(--color-yellow-custom);
+  --primary-foreground: var(--color-dark-custom);
+  --secondary: var(--color-blue-custom);
+  --secondary-foreground: oklch(0.985 0 0);
+  --muted: oklch(0.269 0 0);
+  --muted-foreground: oklch(0.708 0 0);
+  --destructive: var(--color-red-custom);
+  --border: oklch(0.985 0 0 / 15%);
+  --input: oklch(0.985 0 0 / 20%);
+  --ring: var(--color-yellow-custom);
+}
+
+@theme inline {
+  --color-background: var(--background);
+  --color-foreground: var(--foreground);
+  --color-primary: var(--primary);
+  --color-primary-foreground: var(--primary-foreground);
+  --color-secondary: var(--secondary);
+  --color-secondary-foreground: var(--secondary-foreground);
+  --color-muted: var(--muted);
+  --color-muted-foreground: var(--muted-foreground);
+  --color-destructive: var(--destructive);
+  --color-border: var(--border);
+  --color-input: var(--input);
+  --color-ring: var(--ring);
+}
+
 
 .background_home {
   background: #1b8fd6;
