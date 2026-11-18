@@ -51,6 +51,21 @@ In normal use you don't deploy by hand: merging into `prod` deploys automaticall
 feature/<name>  ──PR──▶  test  ──PR──▶  prod  ──▶  deployed
 ```
 
+```
+Créer la branche
+
+git fetch origin
+git switch -c feature/<name> origin/test
+git push -u origin feature/<name>
+
+En cours de route
+
+Si test avance pendant que tu travailles, récupère ses changements dans ta branche avant d'ouvrir la PR :
+
+git fetch origin
+git merge origin/test
+```
+
 - one branch per feature, always prefixed with `feature/` (otherwise CI doesn't run on push)
 - open a PR to `test` and wait for green checks before merging
 - `test` → `prod` with **Create a merge commit** only (squash/rebase make `test` and `prod` diverge)
