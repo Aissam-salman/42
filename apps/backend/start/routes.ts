@@ -26,19 +26,20 @@ router
       .prefix('auth')
       .as('auth')
 
+    //example route
     router.get('card', [controllers.Cards, 'show'])
 
     router
       .group(() => {
-        router.get('profile', [controllers.Profile, 'show'])
+        router.get('me', [controllers.Profile, 'show'])
         router.post('avatar', [controllers.Profile, 'uploadAvatar'])
         router.patch('profile', [controllers.Profile, 'update'])
-        router.post('logout', [controllers.AccessTokens, 'destroy'])
+        router.post('logout', [controllers.AccessTokens, 'destroy']).as('logout')
         router.post('2fa/generate', [controllers.TwoFactorAuths, 'generate'])
         router.post('2fa/enable', [controllers.TwoFactorAuths, 'enable'])
       })
       .prefix('account')
-      .as('profile')
+      .as('account')
       .use(middleware.auth())
       .use(middleware.requireFullAccess())
   })
