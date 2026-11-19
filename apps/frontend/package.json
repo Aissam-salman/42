@@ -13,6 +13,7 @@
     "@api-starter-kit/backend": "*",
     "@api-starter-kit/types": "*",
     "@tailwindcss/vite": "^4.3.5",
+    "@tanstack/react-form": "^1.33.5",
     "@tuyau/core": "^1.3.0",
     "class-variance-authority": "^0.7.1",
     "cn": "^0.5.2",

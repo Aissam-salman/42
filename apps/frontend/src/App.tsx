@@ -23,6 +23,7 @@ function App() {
         }
         console.log(data)
         setUser(data.data)
+        return
       }
       console.log('No token dispo')
       return
@@ -46,7 +47,7 @@ function App() {
           {isLogin === 'connected' ? (
             <div>
               {user && <div>user?.nickname</div>}
-              <Button onClick={() => navigate('/Compte')}>Compte</Button>
+              <Button onClick={() => navigate('/account')}>Compte</Button>
             </div>
           ) : (
             <div className="flex gap-2">
