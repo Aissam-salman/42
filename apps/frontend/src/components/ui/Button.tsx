@@ -15,8 +15,8 @@ const buttonVariants = cva(
         secondary: 'bg-secondary text-primary-foreground hover:bg-primary/80',
       },
       size: {
-        'default': 'h-8  px-2.5 has-data-[icon=inline-end]:pr-2 has-data-[icon=inline-start]:pl-2',
-        'lg': 'h-12 px-5  text-lg has-data-[icon=inline-end]:pr-2 has-data-[icon=inline-start]:pl-2',
+        'default': 'h-8 px-2.5 has-data-[icon=inline-end]:pr-2 has-data-[icon=inline-start]:pl-2',
+        'lg': 'h-12 px-5 text-lg has-data-[icon=inline-end]:pr-2 has-data-[icon=inline-start]:pl-2',
         'xxl': 'text-3xl h-22 gap-5.5 px-12.5 has-data-[icon=inline-end]:pr-2 has-data-[icon=inline-start]:pl-2',
       },
     },

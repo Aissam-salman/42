@@ -19,6 +19,10 @@ export const routes = [
     element: <Signup />,
   },
   {
+    path: '/game',
+    element: <div>Game</div>,
+  },
+  {
     path: '/rules',
     element: <div>Rules</div>,
   },

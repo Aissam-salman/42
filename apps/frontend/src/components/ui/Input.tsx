@@ -16,7 +16,7 @@ function FieldInfo({ field }: { field: AnyFieldApi }) {
 export interface InputProps {
   field: AnyFieldApi
   label: string
-  type?: string
+  type?: 'text' | 'file' | 'number' | 'password' | undefined
   classNameLabel?: string
   className?: string
   onChange: (e: ChangeEvent<HTMLInputElement>) => void
@@ -36,7 +36,7 @@ const Input = ({ field, label, type = 'text', classNameLabel, className, onChang
         )}
         id={field.name}
         name={field.name}
-        value={field.state.value}
+        value={(type !== 'file') ? field.state.value : undefined}
         onBlur={field.handleBlur}
         type={type}
         onChange={onChange}

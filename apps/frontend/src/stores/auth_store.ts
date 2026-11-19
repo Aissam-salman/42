@@ -14,6 +14,7 @@ interface UserState {
   setToken: (token: string) => void
   setStatus: (status: StatusType) => void
   logout: () => void
+  login: (user: Data.User, token: string) => void
 }
 
 export const useUserStore = create<UserState>()(
@@ -25,7 +26,8 @@ export const useUserStore = create<UserState>()(
       setUser: (user) => set({ user }),
       setToken: (token) => set({ token }),
       setStatus: (status) => set({ status }),
-      logout: () => set({ user: null, token: null, status: 'disconnected'})
+      logout: () => set({ user: null, token: null, status: 'disconnected' }),
+      login: (user, token) => set({user: user, token: token, status: 'connected'})
     }),
     {
       name: "auth_token",

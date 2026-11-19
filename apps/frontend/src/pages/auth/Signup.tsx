@@ -1,16 +1,17 @@
 import { z } from 'zod'
-import { useForm, type AnyFieldApi } from '@tanstack/react-form'
-import type { SubmitEvent } from 'react'
-import { clsx } from 'cn'
+import { useForm } from '@tanstack/react-form'
+import { type SubmitEvent } from 'react'
 import { Input } from '../../components/ui/Input'
 import { Button } from '../../components/ui/Button'
+import { register } from '../../lib/api'
+import { useUserStore } from '../../stores/auth_store'
+import { useNavigate } from 'react-router'
 
 export interface createUser {
   nickname: string
   email: string
   password: string
   confirm_password: string
-  avatar: File | null | undefined
 }
 
 const defaultUser: createUser = {
@@ -18,7 +19,6 @@ const defaultUser: createUser = {
   email: '',
   password: '',
   confirm_password: '',
-  avatar: undefined,
 }
 
 const schemaZodUser = z
@@ -27,36 +27,33 @@ const schemaZodUser = z
     email: z.email(),
     password: z.string().min(8).max(32),
     confirm_password: z.string().min(8).max(32),
-    avatar: z
-      .file()
-      .min(1)
-      .max(12 * 1024 * 1024)
-      .mime(['jpg', 'png', 'jpeg']),
   })
   .refine((data) => data.password == data.confirm_password, {
     error: "Password don't match",
     path: ['confirm_password'],
   })
 
-function FieldInfo({ field }: { field: AnyFieldApi }) {
-  return (
-    <>
-      {field.state.meta.isTouched && !field.state.meta.isValid ? (
-        <em>{field.state.meta.errors.map((err) => err.message).join(',')}</em>
-      ) : null}
-      {field.state.meta.isValidating ? 'Validating...' : null}
-    </>
-  )
-}
 
 const Signup = () => {
+  const login = useUserStore((state) => state.login)
+  const navigate = useNavigate()
   const form = useForm({
     defaultValues: defaultUser,
     validators: {
-      onChange: schemaZodUser,
+      onSubmitAsync: schemaZodUser,
     },
     onSubmit: async ({ value }) => {
       console.log(value)
+      const [res, error] = await register(value)
+      if (error) {
+        console.error(error)
+        return
+      }
+      if (res.data.user && res.data.token) {
+        login(res.data.user, res.data.token)
+        console.log(res.data)
+        navigate('/game', )
+      }
     },
   })
 
@@ -101,6 +98,7 @@ const Signup = () => {
                   name="password"
                   children={(field) => (
                     <Input
+                      type="password"
                       field={field}
                       label={field.name}
                       onChange={(e) => field.handleChange(e.target.value)}
@@ -113,21 +111,10 @@ const Signup = () => {
                   name="confirm_password"
                   children={(field) => (
                     <Input
+                      type="password"
                       field={field}
                       label={field.name}
                       onChange={(e) => field.handleChange(e.target.value)}
-                    />
-                  )}
-                />
-              </div>
-              <div className="w-full max-w-md">
-                <form.Field
-                  name="avatar"
-                  children={(field) => (
-                    <Input
-                      field={field}
-                      label={field.name}
-                      onChange={(e) => field.handleChange(e.target.files?.[0])}
                     />
                   )}
                 />
