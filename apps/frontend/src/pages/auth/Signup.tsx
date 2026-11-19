@@ -1,5 +1,9 @@
 import { z } from 'zod'
 import { useForm, type AnyFieldApi } from '@tanstack/react-form'
+import type { SubmitEvent } from 'react'
+import { clsx } from 'cn'
+import { Input } from '../../components/ui/Input'
+import { Button } from '../../components/ui/Button'
 
 export interface createUser {
   nickname: string
@@ -63,118 +67,84 @@ const Signup = () => {
   }
   return (
     <>
-      <div className="flex min-h-screen flex-col">
-        <h1 className='text-2xl font-bold'>Inscription bro</h1>
-        <form onSubmit={onSubmit}>
-          <div>
-            <form.Field
-              name="nickname"
-              children={(field) => {
-                return (
-                  <>
-                    <label htmlFor={field.name}>Nickname:</label>
-                    <input
-                      id={field.name}
-                      name={field.name}
-                      value={field.state.value}
-                      onBlur={field.handleBlur}
+      <div className="flex min-h-screen flex-col bg-amber-100 background_home">
+        <main className="mx-auto w-full max-w-7xl flex-1 px-4 py-12 sm:px-6 lg:px-8">
+          <h1 className="text-3xl font-bold tracking-tight sm:text-4xl">Inscription bro</h1>
+          <section className="mb-5 flex justify-center items-center min-h-[80svh]">
+            <form onSubmit={onSubmit}>
+              <div className="w-full max-w-md">
+                <form.Field
+                  name="nickname"
+                  children={(field) => (
+                    <Input
+                      field={field}
+                      label={field.name}
                       onChange={(e) => field.handleChange(e.target.value)}
                     />
-                    <FieldInfo field={field} />
-                  </>
-                )
-              }}
-            />
-          </div>
-          <div>
-            <form.Field
-              name="email"
-              children={(field) => {
-                return (
-                  <>
-                    <label htmlFor={field.name}>Email:</label>
-                    <input
-                      id={field.name}
-                      name={field.name}
-                      value={field.state.value}
-                      onBlur={field.handleBlur}
+                  )}
+                />
+              </div>
+              <div className="w-full max-w-md">
+                <form.Field
+                  name="email"
+                  children={(field) => (
+                    <Input
+                      field={field}
+                      label={field.name}
                       onChange={(e) => field.handleChange(e.target.value)}
                     />
-                    <FieldInfo field={field} />
-                  </>
-                )
-              }}
-            />
-          </div>
-          <div>
-            <form.Field
-              name="password"
-              children={(field) => {
-                return (
-                  <>
-                    <label htmlFor={field.name}>Password:</label>
-                    <input
-                      id={field.name}
-                      name={field.name}
-                      value={field.state.value}
-                      onBlur={field.handleBlur}
+                  )}
+                />
+              </div>
+              <div className="w-full max-w-md">
+                <form.Field
+                  name="password"
+                  children={(field) => (
+                    <Input
+                      field={field}
+                      label={field.name}
                       onChange={(e) => field.handleChange(e.target.value)}
                     />
-                    <FieldInfo field={field} />
-                  </>
-                )
-              }}
-            />
-          </div>
-          <div>
-            <form.Field
-              name="confirm_password"
-              children={(field) => {
-                return (
-                  <>
-                    <label htmlFor={field.name}>Confirm password:</label>
-                    <input
-                      id={field.name}
-                      name={field.name}
-                      value={field.state.value}
-                      onBlur={field.handleBlur}
+                  )}
+                />
+              </div>
+              <div className="w-full max-w-md">
+                <form.Field
+                  name="confirm_password"
+                  children={(field) => (
+                    <Input
+                      field={field}
+                      label={field.name}
                       onChange={(e) => field.handleChange(e.target.value)}
                     />
-                    <FieldInfo field={field} />
-                  </>
-                )
-              }}
-            />
-          </div>
-          <div>
-            <form.Field
-              name="avatar"
-              children={(field) => {
-                return (
-                  <>
-                    <label htmlFor={field.name}>avatar:</label>
-                    <input
-                      id={field.name}
-                      type="file"
-                      name={field.name}
-                      onBlur={field.handleBlur}
+                  )}
+                />
+              </div>
+              <div className="w-full max-w-md">
+                <form.Field
+                  name="avatar"
+                  children={(field) => (
+                    <Input
+                      field={field}
+                      label={field.name}
                       onChange={(e) => field.handleChange(e.target.files?.[0])}
                     />
-                    <FieldInfo field={field} />
-                  </>
-                )
-              }}
-            />
-          </div>
-          <form.Subscribe
-            selector={(state) => [state.canSubmit, state.isSubmitting]}
-            children={([canSubmit, isSubmitting]) => (
-              <button type="submit" disabled={!canSubmit}>
-                {isSubmitting ? '...' : 'Submit'}
-              </button>
-            )}
-          />
-        </form>
+                  )}
+                />
+              </div>
+              <div className="w-full max-w-md py-6">
+                <form.Subscribe
+                  selector={(state) => [state.canSubmit, state.isSubmitting]}
+                  children={([canSubmit, isSubmitting]) => (
+                    <Button size={'lg'} type="submit" disabled={!canSubmit}>
+                      {isSubmitting ? '...' : 'Submit'}
+                    </Button>
+                  )}
+                />
+              </div>
+            </form>
+          </section>
+        </main>
       </div>
     </>
   )
