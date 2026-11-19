@@ -1,5 +1,5 @@
 import type { AnyFieldApi } from '@tanstack/react-form'
-import { clsx } from 'cn'
+import { cx } from 'class-variance-authority'
 import type { ChangeEvent } from 'react'
 
 function FieldInfo({ field }: { field: AnyFieldApi }) {
@@ -25,11 +25,11 @@ export interface InputProps {
 const Input = ({ field, label, type = 'text', classNameLabel, className, onChange }: InputProps) => {
   return (
     <>
-      <label className={clsx("text-sm/6 font-medium", classNameLabel)} htmlFor={field.name}>
+      <label className={cx("text-sm/6 font-medium", classNameLabel)} htmlFor={field.name}>
         {label}
       </label>
       <input
-        className={clsx(
+        className={cx(
           'mt-1 w-full rounded-lg border-none bg-white/70 px-3 py-1.5 text-sm/6',
           'focus-visible:border-ring focus-visible:ring-3 focus-visible:ring-yellow-custom cursor-pointer',
           className
