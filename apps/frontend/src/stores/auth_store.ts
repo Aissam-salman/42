@@ -4,7 +4,7 @@ import type { Data } from '@api-starter-kit/backend/data'
 
 // state connection: connected, stanby-2fa-validation, disconnected
 // tokenAuth store to localStorage auth_token key
-type StatusType = 'connected' | 'standby' | 'disconnected'
+type StatusType = 'connected' | 'standby' | 'disconnected' | 'loading'
 
 interface UserState {
   status: StatusType
@@ -20,7 +20,7 @@ interface UserState {
 export const useUserStore = create<UserState>()(
   persist(
     (set) => ({
-      status: 'disconnected',
+      status: 'loading',
       token: null,
       user: null,
       setUser: (user) => set({ user }),
