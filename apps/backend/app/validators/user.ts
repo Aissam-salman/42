@@ -64,3 +64,9 @@ export const updateProfileValidator = (userId: number) =>
       })
       .optional(),
   })
+
+export const updatePasswordValidator = vine.create({
+  currentPassword: vine.string(),
+  newPassword: password(),
+  newPasswordConf: password().sameAs('newPassword'),
+})

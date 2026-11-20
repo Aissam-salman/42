@@ -1,9 +1,10 @@
 import UserTransformer from '#transformers/user_transformer'
-import { avatarValidator, updateProfileValidator } from '#validators/user'
+import { avatarValidator, updateProfileValidator, updatePasswordValidator } from '#validators/user'
 import type { HttpContext } from '@adonisjs/core/http'
 import app from '@adonisjs/core/services/app'
 import { unlink } from 'node:fs/promises'
 import hash from '@adonisjs/core/services/hash'
+import User from '#models/user'
 
 export default class ProfileController {
   async show({ auth, serialize }: HttpContext) {
@@ -44,18 +45,7 @@ export default class ProfileController {
 
   async updatePassword({ auth, request, response }: HttpContext) {
     const user = auth.user!
-    const { currentPassword, newPassword, newPasswordConf } = request.only([
-      'currentPassword',
-      'newPassword',
-      'newPasswordConf',
-    ])
-
-    if (!currentPassword || !newPassword || !newPasswordConf) {
-      return response.badRequest({ message: 'Provide all fields.' })
-    }
-    if (newPassword !== newPasswordConf) {
-      return response.badRequest({ message: 'Passwords dont match.' })
-    }
+    const { currentPassword, newPassword } = await request.validateUsing(updatePasswordValidator)
 
     const isOldPassValid = await hash.verify(user.password, currentPassword)
     if (!isOldPassValid) {
@@ -65,6 +55,12 @@ export default class ProfileController {
     user.password = newPassword
     await user.save()
 
-    return response.ok({ message: 'Password updated.' })
+    await User.accessTokens.deleteAll(user)
+    const token = await User.accessTokens.create(user)
+
+    return response.ok({
+      message: 'Password updated.',
+      token: token.value!.release(),
+    })
   }
 }

@@ -25,7 +25,7 @@ export default class AccessTokensController {
     return response.ok({
       message: 'Login OK.',
       requires2fa: false,
-      temp: token.value!.release(),
+      token: token.value!.release(),
     })
   }
 
