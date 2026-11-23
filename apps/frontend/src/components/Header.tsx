@@ -22,7 +22,7 @@ const Header = ({ isLogin, user }: HeaderProps) => {
     <header className="bg-dark-custom px-8 py-5 justify-between flex items-center border-b-2 border-yellow-custom">
       <Link className="text-yellow-custom text-xl font-bold" to="/">LOGO</Link>
       <div className="flex gap-6">
-        <NavLink to="" className="text-white hover:cursor-pointer hover:underline">
+        <NavLink to="/game" className="text-white hover:cursor-pointer hover:underline">
           Play
         </NavLink>
         <NavLink to="/rules" className="text-white hover:cursor-pointer hover:underline">

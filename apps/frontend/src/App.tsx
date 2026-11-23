@@ -5,7 +5,7 @@ function App() {
   return (
     <>
       <section className="hero flex flex-col items-center justify-center h-svh gap-4 background_home">
-        <Button size={'xxl'}>
+        <Button size={'xxl'} className=''>
           <Link to="/game">Play</Link>
         </Button>
         <Button>
