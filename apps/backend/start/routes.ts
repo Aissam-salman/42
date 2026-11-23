@@ -43,5 +43,17 @@ router
       .as('account')
       .use(middleware.auth())
       .use(middleware.requireFullAccess())
+
+    router
+      .group(() => {
+        router.post('/', [controllers.Games, 'store'])
+        router.get('/', [controllers.Games, 'index'])
+        router.get('/:id', [controllers.Games, 'show'])
+        router.post('/:id/leave', [controllers.Games, 'leave'])
+      })
+      .prefix('games')
+      .as('games')
+      .use(middleware.auth())
+      .use(middleware.requireFullAccess())
   })
   .prefix('/api/v1')
