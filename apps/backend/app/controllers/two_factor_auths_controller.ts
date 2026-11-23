@@ -1,10 +1,11 @@
+import { twoFactorCodeValidator } from '#validators/user'
 import type { HttpContext } from '@adonisjs/core/http'
 import { generateSecret, generateURI, verify } from 'otplib'
 import qrcode from 'qrcode'
 
 export default class TwoFactorAuthsController {
-  async generate({ auth, response }: HttpContext) {
-    const user = auth.user!
+  async generate({ auth, serialize }: HttpContext) {
+    const user = auth.getUserOrFail()
 
     const secret = generateSecret()
 
@@ -19,27 +20,21 @@ export default class TwoFactorAuthsController {
 
     const qrCodeUrl = await qrcode.toDataURL(otpauthUrl)
 
-    return response.ok({
-      message: '2FA secret generated. Verify to enable.',
-      data: {
-        secret: secret,
-        qrCodeUrl: qrCodeUrl,
-      },
+    return serialize({
+      secret: secret,
+      qrCodeUrl: qrCodeUrl,
     })
   }
 
-  async enable({ auth, request, response }: HttpContext) {
-    const user = auth.user!
-    const code = request.input('code')
+  async enable({ auth, request, response, serialize }: HttpContext) {
+    const user = auth.getUserOrFail()
+    const { code } = await request.validateUsing(twoFactorCodeValidator)
 
     if (user.isTwoFactorEnabled) {
-      return response.badRequest({ message: '2FA already enabled' })
+      return response.abort({ message: '2FA already enabled' }, 400)
     }
     if (!user.twoFactorSecret) {
-      return response.badRequest({ message: '2FA not enabled' })
-    }
-    if (!code) {
-      return response.badRequest({ message: 'provide 2FA code' })
+      return response.abort({ message: '2FA secret not generated' }, 400)
     }
 
     const result = await verify({
@@ -48,13 +43,13 @@ export default class TwoFactorAuthsController {
     })
 
     if (!result.valid) {
-      return response.unauthorized({ message: 'Invalid 2FA code' })
+      return response.abort({ message: 'Invalid 2FA code' }, 401)
     }
 
     user.isTwoFactorEnabled = true
     await user.save()
 
-    return response.ok({
+    return serialize({
       message: '2FA is now enabled',
     })
   }

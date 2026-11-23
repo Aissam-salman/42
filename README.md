@@ -72,6 +72,55 @@ git merge origin/test
 - no direct push to `prod`; if it happens, merge `prod` back into `test`
 - `main` is kept as a base branch
 
+## API conventions (backend)
+
+The frontend calls the API through Tuyau, which infers request and response types **from the controllers themselves**. If every route follows the two rules below, the types are the documentation: no Swagger to maintain, and any backend change that breaks the contract breaks the frontend build instead of failing at runtime.
+
+### Rules
+
+1. **Validate input with VineJS**: `await request.validateUsing(someValidator)`. Never `request.only()` / `request.input()` / `request.all()`.
+   - Tuyau types the request `body` from the validator.
+   - Invalid input gets a consistent `422` with `{ errors: [{ field, message, rule }] }`, which the frontend can map to form fields.
+2. **Return with `serialize()`**: `return serialize({ ... })`. Never `response.ok(...)`.
+   - Tuyau types the response from the returned value (`response.ok()` returns `void`, so the frontend gets no type).
+   - Models always go through a transformer (`UserTransformer.transform(user)`), so private columns (password hash, 2FA secret...) never leak.
+   - The payload is wrapped in `data` (`res.data.user` on the frontend).
+3. **Errors**: throw instead of returning, e.g. `response.abort({ message: 'Invalid 2FA code' }, 401)`, so the success type stays clean. Validation errors are thrown by `validateUsing`, and `auth.getUserOrFail()` throws a `401`.
+4. **Authenticated user**: `auth.getUserOrFail()`, not `auth.user!`.
+
+### Example
+
+```ts
+// app/validators/book.ts
+export const createBookValidator = vine.create({
+  title: vine.string().trim().minLength(1).maxLength(100),
+})
+
+// app/controllers/books_controller.ts
+export default class BooksController {
+  async store({ auth, request, serialize }: HttpContext) {
+    const user = auth.getUserOrFail()
+    const { title } = await request.validateUsing(createBookValidator)
+
+    const book = await Book.create({ title, userId: user.id })
+
+    return serialize({ book: BookTransformer.transform(book) })
+  }
+}
+```
+
+```ts
+// frontend: body and response are typed, no manual interface
+const [res, error] = await client.api.books.store({ body: { title } }).safe()
+res.data.book.title
+```
+
+### After changing a route
+
+The types are regenerated automatically by `npm run dev`. Without the dev server: `cd apps/backend && node ace codegen`.
+
+PR review: a backend route that doesn't follow these rules gets a **Request changes**.
+
 ## CI/CD
 
 Workflow: `.github/workflows/main.yml`

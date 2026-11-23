@@ -1,43 +1,43 @@
 import User from '#models/user'
+import { loginValidator, twoFactorCodeValidator } from '#validators/user'
 import type { HttpContext } from '@adonisjs/core/http'
+import UserTransformer from '#transformers/user_transformer'
 import { verify } from 'otplib'
 
 export default class AccessTokensController {
-  async store({ request, response }: HttpContext) {
-    const { email, password } = request.only(['email', 'password'])
+  async store({ request, serialize }: HttpContext) {
+    const { email, password } = await request.validateUsing(loginValidator)
 
     const user = await User.verifyCredentials(email, password)
 
     if (user.isTwoFactorEnabled) {
-      const token = await User.accessTokens.create(user, ['2fa:verify'], {
+      // Short-lived token, only allowed to call login/verify
+      const tempToken = await User.accessTokens.create(user, ['2fa:verify'], {
         expiresIn: '5 mins',
       })
 
-      return response.ok({
-        message: '2FA code required. 2 dogs fighting for the crown.',
+      return serialize({
         requires2fa: true,
-        tempToken: token.value!.release(),
+        user: null,
+        token: tempToken.value!.release(),
       })
     }
 
     const token = await User.accessTokens.create(user)
 
-    return response.ok({
-      message: 'Login OK.',
+    return serialize({
       requires2fa: false,
+      user: UserTransformer.transform(user),
       token: token.value!.release(),
     })
   }
 
-  async verify2fa({ auth, request, response }: HttpContext) {
-    const user = auth.user!
-    const code = request.input('code')
+  async verify2fa({ auth, request, response, serialize }: HttpContext) {
+    const user = auth.getUserOrFail()
+    const { code } = await request.validateUsing(twoFactorCodeValidator)
 
-    if (!code) {
-      return response.badRequest({ message: 'Provide 2FA code.' })
-    }
     if (!user.twoFactorSecret) {
-      return response.badRequest({ message: '2FA not enabled.' })
+      return response.abort({ message: '2FA not enabled' }, 400)
     }
 
     const result = await verify({
@@ -46,26 +46,26 @@ export default class AccessTokensController {
     })
 
     if (!result.valid) {
-      return response.unauthorized({ message: 'Invalid 2FA code. (lol)' })
+      return response.abort({ message: 'Invalid 2FA code' }, 401)
     }
 
     await User.accessTokens.delete(user, user.currentAccessToken!.identifier)
-    const finalToken = await User.accessTokens.create(user)
+    const token = await User.accessTokens.create(user)
 
-    return response.ok({
-      message: 'Login OK.',
-      token: finalToken.value!.release(),
+    return serialize({
+      user: UserTransformer.transform(user),
+      token: token.value!.release(),
     })
   }
 
-  async destroy({ auth }: HttpContext) {
+  async destroy({ auth, serialize }: HttpContext) {
     const user = auth.getUserOrFail()
     if (user.currentAccessToken) {
       await User.accessTokens.delete(user, user.currentAccessToken.identifier)
     }
 
-    return {
+    return serialize({
       message: 'Logged out successfully',
-    }
+    })
   }
 }

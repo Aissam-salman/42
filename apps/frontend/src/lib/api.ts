@@ -1,3 +1,4 @@
+import type { loginUser } from "../pages/auth/Login";
 import type { createUser } from "../pages/auth/Signup";
 import { client } from "./client";
 
@@ -15,4 +16,14 @@ export async function register(newUser: createUser) {
     }
   }
   return await client.api.auth.newAccount.store(data).safe()
+}
+
+export async function signin(user: loginUser) {
+  const data = {
+    body: {
+      email: user.email,
+      password: user.password
+    }
+  }
+  return await client.api.auth.accessTokens.store(data).safe()
 }
