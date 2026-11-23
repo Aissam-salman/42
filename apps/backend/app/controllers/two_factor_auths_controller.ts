@@ -4,6 +4,12 @@ import { generateSecret, generateURI, verify } from 'otplib'
 import qrcode from 'qrcode'
 
 export default class TwoFactorAuthsController {
+  /**
+   * @generate
+   * @summary Generate a 2FA secret
+   * @description Stores a new TOTP secret on the user (2FA is not enabled yet). Show the QR code, then confirm with POST /account/2fa/enable.
+   * @responseBody 200 - {"data":{"secret":"JBSWY3DPEHPK3PXP","qrCodeUrl":"data:image/png;base64,iVBORw0KGgo..."}}
+   */
   async generate({ auth, serialize }: HttpContext) {
     const user = auth.getUserOrFail()
 
@@ -26,6 +32,16 @@ export default class TwoFactorAuthsController {
     })
   }
 
+  /**
+   * @enable
+   * @summary Enable 2FA
+   * @description Confirms the secret from /account/2fa/generate with a code from the authenticator app.
+   * @requestBody <twoFactorCodeValidator>
+   * @responseBody 200 - {"data":{"message":"2FA is now enabled"}}
+   * @responseBody 400 - {"message":"2FA already enabled"}
+   * @responseBody 401 - {"message":"Invalid 2FA code"}
+   * @responseBody 422 - {"errors":[{"message":"The code field must be 6 characters long","rule":"fixedLength","field":"code"}]}
+   */
   async enable({ auth, request, response, serialize }: HttpContext) {
     const user = auth.getUserOrFail()
     const { code } = await request.validateUsing(twoFactorCodeValidator)

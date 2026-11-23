@@ -7,10 +7,23 @@ import hash from '@adonisjs/core/services/hash'
 import User from '#models/user'
 
 export default class ProfileController {
+  /**
+   * @show
+   * @summary Get the current user
+   * @responseBody 200 - {"data":{"id":1,"nickname":"neo42","email":"neo@42.fr","avatarUrl":"http://localhost:3333/avatars/abc.png","initials":"NE","createdAt":"2026-11-20T10:00:00.000+00:00","updatedAt":"2026-11-20T10:00:00.000+00:00"}}
+   */
   async show({ auth, serialize }: HttpContext) {
     return serialize(UserTransformer.transform(auth.getUserOrFail()))
   }
 
+  /**
+   * @uploadAvatar
+   * @summary Upload a new avatar
+   * @description multipart/form-data, jpg/png, max 12mb. The previous avatar file is deleted.
+   * @requestFormDataBody {"avatar":{"type":"string","format":"binary"}}
+   * @responseBody 200 - {"data":{"id":1,"nickname":"neo42","email":"neo@42.fr","avatarUrl":"http://localhost:3333/avatars/abc.png","initials":"NE","createdAt":"2026-11-20T10:00:00.000+00:00","updatedAt":"2026-11-20T10:00:00.000+00:00"}}
+   * @responseBody 422 - {"errors":[{"message":"The avatar field must be defined","rule":"required","field":"avatar"}]}
+   */
   async uploadAvatar({ request, auth, serialize }: HttpContext) {
     const user = auth.getUserOrFail()
     const { avatar } = await request.validateUsing(avatarValidator)
@@ -31,6 +44,14 @@ export default class ProfileController {
     return serialize(UserTransformer.transform(user))
   }
 
+  /**
+   * @update
+   * @summary Update the profile
+   * @description All fields are optional. nickname: 3-20 alphanumeric chars, unique.
+   * @requestBody {"nickname":"neo42"}
+   * @responseBody 200 - {"data":{"id":1,"nickname":"neo42","email":"neo@42.fr","avatarUrl":"http://localhost:3333/avatars/abc.png","initials":"NE","createdAt":"2026-11-20T10:00:00.000+00:00","updatedAt":"2026-11-20T10:00:00.000+00:00"}}
+   * @responseBody 422 - {"errors":[{"message":"The nickname has already been taken","rule":"database.unique","field":"nickname"}]}
+   */
   async update({ request, auth, serialize }: HttpContext) {
     const user = auth.getUserOrFail()
     const payload = await request.validateUsing(updateProfileValidator(user.id))
@@ -43,13 +64,22 @@ export default class ProfileController {
     return serialize(UserTransformer.transform(user))
   }
 
-  async updatePassword({ auth, request, response }: HttpContext) {
-    const user = auth.user!
+  /**
+   * @updatePassword
+   * @summary Change the password
+   * @description Revokes every token of the user and returns a new one: replace the stored token on the client.
+   * @requestBody <updatePasswordValidator>
+   * @responseBody 200 - {"data":{"message":"Password updated","token":"oat_MQ.xxxxx"}}
+   * @responseBody 400 - {"message":"Current password incorrect"}
+   * @responseBody 422 - {"errors":[{"message":"The newPasswordConf field and newPassword field must be the same","rule":"sameAs","field":"newPasswordConf"}]}
+   */
+  async updatePassword({ auth, request, response, serialize }: HttpContext) {
+    const user = auth.getUserOrFail()
     const { currentPassword, newPassword } = await request.validateUsing(updatePasswordValidator)
 
     const isOldPassValid = await hash.verify(user.password, currentPassword)
     if (!isOldPassValid) {
-      return response.badRequest({ message: 'Current password incorrect.' })
+      return response.abort({ message: 'Current password incorrect' }, 400)
     }
 
     user.password = newPassword
@@ -58,8 +88,8 @@ export default class ProfileController {
     await User.accessTokens.deleteAll(user)
     const token = await User.accessTokens.create(user)
 
-    return response.ok({
-      message: 'Password updated.',
+    return serialize({
+      message: 'Password updated',
       token: token.value!.release(),
     })
   }
