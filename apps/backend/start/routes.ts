@@ -37,9 +37,22 @@ router
         router.post('logout', [controllers.AccessTokens, 'destroy']).as('logout')
         router.post('2fa/generate', [controllers.TwoFactorAuths, 'generate'])
         router.post('2fa/enable', [controllers.TwoFactorAuths, 'enable'])
+        router.patch('password', [controllers.Profile, 'updatePassword'])
       })
       .prefix('account')
       .as('account')
+      .use(middleware.auth())
+      .use(middleware.requireFullAccess())
+
+    router
+      .group(() => {
+        router.post('/', [controllers.Games, 'store'])
+        router.get('/', [controllers.Games, 'index'])
+        router.get('/:id', [controllers.Games, 'show'])
+        router.post('/:id/leave', [controllers.Games, 'leave'])
+      })
+      .prefix('games')
+      .as('games')
       .use(middleware.auth())
       .use(middleware.requireFullAccess())
   })
