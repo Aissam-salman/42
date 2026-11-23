@@ -19,27 +19,32 @@ const Header = ({ isLogin, user }: HeaderProps) => {
   }
 
   return (
-    <header className="bg-dark-custom px-8 py-5 justify-between flex items-center border-b-2 border-yellow-custom">
-      <Link className="text-yellow-custom text-xl font-bold" to="/">LOGO</Link>
-      <div className="flex gap-6">
-        <NavLink to="/game" className="text-white hover:cursor-pointer hover:underline">
-          Play
+    <header className="bg-dark-custom px-8 py-5 flex justify-between items-center border-b-4 border-yellow-custom">
+      <Link className="text-yellow-custom text-xl font-bold" to="/">AURA</Link>
+      <div className="flex items-center gap-6">
+        <NavLink to="/game" className="text-white text-xl hover:cursor-pointer uppercase hover:underline">
+          Jouer
         </NavLink>
-        <NavLink to="/rules" className="text-white hover:cursor-pointer hover:underline">
-          Rules
+        <NavLink to="/rules" className="text-white text-xl hover:cursor-pointer uppercase hover:underline">
+          Regle du jeu
         </NavLink>
-        {isLogin === 'connected' ? (
-          <div className="flex gap-1">
-            {user && <div>user?.nickname</div>}
-            <Button onClick={() => navigate('/account')}>Compte</Button>
-            <Button onClick={onLogout}>Logout</Button>
+      </div>
+        <div className="flex items-center justify-between gap-6">
+        {isLogin === 'connected' && user ? (
+          <div className="flex gap-1 item-center justify-center">
+            {user.avatarUrl &&
+              <Link to='/account'>
+                <img src={user.avatarUrl} alt="avatar" className='w-10 h-10 rounded-full'/>
+              </Link>
+            }
+            <Button variant='link' onClick={onLogout}>Logout</Button>
           </div>
         ) : (
-          <div className="flex gap-2">
-            <Button onClick={() => navigate('/login')}>Login</Button>
-            <Button variant={'secondary'} onClick={() => navigate('/signup')}>
-              Signup
+          <div className="flex items-center gap-2">
+            <Button  variant='link' className="uppercase text-xl" onClick={() => navigate('/login')}>
+              Connexion
             </Button>
+            <Button size='lg' className="uppercase text-xl" onClick={() => navigate('/signup')}>S'inscrire</Button>
           </div>
         )}
       </div>

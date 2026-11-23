@@ -6,6 +6,7 @@ import { Button } from '../../components/ui/Button'
 import { register } from '../../lib/api'
 import { useUserStore } from '../../stores/auth_store'
 import { useNavigate } from 'react-router'
+import { Link} from 'react-router'
 
 export interface createUser {
   nickname: string
@@ -118,6 +119,9 @@ const Signup = () => {
                     />
                   )}
                 />
+              </div>
+              <div className="text-right">
+                Already have account ? <Link className='underline text-blue-800' to="/login">Login</Link>
               </div>
               <div className="w-full max-w-md py-6">
                 <form.Subscribe

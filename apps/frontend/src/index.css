@@ -1,10 +1,14 @@
+@import url('https://fonts.googleapis.com/css2?family=Bebas+Neue&display=swap');
 @import 'tailwindcss';
 
+
 @theme {
-  --color-red-custom: oklch(0.5931 0.2179 16.95);
-  --color-blue-custom: oklch(0.6245 0.1429 242.96);
-  --color-yellow-custom: oklch(0.8789 0.1617 90.94);
+  --font-primary: "Bebas Neue", sans-sherif;
+  --color-red-custom: oklch(72.5% 0.208 345.2);
+  --color-blue-custom: oklch(79.5% 0.126 224.3);
+  --color-yellow-custom: oklch(96.2% 0.208 108.9);
   --color-dark-custom: oklch(0.1776 0 0);
+  --radius-custom: 6px;
 }
 
 /* Semantic tokens used by ui components */
@@ -36,16 +40,23 @@
   --color-border: var(--border);
   --color-input: var(--input);
   --color-ring: var(--ring);
+  --rounded-custom: var(--rounded-custom);
+}
+
+.html {
+  font-family: var(--font-primary);
 }
 
 
 .background_home {
-  background: #1b8fd6;
+  background: var(--color-blue-custom);
   background: linear-gradient(
     140deg,
-    rgba(27, 143, 214, 1) 0%,
-    rgba(27, 143, 214, 1) 50%,
-    rgba(226, 38, 77, 1) 50%,
-    rgba(226, 38, 77, 1) 100%
+    var(--color-blue-custom) 0%,
+    var(--color-blue-custom) 40%,
+    var(--color-yellow-custom) 40%,
+    var(--color-yellow-custom) 40.5%,
+    var(--color-red-custom) 40.5%,
+    var(--color-red-custom) 100%
   );
 }
