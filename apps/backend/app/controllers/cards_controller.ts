@@ -5,6 +5,11 @@ import Family from '#models/family'
 import CardTransformer from '#transformers/card_transformer'
 
 export default class CardsController {
+  /**
+   * @show
+   * @summary Example card (placeholder)
+   * @responseBody 200 - {"data":{"card":{"name":"Card 1","value":1,"imageUrl":"https://example.com/card1.png"}}}
+   */
   async show({ serialize }: HttpContext) {
     // const cards = await Card.query()
     // 	.preload('family')
