@@ -39,6 +39,9 @@ jobs:
           cache: 'npm'
       - name: Install package npm
         run: npm ci
+      - name: Prepare backend env for codegen
+        working-directory: apps/backend
+        run: cp .env.example .env && node ace generate:key --force
       - name: Linter control
         run: npm run lint
       - name: Typescript Check

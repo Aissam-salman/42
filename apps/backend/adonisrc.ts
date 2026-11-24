@@ -53,6 +53,7 @@ export default defineConfig({
     () => import('@adonisjs/cors/cors_provider'),
     () => import('@adonisjs/auth/auth_provider'),
     () => import('#providers/api_provider'),
+    () => import('@adonisjs/static/static_provider'),
   ],
 
   /*
@@ -67,6 +68,10 @@ export default defineConfig({
     () => import('#start/routes'),
     () => import('#start/kernel'),
     () => import('#start/validator'),
+    {
+      file: () => import('#start/ws'),
+      environment: ['web'],
+    },
   ],
 
   /*
@@ -103,12 +108,17 @@ export default defineConfig({
   | the production build.
   |
   */
-  metaFiles: [],
+  metaFiles: [
+    {
+      pattern: 'public/**',
+      reloadServer: false,
+    },
+  ],
 
   hooks: {
     init: [
       indexEntities({
-        transformers: { enabled: true },
+        transformers: { enabled: true, withSharedProps: true },
       }),
       generateRegistry(),
     ],

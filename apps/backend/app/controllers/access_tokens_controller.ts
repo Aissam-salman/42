@@ -1,13 +1,74 @@
 import User from '#models/user'
-import { loginValidator } from '#validators/user'
+import { loginValidator, twoFactorCodeValidator } from '#validators/user'
 import type { HttpContext } from '@adonisjs/core/http'
 import UserTransformer from '#transformers/user_transformer'
+import { verify } from 'otplib'
 
 export default class AccessTokensController {
+  /**
+   * @store
+   * @summary Log in
+   * @description Without 2FA: returns the user and a full-access token. With 2FA enabled: `requires2fa` is true, `user` is null and `token` is a 5-minute token only valid for POST /auth/login/verify.
+   * @requestBody <loginValidator>
+   * @responseBody 200 - {"data":{"requires2fa":false,"user":{"id":1,"nickname":"neo42","email":"neo@42.fr","avatarUrl":"http://localhost:3333/uploads/avatars/default-avatar.png","initials":"NE","createdAt":"2026-11-20T10:00:00.000+00:00","updatedAt":"2026-11-20T10:00:00.000+00:00"},"token":"oat_MQ.xxxxx"}}
+   * @responseBody 400 - {"errors":[{"message":"Invalid user credentials"}]}
+   * @responseBody 422 - {"errors":[{"message":"The email field must be a valid email address","rule":"email","field":"email"}]}
+   */
   async store({ request, serialize }: HttpContext) {
     const { email, password } = await request.validateUsing(loginValidator)
 
     const user = await User.verifyCredentials(email, password)
+
+    if (user.isTwoFactorEnabled) {
+      // Short-lived token, only allowed to call login/verify
+      const tempToken = await User.accessTokens.create(user, ['2fa:verify'], {
+        expiresIn: '5 mins',
+      })
+
+      return serialize({
+        requires2fa: true,
+        user: null,
+        token: tempToken.value!.release(),
+      })
+    }
+
+    const token = await User.accessTokens.create(user)
+
+    return serialize({
+      requires2fa: false,
+      user: UserTransformer.transform(user),
+      token: token.value!.release(),
+    })
+  }
+
+  /**
+   * @verify2fa
+   * @summary Verify the 2FA code after login
+   * @description Authenticate with the temporary token returned by POST /auth/login. Returns the user and a full-access token; the temporary token is revoked.
+   * @requestBody <twoFactorCodeValidator>
+   * @responseBody 200 - {"data":{"user":{"id":1,"nickname":"neo42","email":"neo@42.fr","avatarUrl":"http://localhost:3333/uploads/avatars/default-avatar.png","initials":"NE","createdAt":"2026-11-20T10:00:00.000+00:00","updatedAt":"2026-11-20T10:00:00.000+00:00"},"token":"oat_MQ.xxxxx"}}
+   * @responseBody 400 - {"message":"2FA not enabled"}
+   * @responseBody 401 - {"message":"Invalid 2FA code"}
+   * @responseBody 422 - {"errors":[{"message":"The code field must be 6 characters long","rule":"fixedLength","field":"code"}]}
+   */
+  async verify2fa({ auth, request, response, serialize }: HttpContext) {
+    const user = auth.getUserOrFail()
+    const { code } = await request.validateUsing(twoFactorCodeValidator)
+
+    if (!user.twoFactorSecret) {
+      return response.abort({ message: '2FA not enabled' }, 400)
+    }
+
+    const result = await verify({
+      token: code,
+      secret: user.twoFactorSecret,
+    })
+
+    if (!result.valid) {
+      return response.abort({ message: 'Invalid 2FA code' }, 401)
+    }
+
+    await User.accessTokens.delete(user, user.currentAccessToken!.identifier)
     const token = await User.accessTokens.create(user)
 
     return serialize({
@@ -16,14 +77,20 @@ export default class AccessTokensController {
     })
   }
 
-  async destroy({ auth }: HttpContext) {
+  /**
+   * @destroy
+   * @summary Log out
+   * @description Revokes the token used for this request.
+   * @responseBody 200 - {"data":{"message":"Logged out successfully"}}
+   */
+  async destroy({ auth, serialize }: HttpContext) {
     const user = auth.getUserOrFail()
     if (user.currentAccessToken) {
       await User.accessTokens.delete(user, user.currentAccessToken.identifier)
     }
 
-    return {
+    return serialize({
       message: 'Logged out successfully',
-    }
+    })
   }
 }

@@ -1,0 +1,10 @@
+{
+  "name": "@api-starter-kit/types",
+  "version": "0.0.0",
+  "private": true,
+  "type": "module",
+  "license": "MIT",
+  "exports": {
+    "./ws_type": "./ws_contract.ts"
+  }
+}

@@ -1,0 +1,41 @@
+import vine from '@vinejs/vine'
+import { LOBBY_LIMITS } from '../constants/game.ts'
+import type { FieldContext } from '@vinejs/vine/types'
+
+const maxAtLeastMin = vine.createRule(
+  (value: unknown, _options: undefined, field: FieldContext) => {
+    if (typeof value !== 'number') {
+      return
+    }
+
+    const rawMin = field.parent.minPlayers
+    const minPlayers = rawMin === undefined ? LOBBY_LIMITS.MIN_PLAYERS : Number(rawMin)
+
+    if (!Number.isNaN(minPlayers) && value < minPlayers) {
+      field.report(
+        'The {{ field }} field must be greater than or equal to minPlayers',
+        'maxAtLeastMin',
+        field
+      )
+    }
+  }
+)
+
+export const createGameValidator = vine.create({
+  isPrivate: vine.boolean().optional(),
+  minPlayers: vine
+    .number()
+    .withoutDecimals()
+    .range([LOBBY_LIMITS.MIN_PLAYERS, LOBBY_LIMITS.MAX_PLAYERS])
+    .optional(),
+  maxPlayers: vine
+    .number()
+    .withoutDecimals()
+    .range([LOBBY_LIMITS.MIN_PLAYERS, LOBBY_LIMITS.MAX_PLAYERS])
+    .use(maxAtLeastMin())
+    .optional(),
+})
+
+export const gameIdParamValidator = vine.create({
+  id: vine.number().withoutDecimals().positive(),
+})

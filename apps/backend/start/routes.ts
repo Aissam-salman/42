@@ -10,10 +10,24 @@
 import { middleware } from '#start/kernel'
 import router from '@adonisjs/core/services/router'
 import { controllers } from '#generated/controllers'
+import app from '@adonisjs/core/services/app'
+import autoSwaggerModule from 'adonis-autoswagger'
+import type { AutoSwagger } from 'adonis-autoswagger/dist/autoswagger.js'
+import swagger from '#config/swagger'
+
+// CJS package: Node ESM exposes the instance under `default`, the frontend (bundler) typecheck doesn't
+const autoSwagger = ((autoSwaggerModule as unknown as { default?: AutoSwagger }).default ??
+  autoSwaggerModule) as unknown as AutoSwagger
 
 router.get('/', () => {
   return { hello: 'world' }
 })
+
+// API docs, not exposed in production
+if (!app.inProduction) {
+  router.get('/swagger', async () => autoSwagger.docs(router.toJSON(), swagger))
+  router.get('/docs', async () => autoSwagger.ui('/swagger', swagger))
+}
 
 router
   .group(() => {
@@ -21,17 +35,39 @@ router
       .group(() => {
         router.post('signup', [controllers.NewAccount, 'store'])
         router.post('login', [controllers.AccessTokens, 'store'])
+        router.post('login/verify', [controllers.AccessTokens, 'verify2fa']).use(middleware.auth())
       })
       .prefix('auth')
       .as('auth')
 
+    //example route
+    router.get('card', [controllers.Cards, 'show'])
+
     router
       .group(() => {
-        router.get('profile', [controllers.Profile, 'show'])
-        router.post('logout', [controllers.AccessTokens, 'destroy'])
+        router.get('me', [controllers.Profile, 'show'])
+        router.post('avatar', [controllers.Profile, 'uploadAvatar'])
+        router.patch('profile', [controllers.Profile, 'update'])
+        router.post('logout', [controllers.AccessTokens, 'destroy']).as('logout')
+        router.post('2fa/generate', [controllers.TwoFactorAuths, 'generate'])
+        router.post('2fa/enable', [controllers.TwoFactorAuths, 'enable'])
+        router.patch('password', [controllers.Profile, 'updatePassword'])
       })
       .prefix('account')
-      .as('profile')
+      .as('account')
       .use(middleware.auth())
+      .use(middleware.requireFullAccess())
+
+    router
+      .group(() => {
+        router.post('/', [controllers.Games, 'store'])
+        router.get('/', [controllers.Games, 'index'])
+        router.get('/:id', [controllers.Games, 'show'])
+        router.post('/:id/leave', [controllers.Games, 'leave'])
+      })
+      .prefix('games')
+      .as('games')
+      .use(middleware.auth())
+      .use(middleware.requireFullAccess())
   })
   .prefix('/api/v1')
