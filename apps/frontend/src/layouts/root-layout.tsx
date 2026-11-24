@@ -35,7 +35,7 @@ const RootLayout = () => {
   }, [])
 
   return (
-    <div className="flex flex-col min-h-screen antialiased overflow-hidden">
+    <div className="flex flex-col min-h-dvh antialiased overflow-hidden background_home">
       <Header isLogin={isLogin} user={user} />
       <Outlet />
     </div>

@@ -50,6 +50,9 @@
   h3 {
     font-family: var(--font-display);
   }
+  body {
+    background-color: var(--background);
+  }
 }
 
 .background_home {
