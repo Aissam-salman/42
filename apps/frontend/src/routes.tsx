@@ -1,4 +1,4 @@
-import App from '@/App'
+import Home from '@/pages/home'
 import { RootErrorBoundary } from '@/error'
 import AuthLayout from '@layouts/auth-layout'
 import RootLayout from '@layouts/root-layout'
@@ -16,7 +16,7 @@ export const routes = [
     children: [
       {
         path: '/',
-        element: <App />,
+        element: <Home />,
       },
       {
         path: '/rules',

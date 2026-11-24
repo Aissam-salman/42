@@ -3,7 +3,7 @@ import card2 from '@assets/card_home2.png'
 import { Button } from '@components/ui/button'
 import { NavLink, useNavigate } from 'react-router'
 
-function App() {
+function Home() {
   const navigate = useNavigate()
   return (
     <>
@@ -71,4 +71,4 @@ function App() {
   )
 }
 
-export default App
+export default Home
