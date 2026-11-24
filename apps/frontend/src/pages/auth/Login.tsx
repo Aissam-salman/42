@@ -1,11 +1,11 @@
 import { z } from 'zod'
 import { useForm } from '@tanstack/react-form'
 import { type SubmitEvent } from 'react'
-import { Input } from '../../components/ui/Input'
-import { Button } from '../../components/ui/Button'
-import { useUserStore } from '../../stores/auth_store'
+import { Input } from '@components/ui/input'
+import { Button } from '@components/ui/button'
+import { useUserStore } from '@stores/auth_store'
 import { useNavigate } from 'react-router'
-import { signin } from '../../lib/api'
+import { signin } from '@lib/api'
 import { Link } from 'react-router'
 
 export interface loginUser {

@@ -1,6 +1,6 @@
-import type { loginUser } from "../pages/auth/Login";
-import type { createUser } from "../pages/auth/Signup";
-import { client } from "./client";
+import type { loginUser } from "@pages/auth/Login";
+import type { createUser } from "@pages/auth/Signup";
+import { client } from "@lib/client";
 
 export async function getCurrentUserWithToken() {
   return await client.api.account.profile.show({}).safe()

@@ -1,13 +1,13 @@
-import App from './App.tsx'
-import { RootErrorBoundary } from './error.tsx'
-import AuthLayout from './layouts/AuthLayout.tsx'
-import RootLayout from './layouts/RootLayout.tsx'
-import Chat from './pages/Chat.tsx'
-import Game from './pages/Game.tsx'
-import Login from './pages/auth/Login.tsx'
-import Signup from './pages/auth/Signup.tsx'
-import Rules from './pages/Rules.tsx'
-import Profil from './pages/auth/Profil.tsx'
+import App from '@/App'
+import { RootErrorBoundary } from '@/error'
+import AuthLayout from '@layouts/auth-layout'
+import RootLayout from '@layouts/root-layout'
+import Chat from '@pages/Chat'
+import Game from '@pages/Game'
+import Login from '@pages/auth/Login'
+import Signup from '@pages/auth/Signup'
+import Rules from '@pages/Rules'
+import Profil from '@pages/auth/Profil'
 
 export const routes = [
   {

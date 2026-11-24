@@ -1,9 +1,9 @@
 import type { Data } from "@api-starter-kit/backend/data"
 import { useEffect } from "react"
-import Header from "../components/Header"
-import { getCurrentUserWithToken } from "../lib/api"
-import { useUserStore } from "../stores/auth_store"
+import { getCurrentUserWithToken } from "@lib/api"
+import { useUserStore } from "@stores/auth_store"
 import { Outlet } from "react-router"
+import Header from "@components/header"
 
 
 const RootLayout = () => {

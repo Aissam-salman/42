@@ -1,14 +1,16 @@
-@import url('https://fonts.googleapis.com/css2?family=Bebas+Neue&display=swap');
+@import url('https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Inter:ital,opsz,wght@0,14..32,100..900;1,14..32,100..900&display=swap');
 @import 'tailwindcss';
 
-
 @theme {
-  --font-primary: "Bebas Neue", sans-sherif;
+  /* Fonts: `font-sans` (default body) and `font-display` (titles) */
+  --font-sans: 'Inter', ui-sans-serif, system-ui, sans-serif;
+  --font-display: 'Bebas Neue', ui-sans-serif, system-ui, sans-serif;
   --color-red-custom: oklch(72.5% 0.208 345.2);
   --color-blue-custom: oklch(79.5% 0.126 224.3);
   --color-yellow-custom: oklch(96.2% 0.208 108.9);
   --color-dark-custom: oklch(0.1776 0 0);
   --radius-custom: 6px;
+  --breakpoint-xs: 25rem;
 }
 
 /* Semantic tokens used by ui components */
@@ -40,13 +42,15 @@
   --color-border: var(--border);
   --color-input: var(--input);
   --color-ring: var(--ring);
-  --rounded-custom: var(--rounded-custom);
 }
 
-.html {
-  font-family: var(--font-primary);
+@layer base {
+  h1,
+  h2,
+  h3 {
+    font-family: var(--font-display);
+  }
 }
-
 
 .background_home {
   background: var(--color-blue-custom);
@@ -59,4 +63,8 @@
     var(--color-red-custom) 40.5%,
     var(--color-red-custom) 100%
   );
+}
+
+.shadow_custom {
+  filter: drop-shadow(0px 4px 0px rgba(0, 0, 0, 1));
 }
