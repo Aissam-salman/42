@@ -65,6 +65,28 @@
   );
 }
 
+/*
+ * Diagonal split anchored on its parent's center: the 50% stop of a
+ * linear-gradient always sits at the box center, whatever the angle.
+ * Oversized so it covers the whole screen; the parent section clips it.
+ */
+.background_split {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  z-index: -1;
+  width: 300vmax;
+  height: 300vmax;
+  translate: -50% -50%;
+  pointer-events: none;
+  background: linear-gradient(
+    140deg,
+    var(--color-blue-custom) calc(50% - 3px),
+    var(--color-yellow-custom) 0 calc(50% + 3px),
+    var(--color-red-custom) 0
+  );
+}
+
 .shadow_custom {
   filter: drop-shadow(0px 4px 0px rgba(0, 0, 0, 1));
 }

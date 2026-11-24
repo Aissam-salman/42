@@ -14,12 +14,13 @@ const buttonVariants = cva(
         secondary: 'bg-secondary text-medium text-sm text-primary-foreground hover:bg-primary/80',
         link: 'text-medium text-sm text-secondary-foreground',
         alternative:
-          'bg-primary uppercase text-xl font-bold text-dark-custom shadow_custom hover:bg-primary/80',
+          'bg-primary uppercase sm:text-xl font-bold text-dark-custom shadow_custom hover:bg-primary/80',
       },
       size: {
         default: 'h-8 px-2.5 has-data-[icon=inline-end]:pr-2 has-data-[icon=inline-start]:pl-2',
         lg: 'h-12 px-5 text-lg has-data-[icon=inline-end]:pr-2 has-data-[icon=inline-start]:pl-2',
         xxl: 'text-3xl h-22 gap-5.5 px-12.5 has-data-[icon=inline-end]:pr-2 has-data-[icon=inline-start]:pl-2',
+        home: 'py-[10px] px-[34px]',
       },
     },
     defaultVariants: {

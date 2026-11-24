@@ -4,13 +4,15 @@ import { Button } from '@components/ui/button'
 import { useUserStore } from '@stores/auth_store'
 import { MenuIcon } from 'lucide-react'
 import { Menu } from '@base-ui/react/menu'
+import { cx } from 'class-variance-authority'
 
 interface HeaderProps {
   isLogin: string
   user: Data.User | null
+  className?: string
 }
 
-const Header = ({ isLogin, user }: HeaderProps) => {
+const Header = ({ isLogin, user, className }: HeaderProps) => {
   const navigate = useNavigate()
   const logout = useUserStore((state) => state.logout)
 
@@ -21,7 +23,12 @@ const Header = ({ isLogin, user }: HeaderProps) => {
   }
 
   return (
-    <header className="bg-dark-custom px-8 py-5 flex justify-between items-center border-b-4 border-yellow-custom">
+    <header
+      className={cx(
+        'bg-dark-custom px-8 py-5 flex justify-between items-center border-b-4 border-yellow-custom',
+        className
+      )}
+    >
       <Link className="text-yellow-custom text-xl font-bold" to="/">
         AURA
       </Link>
@@ -37,7 +44,7 @@ const Header = ({ isLogin, user }: HeaderProps) => {
               sideOffset={8}
               align="start"
             >
-              <Menu.Popup className={'p-5'}>
+              <Menu.Popup className={'p-5 text-left'}>
                 <Menu.Item className={''}>
                   <NavLink
                     to="/game"
@@ -51,26 +58,20 @@ const Header = ({ isLogin, user }: HeaderProps) => {
                     Regle du jeu
                   </NavLink>
                 </Menu.Item>
-                <Menu.Item className={''}>
-                  {isLogin === 'connected' && user ? null : (
-                    <div className="flex items-center gap-2">
-                      <Button
-                        variant="link"
-                        className="uppercase text-xl"
-                        onClick={() => navigate('/login')}
-                      >
+                {isLogin === 'connected' && user ? null : (
+                  <>
+                    <Menu.Item>
+                      <NavLink to="/login" className="hover:cursor-pointer hover:underline">
                         Connexion
-                      </Button>
-                      <Button
-                        size="lg"
-                        className="uppercase text-xl"
-                        onClick={() => navigate('/signup')}
-                      >
+                      </NavLink>
+                    </Menu.Item>
+                    <Menu.Item className={'mt-2'}>
+                      <Button className="uppercase text-xl" onClick={() => navigate('/signup')}>
                         S'inscrire
                       </Button>
-                    </div>
-                  )}
-                </Menu.Item>
+                    </Menu.Item>
+                  </>
+                )}
               </Menu.Popup>
             </Menu.Positioner>
           </Menu.Portal>

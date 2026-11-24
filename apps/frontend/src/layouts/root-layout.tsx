@@ -1,10 +1,9 @@
-import type { Data } from "@api-starter-kit/backend/data"
-import { useEffect } from "react"
-import { getCurrentUserWithToken } from "@lib/api"
-import { useUserStore } from "@stores/auth_store"
-import { Outlet } from "react-router"
-import Header from "@components/header"
-
+import type { Data } from '@api-starter-kit/backend/data'
+import { useEffect } from 'react'
+import { getCurrentUserWithToken } from '@lib/api'
+import { useUserStore } from '@stores/auth_store'
+import { Outlet } from 'react-router'
+import Header from '@components/header'
 
 const RootLayout = () => {
   const user: Data.User | null = useUserStore((state) => state.user)
@@ -36,12 +35,11 @@ const RootLayout = () => {
   }, [])
 
   return (
-    <>
+    <div className="flex flex-col min-h-screen antialiased overflow-hidden">
       <Header isLogin={isLogin} user={user} />
       <Outlet />
-    </>
+    </div>
   )
 }
-
 
 export default RootLayout
