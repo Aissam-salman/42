@@ -1,5 +1,5 @@
 import { useEffect, useState, type SubmitEvent } from 'react'
-import { socket } from '../lib/socket'
+import { socket } from '@lib/socket'
 
 type Me = { name: string; room: string }
 type Chatline =

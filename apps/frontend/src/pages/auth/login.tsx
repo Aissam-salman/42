@@ -1,12 +1,12 @@
 import { z } from 'zod'
 import { useForm } from '@tanstack/react-form'
 import { type SubmitEvent } from 'react'
-import { Input } from '../../components/ui/Input'
-import { Button } from '../../components/ui/Button'
-import { useUserStore } from '../../stores/auth_store'
+import { Input } from '@components/ui/input'
+import { Button } from '@components/ui/button'
+import { useUserStore } from '@stores/auth-store'
 import { useNavigate } from 'react-router'
-import { signin } from '../../lib/api'
-
+import { signin } from '@lib/api'
+import { Link } from 'react-router'
 
 export interface loginUser {
   email: string
@@ -18,11 +18,10 @@ const defaultUser: loginUser = {
   password: '',
 }
 
-const schemaZodUser = z
-  .object({
-    email: z.email(),
-    password: z.string().min(8).max(32),
-  })
+const schemaZodUser = z.object({
+  email: z.email(),
+  password: z.string().min(8).max(32),
+})
 
 const Login = () => {
   const loginStore = useUserStore((state) => state.login)
@@ -42,7 +41,7 @@ const Login = () => {
       if (res.data.user && res.data.token) {
         loginStore(res.data.user, res.data.token)
         console.log(res.data)
-        navigate('/game', )
+        navigate('/game')
       }
     },
   })
@@ -84,6 +83,10 @@ const Login = () => {
                   )}
                 />
               </div>
+              <div className="text-right">
+                Don't have account ? <Link className='underline text-blue-800' to="/login">Sign up</Link>
+              </div>
+              <Link to="/login"></Link>
               <div className="w-full max-w-md py-6">
                 <form.Subscribe
                   selector={(state) => [state.canSubmit, state.isSubmitting]}

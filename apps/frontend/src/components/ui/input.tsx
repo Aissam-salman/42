@@ -30,7 +30,7 @@ const Input = ({ field, label, type = 'text', classNameLabel, className, onChang
       </label>
       <input
         className={cx(
-          'mt-1 w-full rounded-lg border-none bg-white/70 px-3 py-1.5 text-sm/6',
+          'mt-1 w-full rounded-custom border-none bg-white/70 px-3 py-1.5 text-sm/6',
           'focus-visible:border-ring focus-visible:ring-3 focus-visible:ring-yellow-custom cursor-pointer',
           className
         )}
