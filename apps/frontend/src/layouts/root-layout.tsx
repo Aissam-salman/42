@@ -1,7 +1,7 @@
 import type { Data } from '@api-starter-kit/backend/data'
 import { useEffect } from 'react'
 import { getCurrentUserWithToken } from '@lib/api'
-import { useUserStore } from '@stores/auth_store'
+import { useUserStore } from '@stores/auth-store'
 import { Outlet } from 'react-router'
 import Header from '@components/header'
 

@@ -1,5 +1,5 @@
-import type { loginUser } from "@pages/auth/Login";
-import type { createUser } from "@pages/auth/Signup";
+import type { loginUser } from "@/pages/auth/login";
+import type { createUser } from "@/pages/auth/signup";
 import { client } from "@lib/client";
 
 export async function getCurrentUserWithToken() {

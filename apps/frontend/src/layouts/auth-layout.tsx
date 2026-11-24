@@ -1,5 +1,5 @@
 import { Navigate, Outlet } from "react-router"
-import { useUserStore } from "@stores/auth_store"
+import { useUserStore } from "@stores/auth-store"
 
 const AuthLayout = () => {
   const status = useUserStore((state) => state.status)
