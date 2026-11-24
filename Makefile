@@ -1,10 +1,8 @@
-<<<<<<< Updated upstream
-local:
-  docker compose -f compose.dev.yaml up -d
-  npm run dev
-=======
 COMPOSE_DEV := docker compose -f compose.dev.yaml
->>>>>>> Stashed changes
+
+local:
+	docker compose -f compose.dev.yaml up -d
+	npm run dev
 
 all: local
 
@@ -34,7 +32,7 @@ run-docker-full:
 	docker compose up -d
 
 test:
-  npm run test
+	npm run test
 
 deploy:
 	npm run test

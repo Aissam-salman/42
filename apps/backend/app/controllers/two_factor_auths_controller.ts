@@ -1,10 +1,17 @@
+import { twoFactorCodeValidator } from '#validators/user'
 import type { HttpContext } from '@adonisjs/core/http'
 import { generateSecret, generateURI, verify } from 'otplib'
 import qrcode from 'qrcode'
 
 export default class TwoFactorAuthsController {
-  async generate({ auth, response }: HttpContext) {
-    const user = auth.user!
+  /**
+   * @generate
+   * @summary Generate a 2FA secret
+   * @description Stores a new TOTP secret on the user (2FA is not enabled yet). Show the QR code, then confirm with POST /account/2fa/enable.
+   * @responseBody 200 - {"data":{"secret":"JBSWY3DPEHPK3PXP","qrCodeUrl":"data:image/png;base64,iVBORw0KGgo..."}}
+   */
+  async generate({ auth, serialize }: HttpContext) {
+    const user = auth.getUserOrFail()
 
     const secret = generateSecret()
 
@@ -19,27 +26,31 @@ export default class TwoFactorAuthsController {
 
     const qrCodeUrl = await qrcode.toDataURL(otpauthUrl)
 
-    return response.ok({
-      message: '2FA secret generated. Verify to enable.',
-      data: {
-        secret: secret,
-        qrCodeUrl: qrCodeUrl,
-      },
+    return serialize({
+      secret: secret,
+      qrCodeUrl: qrCodeUrl,
     })
   }
 
-  async enable({ auth, request, response }: HttpContext) {
-    const user = auth.user!
-    const code = request.input('code')
+  /**
+   * @enable
+   * @summary Enable 2FA
+   * @description Confirms the secret from /account/2fa/generate with a code from the authenticator app.
+   * @requestBody <twoFactorCodeValidator>
+   * @responseBody 200 - {"data":{"message":"2FA is now enabled"}}
+   * @responseBody 400 - {"message":"2FA already enabled"}
+   * @responseBody 401 - {"message":"Invalid 2FA code"}
+   * @responseBody 422 - {"errors":[{"message":"The code field must be 6 characters long","rule":"fixedLength","field":"code"}]}
+   */
+  async enable({ auth, request, response, serialize }: HttpContext) {
+    const user = auth.getUserOrFail()
+    const { code } = await request.validateUsing(twoFactorCodeValidator)
 
     if (user.isTwoFactorEnabled) {
-      return response.badRequest({ message: '2FA already enabled' })
+      return response.abort({ message: '2FA already enabled' }, 400)
     }
     if (!user.twoFactorSecret) {
-      return response.badRequest({ message: '2FA not enabled' })
-    }
-    if (!code) {
-      return response.badRequest({ message: 'provide 2FA code' })
+      return response.abort({ message: '2FA secret not generated' }, 400)
     }
 
     const result = await verify({
@@ -48,13 +59,13 @@ export default class TwoFactorAuthsController {
     })
 
     if (!result.valid) {
-      return response.unauthorized({ message: 'Invalid 2FA code' })
+      return response.abort({ message: 'Invalid 2FA code' }, 401)
     }
 
     user.isTwoFactorEnabled = true
     await user.save()
 
-    return response.ok({
+    return serialize({
       message: '2FA is now enabled',
     })
   }

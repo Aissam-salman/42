@@ -10,6 +10,7 @@ import { column } from '@adonisjs/lucid/orm'
 
 export default class User extends compose(UserSchema, withAuthFinder(hash)) {
   static accessTokens = DbAccessTokensProvider.forModel(User)
+  // @no-swagger (AccessToken is not a model, the $ref would be unresolvable)
   declare currentAccessToken?: AccessToken
 
   @hasOne(() => Game)

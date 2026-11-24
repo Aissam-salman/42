@@ -38,6 +38,13 @@ export const loginValidator = vine.create({
   password: vine.string(),
 })
 
+/**
+ * Validator for a 6-digit TOTP code (2FA enable / login verify)
+ */
+export const twoFactorCodeValidator = vine.create({
+  code: vine.string().trim().fixedLength(6),
+})
+
 export const avatarValidator = vine.create({
   avatar: vine.file({
     size: '12mb',
@@ -64,3 +71,9 @@ export const updateProfileValidator = (userId: number) =>
       })
       .optional(),
   })
+
+export const updatePasswordValidator = vine.create({
+  currentPassword: vine.string(),
+  newPassword: password(),
+  newPasswordConf: password().sameAs('newPassword'),
+})
