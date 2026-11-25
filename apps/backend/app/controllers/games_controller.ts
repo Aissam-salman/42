@@ -1,15 +1,23 @@
 import type { HttpContext } from '@adonisjs/core/http'
+import GameLifecycleService from '#services/game_lifecycle_service'
 import LobbyService from '#services/lobby_service'
 import GameTransformer from '#transformers/game_transformer'
-import { createGameValidator, gameIdParamValidator, joinGameValidator } from '#validators/game'
+import {
+  createGameValidator,
+  gameIdParamValidator,
+  joinGameValidator,
+  setReadyValidator,
+} from '#validators/game'
 import { inject } from '@adonisjs/core'
 
 @inject()
 export default class GamesController {
   protected lobbyService: LobbyService
+  protected gameLifecycleService: GameLifecycleService
 
-  constructor(lobbyService: LobbyService) {
+  constructor(lobbyService: LobbyService, gameLifecycleService: GameLifecycleService) {
     this.lobbyService = lobbyService
+    this.gameLifecycleService = gameLifecycleService
   }
   /**
    * @store
@@ -39,6 +47,21 @@ export default class GamesController {
   async index({ serialize }: HttpContext) {
     const games = await this.lobbyService.listPublicLobbies()
     return serialize(GameTransformer.transform(games).useVariant('publicSummary'))
+  }
+
+  /**
+   * @active
+   * @summary Get the current user's active game
+   * @description Returns the authenticated user's active (WAITING or IN_PROGRESS) game with non-LEFT players ordered by turnOrder ASC NULLS LAST, id ASC. Nullable: game (null when the user has no active game), game.inviteCode, game.inviteExpiresAt, game.currentTurnUserId, game.winnerId, game.startedAt, game.finishedAt, game.players[].turnOrder, game.players[].disconnectedAt.
+   * @responseBody 200 - {"data":{"game":{"id":1,"status":"WAITING","hostId":1,"isPrivate":false,"minPlayers":2,"maxPlayers":4,"inviteCode":"A1B2C3D4E5F6","inviteExpiresAt":"2026-11-23T10:00:00.000+00:00","currentTurnUserId":1,"winnerId":2,"stateVersion":0,"startedAt":"2026-11-22T10:05:00.000+00:00","finishedAt":"2026-11-22T10:30:00.000+00:00","createdAt":"2026-11-22T10:00:00.000+00:00","updatedAt":"2026-11-22T10:00:00.000+00:00","playersCount":1,"players":[{"id":1,"gameId":1,"userId":1,"score":0,"turnOrder":1,"playerStatus":"JOINED","disconnectedAt":"2026-11-22T10:10:00.000+00:00","createdAt":"2026-11-22T10:00:00.000+00:00","updatedAt":"2026-11-22T10:00:00.000+00:00","user":{"id":1,"nickname":"neo42","initials":"NE","avatarUrl":"http://localhost:3333/uploads/avatars/default-avatar.png"}}]}}}
+   */
+  async active({ auth, serialize }: HttpContext) {
+    const user = auth.getUserOrFail()
+    const game = await this.gameLifecycleService.getActiveGame(user.id)
+
+    return serialize({
+      game: game ? GameTransformer.transform(game).depth(2) : null,
+    })
   }
 
   /**
@@ -123,5 +146,49 @@ export default class GamesController {
       deleted: result.deleted,
       newHostId: result.newHostId,
     })
+  }
+
+  /**
+   * @ready
+   * @summary Set player ready state in a lobby
+   * @description Toggles the authenticated lobby member between READY (ready: true) and JOINED (ready: false), clearing disconnectedAt. Only allowed while the game is WAITING and idempotent on repeated calls. Nullable: inviteCode, inviteExpiresAt, currentTurnUserId, winnerId, startedAt, finishedAt, players[].turnOrder, players[].disconnectedAt.
+   * @paramPath id - Game id - @type(number) @required
+   * @requestBody <setReadyValidator>
+   * @responseBody 200 - {"data":{"id":1,"status":"WAITING","hostId":1,"isPrivate":false,"minPlayers":2,"maxPlayers":4,"inviteCode":"A1B2C3D4E5F6","inviteExpiresAt":"2026-11-23T10:00:00.000+00:00","currentTurnUserId":1,"winnerId":2,"stateVersion":0,"startedAt":"2026-11-22T10:05:00.000+00:00","finishedAt":"2026-11-22T10:30:00.000+00:00","createdAt":"2026-11-22T10:00:00.000+00:00","updatedAt":"2026-11-22T10:00:00.000+00:00","playersCount":2,"players":[{"id":1,"gameId":1,"userId":1,"score":0,"turnOrder":1,"playerStatus":"READY","disconnectedAt":"2026-11-22T10:10:00.000+00:00","createdAt":"2026-11-22T10:00:00.000+00:00","updatedAt":"2026-11-22T10:00:00.000+00:00","user":{"id":1,"nickname":"neo42","initials":"NE","avatarUrl":"http://localhost:3333/uploads/avatars/default-avatar.png"}}]}}
+   * @responseBody 403 - {"message":"You are not a member of this lobby"}
+   * @responseBody 404 - {"message":"Game not found"}
+   * @responseBody 409 - {"message":"You can only change ready status before the game starts"}
+   * @responseBody 422 - {"errors":[{"message":"The ready field must be a boolean","rule":"boolean","field":"ready"}]}
+   */
+  async ready({ auth, request, serialize }: HttpContext) {
+    const user = auth.getUserOrFail()
+    const {
+      params: { id },
+    } = await request.validateUsing(gameIdParamValidator)
+    const { ready } = await request.validateUsing(setReadyValidator)
+
+    const game = await this.gameLifecycleService.setPlayerReady(id, user.id, ready)
+    return serialize(GameTransformer.transform(game))
+  }
+
+  /**
+   * @start
+   * @summary Start a game from a waiting lobby
+   * @description Host-only action. Transitions a WAITING lobby to IN_PROGRESS once at least minPlayers active players are present and all non-host active players are READY. Shuffles turn order (1..N), sets active players to PLAYING, sets currentTurnUserId to turnOrder 1, sets startedAt, and increments stateVersion. Nullable: inviteCode, inviteExpiresAt, currentTurnUserId, winnerId, startedAt, finishedAt, players[].turnOrder, players[].disconnectedAt.
+   * @paramPath id - Game id - @type(number) @required
+   * @responseBody 200 - {"data":{"id":1,"status":"IN_PROGRESS","hostId":1,"isPrivate":false,"minPlayers":2,"maxPlayers":4,"inviteCode":"A1B2C3D4E5F6","inviteExpiresAt":"2026-11-23T10:00:00.000+00:00","currentTurnUserId":1,"winnerId":2,"stateVersion":1,"startedAt":"2026-11-22T10:05:00.000+00:00","finishedAt":"2026-11-22T10:30:00.000+00:00","createdAt":"2026-11-22T10:00:00.000+00:00","updatedAt":"2026-11-22T10:00:00.000+00:00","playersCount":2,"players":[{"id":1,"gameId":1,"userId":1,"score":0,"turnOrder":1,"playerStatus":"PLAYING","disconnectedAt":"2026-11-22T10:10:00.000+00:00","createdAt":"2026-11-22T10:00:00.000+00:00","updatedAt":"2026-11-22T10:00:00.000+00:00","user":{"id":1,"nickname":"neo42","initials":"NE","avatarUrl":"http://localhost:3333/uploads/avatars/default-avatar.png"}}]}}
+   * @responseBody 403 - {"message":"Only the lobby host can start the game"}
+   * @responseBody 404 - {"message":"Game not found"}
+   * @responseBody 409 - {"message":"Game has already started or ended | Not enough players to start the game | All players must be ready before starting the game"}
+   * @responseBody 422 - {"errors":[{"message":"The id field must be a number","rule":"number","field":"params.id"}]}
+   */
+  async start({ auth, request, serialize }: HttpContext) {
+    const user = auth.getUserOrFail()
+    const {
+      params: { id },
+    } = await request.validateUsing(gameIdParamValidator)
+
+    const game = await this.gameLifecycleService.startGame(id, user.id)
+    return serialize(GameTransformer.transform(game))
   }
 }
