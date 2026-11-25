@@ -85,7 +85,7 @@ const Signup = () => {
           <h1 className="text-3xl text-yellow-custom shadow_custom sm:text-5xl md:text-7xl xl:text-9xl md:wrap-break-word">Cree un nouveau compte</h1>
           <p className="text-white font-medium landscape:max-lg:text-2xl md:text-2xl xl:text-4xl">C'est gratuit, test.</p>
         </div>
-        <section className="mb-5 flex flex-col justify-center items-center gap-3 stroke-1 rounded-custom p-3 xl:p-5 bg-white/20 md:w-1/2">
+        <section className="mb-5 flex flex-col justify-center items-center gap-3 stroke-1 rr p-3 xl:p-5 bg-white/20 md:w-1/2">
           <h2 className="text-xl uppercase text-yellow-custom self-start lg:text-3xl">S'inscrire</h2>
           <form onSubmit={onSubmit}>
             <div className="w-full max-w-md mb-2">
