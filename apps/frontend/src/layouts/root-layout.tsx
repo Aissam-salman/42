@@ -18,8 +18,6 @@ const RootLayout = () => {
       if (token) {
         const [res, error] = await getCurrentUserWithToken()
         if (error) {
-          console.log(error.cause)
-          console.log(error.message)
           logout()
           return
         }
@@ -27,7 +25,6 @@ const RootLayout = () => {
         setStatus('connected')
         return
       }
-      console.log('No token dispo')
       setStatus('disconnected')
       return
     }
@@ -35,7 +32,7 @@ const RootLayout = () => {
   }, [])
 
   return (
-    <div className="flex flex-col min-h-screen antialiased overflow-hidden">
+    <div className="flex flex-col min-h-dvh antialiased overflow-hidden background_home">
       <Header isLogin={isLogin} user={user} />
       <Outlet />
     </div>
