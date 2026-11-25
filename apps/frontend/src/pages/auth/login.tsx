@@ -40,7 +40,6 @@ const Login = () => {
       }
       if (res.data.user && res.data.token) {
         loginStore(res.data.user, res.data.token)
-        console.log(res.data)
         navigate('/game')
       }
     },

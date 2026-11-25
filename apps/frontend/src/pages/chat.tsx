@@ -85,7 +85,6 @@ function Chat() {
     const data = new FormData(form)
     const text = String(data.get('msg') ?? '').trim()
     if (!text) return
-    console.log(text)
 
     try {
       const res = await socket.timeout(5000).emitWithAck('message:send', text)

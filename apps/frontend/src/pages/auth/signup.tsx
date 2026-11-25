@@ -47,17 +47,29 @@ const Signup = () => {
   const form = useForm({
     defaultValues: defaultUser,
     validators: {
-      onSubmitAsync: schemaZodUser,
-    },
-    onSubmit: async ({ value }) => {
-      const [res, error] = await register(value)
-      if (error) {
-        return { form: 'Error server', fields: { nickname: 'Already used' } }
-      }
-      if (res.data.user && res.data.token) {
-        login(res.data.user, res.data.token)
-        navigate('/game')
-      }
+      onSubmit: schemaZodUser,
+      onSubmitAsync: async ({ value }) => {
+            const [res, error] = await register(value)
+            if (error) {
+              if (error.isValidationError()) {
+                const fields: Record<string, string> = {}
+                for (const e of error.response.errors) {
+                  if (e.field === 'passwordConfirmation') {
+                    fields['confirm_password'] = e.message
+                  } else {
+                    fields[e.field] = e.message
+                  }
+                }
+                return { fields }
+              }
+              return { form: 'Server unavailable, try again later'}
+            }
+            if (res.data.user && res.data.token) {
+              login(res.data.user, res.data.token)
+              navigate('/game')
+              return undefined
+            }
+          },
     },
   })
 
@@ -68,13 +80,13 @@ const Signup = () => {
   }
   return (
     <>
-      <main className="background_home flex flex-1 flex-col md:flex-row gap-2 items-start p-3">
-        <div>
-          <h1 className="text-2xl text-yellow-custom shadow_custom">Cree un nouveau compte</h1>
-          <p className="text-white font-medium">C'est gratuit, test.</p>
+      <main className="background_home flex flex-1 flex-col gap-2 items-start p-3 xl:p-10 2xl:p-32 sm:flex-row sm:justify-around landscape:max-lg:items-start lg:items-center">
+        <div className='md:w-1/2'>
+          <h1 className="text-3xl text-yellow-custom shadow_custom sm:text-5xl md:text-7xl xl:text-9xl md:wrap-break-word">Cree un nouveau compte</h1>
+          <p className="text-white font-medium landscape:max-lg:text-2xl md:text-2xl xl:text-4xl">C'est gratuit, test.</p>
         </div>
-        <section className="mb-5 flex flex-col justify-center items-center gap-3 stroke-1 rounded-custom p-3 bg-white/20">
-          <h2 className="text-xl uppercase text-yellow-custom self-start">S'inscrire</h2>
+        <section className="mb-5 flex flex-col justify-center items-center gap-3 stroke-1 rounded-custom p-3 xl:p-5 bg-white/20 md:w-1/2">
+          <h2 className="text-xl uppercase text-yellow-custom self-start lg:text-3xl">S'inscrire</h2>
           <form onSubmit={onSubmit}>
             <div className="w-full max-w-md mb-2">
               <form.Field
@@ -130,11 +142,11 @@ const Signup = () => {
                 )}
               />
             </div>
-            <div className="flex item-center gap-2 mb-2">
+            <div className="flex items-center gap-2 mb-8">
               <form.Field
                 name="cgu"
                 children={(field) => (
-                  <>
+                  <div className='flex flex-col'>
                     <input
                       type="checkbox"
                       id={field.name}
@@ -144,49 +156,54 @@ const Signup = () => {
                       onChange={(e) => field.handleChange(e.target.checked)}
                     />
                     <FieldInfo field={field} />
-                  </>
+                  </div>
                 )}
               />{' '}
-              <label htmlFor="cgu" className="text-sm text-white">
+              <label htmlFor="cgu" className="text-sm text-white xl:text-xl">
                 Accept les CGU
               </label>
             </div>
-            <div className="text-white text-right text-xs">
-              Deja un compte ?{' '}
-              <Link className="underline text-blue-800" to="/login">
-                Connexion
-              </Link>
-            </div>
-            <div className="w-full max-w-md py-2">
+            <div className="w-full max-w-md mb-12">
               <form.Subscribe
-                selector={(state) => [state.canSubmit, state.isSubmitting]}
-                children={([canSubmit, isSubmitting]) => (
-                  <Button type="submit" className="font-bold" disabled={!canSubmit}>
-                    {isSubmitting ? '...' : "S'inscrire"}
+                selector={(state) => [state.canSubmit, state.isSubmitting, state.errorMap.onSubmit]}
+                children={([canSubmit, isSubmitting, error]) => (
+                  <div className='flex flex-col gap-2'>
+                    {error ? (
+                      <p className='text-sm text-red-500 xl:text-xl'>{String(error)}</p>
+                    ) : null}
+                  <Button type="submit" className="font-bold uppercase xl:text-xl xl:py-7" disabled={!canSubmit}>
+                    {isSubmitting ? '...' : "s'inscrire"}
                   </Button>
+                  </div>
                 )}
               />
             </div>
           </form>
+          <div className="text-white self-end xl:text-md">
+            Deja un compte ?{' '}
+            <Link className="underline text-blue-800" to="/login">
+              Connexion
+            </Link>
+          </div>
         </section>
       </main>
       <footer className="w-full">
-        <div className="flex items-center justify-center gap-6">
+        <div className="flex items-center justify-center uppercase gap-6 text-white font-medium lg:text-xl 2xl:text-2xl">
           <NavLink
             to="/cgu"
-            className="text-white text-sm font-medium hover:cursor-pointer uppercase hover:underline"
+            className="hover:cursor-pointer hover:underline"
           >
             CGU
           </NavLink>
           <NavLink
             to="/rules"
-            className="text-white text-sm font-medium hover:cursor-pointer uppercase hover:underline"
+            className="hover:cursor-pointer hover:underline"
           >
             Langues
           </NavLink>
           <NavLink
             to="/rules"
-            className="text-white text-sm font-medium hover:cursor-pointer uppercase hover:underline"
+            className="hover:cursor-pointer hover:underline"
           >
             Contact
           </NavLink>

@@ -18,8 +18,6 @@ const RootLayout = () => {
       if (token) {
         const [res, error] = await getCurrentUserWithToken()
         if (error) {
-          console.log(error.cause)
-          console.log(error.message)
           logout()
           return
         }
@@ -27,7 +25,6 @@ const RootLayout = () => {
         setStatus('connected')
         return
       }
-      console.log('No token dispo')
       setStatus('disconnected')
       return
     }
