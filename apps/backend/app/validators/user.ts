@@ -52,25 +52,27 @@ export const avatarValidator = vine.create({
   }),
 })
 
-export const updateProfileValidator = (userId: number) =>
-  vine.create({
-    nickname: vine
-      .string()
-      .trim()
-      .minLength(3)
-      .maxLength(20)
-      .alphaNumeric()
-      .unique(async (db, value) => {
-        const user = await db
-          .from('users')
-
-          .where('nickname', value)
-          .whereNot('id', userId)
-          .first()
-        return !user
-      })
-      .optional(),
-  })
+/**
+ * Validator to use when updating user profile.
+ * Expects `{ userId }` in metadata to exclude the current user from uniqueness checks.
+ */
+export const updateProfileValidator = vine.withMetaData<{ userId: number }>().create({
+  nickname: vine
+    .string()
+    .trim()
+    .minLength(3)
+    .maxLength(20)
+    .alphaNumeric()
+    .unique(async (db, value, field) => {
+      const user = await db
+        .from('users')
+        .where('nickname', value)
+        .whereNot('id', field.meta.userId)
+        .first()
+      return !user
+    })
+    .optional(),
+})
 
 export const updatePasswordValidator = vine.create({
   currentPassword: vine.string(),
