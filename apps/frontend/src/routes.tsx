@@ -8,6 +8,9 @@ import Login from '@/pages/auth/login'
 import Signup from '@/pages/auth/signup'
 import Rules from '@/pages/rules'
 import Profil from '@/pages/auth/profil'
+import Language from '@/pages/language'
+import Cgu from '@/pages/cgu'
+import Contact from '@/pages/contact'
 
 export const routes = [
   {
@@ -29,6 +32,18 @@ export const routes = [
       {
         path: '/signup',
         element: <Signup />,
+      },
+      {
+        path: '/language',
+        element: <Language />,
+      },
+      {
+        path: '/cgu',
+        element: <Cgu />,
+      },
+      {
+        path: '/contact',
+        element: <Contact />,
       },
       {
         element: <AuthLayout />,

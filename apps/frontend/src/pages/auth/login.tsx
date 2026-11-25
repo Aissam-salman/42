@@ -40,7 +40,6 @@ const Login = () => {
       }
       if (res.data.user && res.data.token) {
         loginStore(res.data.user, res.data.token)
-        console.log(res.data)
         navigate('/game')
       }
     },
@@ -55,7 +54,7 @@ const Login = () => {
     <>
       <div className="flex min-h-screen flex-col bg-amber-100 background_home">
         <main className="mx-auto w-full max-w-7xl flex-1 px-4 py-12 sm:px-6 lg:px-8">
-          <h1 className="text-3xl font-bold tracking-tight sm:text-4xl">Inscription bro</h1>
+          <h1 className="text-3xl font-bold tracking-tight sm:text-4xl">Inscription again</h1>
           <section className="mb-5 flex justify-center items-center min-h-[80svh]">
             <form onSubmit={onSubmit}>
               <div className="w-full max-w-md">
