@@ -1,19 +1,19 @@
 import type { AnyFieldApi } from '@tanstack/react-form'
 import { cx } from 'class-variance-authority'
-import type { ChangeEvent } from 'react'
+import type { ChangeEvent, InputHTMLAttributes } from 'react'
 
 function FieldInfo({ field }: { field: AnyFieldApi }) {
   return (
-    <>
+    <div className='text-sm text-white'>
       {field.state.meta.isTouched && !field.state.meta.isValid ? (
-        <em>{field.state.meta.errors.map((err) => err.message).join(',')}</em>
+        <em className='text-sm text-red-500'>{field.state.meta.errors.map((err) => err.message).join(',')}</em>
       ) : null}
       {field.state.meta.isValidating ? 'Validating...' : null}
-    </>
+    </div>
   )
 }
 
-export interface InputProps {
+export type InputProps = InputHTMLAttributes<HTMLInputElement> & {
   field: AnyFieldApi
   label: string
   type?: 'text' | 'file' | 'number' | 'password' | undefined
@@ -22,16 +22,16 @@ export interface InputProps {
   onChange: (e: ChangeEvent<HTMLInputElement>) => void
 }
 
-const Input = ({ field, label, type = 'text', classNameLabel, className, onChange }: InputProps) => {
+const Input = ({ field, label, type = 'text', classNameLabel, className, onChange, ...inputProps }: InputProps) => {
   return (
     <>
-      <label className={cx("text-sm/6 font-medium", classNameLabel)} htmlFor={field.name}>
+      <label className={cx("text-sm font-bold uppercase text-white", classNameLabel)} htmlFor={field.name}>
         {label}
       </label>
       <input
         className={cx(
-          'mt-1 w-full rounded-custom border-none bg-white/70 px-3 py-1.5 text-sm/6',
-          'focus-visible:border-ring focus-visible:ring-3 focus-visible:ring-yellow-custom cursor-pointer',
+          'mt-1 w-full rounded-custom border-2 border-white bg-black/80 px-2 py-1.5 text-sm text-white',
+          'focus-visible:border-ring placeholder:text-gray-500 focus-visible:ring-1 focus-visible:ring-yellow-custom cursor-pointer',
           className
         )}
         id={field.name}
@@ -40,6 +40,7 @@ const Input = ({ field, label, type = 'text', classNameLabel, className, onChang
         onBlur={field.handleBlur}
         type={type}
         onChange={onChange}
+        {...inputProps}
       />
       <FieldInfo field={field} />
     </>

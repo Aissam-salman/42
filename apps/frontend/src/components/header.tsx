@@ -95,13 +95,8 @@ const Header = ({ isLogin, user, className }: HeaderProps) => {
                           profile
                         </NavLink>
                       </Menu.Item>
-                      <Menu.Item className={''}>
-                        <NavLink
-                          to="/logout"
-                          className=" text-red-custom hover:cursor-pointer hover:underline"
-                        >
+                      <Menu.Item className={''} onClick={onLogout}>
                           logout
-                        </NavLink>
                       </Menu.Item>
                     </Menu.Popup>
                   </Menu.Positioner>
