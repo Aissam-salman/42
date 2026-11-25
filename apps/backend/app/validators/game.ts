@@ -37,7 +37,9 @@ export const createGameValidator = vine.create({
 })
 
 export const gameIdParamValidator = vine.create({
-  id: vine.number().withoutDecimals().positive(),
+  params: vine.object({
+    id: vine.number().withoutDecimals().positive(),
+  }),
 })
 
 export const joinGameValidator = vine.create({

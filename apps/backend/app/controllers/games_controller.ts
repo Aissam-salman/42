@@ -88,9 +88,11 @@ export default class GamesController {
    * @responseBody 403 - {"message":"You do not have access to this private game"}
    * @responseBody 404 - {"message":"Game not found"}
    */
-  async show({ auth, params, serialize }: HttpContext) {
+  async show({ auth, request, serialize }: HttpContext) {
     const user = auth.getUserOrFail()
-    const { id } = await gameIdParamValidator.validate(params)
+    const {
+      params: { id },
+    } = await request.validateUsing(gameIdParamValidator)
 
     const game = await this.lobbyService.getLobby(id, user.id)
     return serialize(GameTransformer.transform(game))
@@ -106,9 +108,11 @@ export default class GamesController {
    * @responseBody 404 - {"message":"Game not found"}
    * @responseBody 409 - {"message":"You can only leave a lobby before the game starts"}
    */
-  async leave({ auth, params, serialize }: HttpContext) {
+  async leave({ auth, request, serialize }: HttpContext) {
     const user = auth.getUserOrFail()
-    const { id } = await gameIdParamValidator.validate(params)
+    const {
+      params: { id },
+    } = await request.validateUsing(gameIdParamValidator)
 
     const result = await this.lobbyService.leaveLobby(id, user.id)
 
