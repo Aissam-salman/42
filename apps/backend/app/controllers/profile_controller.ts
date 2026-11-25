@@ -48,13 +48,15 @@ export default class ProfileController {
    * @update
    * @summary Update the profile
    * @description All fields are optional. nickname: 3-20 alphanumeric chars, unique.
-   * @requestBody {"nickname":"neo42"}
+   * @requestBody <updateProfileValidator>
    * @responseBody 200 - {"data":{"id":1,"nickname":"neo42","email":"neo@42.fr","avatarUrl":"http://localhost:3333/avatars/abc.png","initials":"NE","createdAt":"2026-11-20T10:00:00.000+00:00","updatedAt":"2026-11-20T10:00:00.000+00:00"}}
    * @responseBody 422 - {"errors":[{"message":"The nickname has already been taken","rule":"database.unique","field":"nickname"}]}
    */
   async update({ request, auth, serialize }: HttpContext) {
     const user = auth.getUserOrFail()
-    const payload = await request.validateUsing(updateProfileValidator(user.id))
+    const payload = await request.validateUsing(updateProfileValidator, {
+      meta: { userId: user.id },
+    })
 
     if (payload.nickname !== undefined) {
       user.nickname = payload.nickname
