@@ -39,3 +39,12 @@ export async function updateUser(updated_user: updateUser) {
   //FIX: update from backend maybe email ???
   return await client.api.account.profile.update(data).safe()
 }
+
+export async function updateAvatar(file: File | Blob) {
+  const data = {
+    body: {
+      avatar: file,
+    },
+  }
+  return await client.api.account.profile.uploadAvatar(data).safe()
+}

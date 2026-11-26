@@ -95,4 +95,22 @@ export default class ProfileController {
       token: token.value!.release(),
     })
   }
+
+  /**
+   * @destroy
+   * @summary Delete the account
+   * @description Deletes the current user and revokes every token. Friends, messages and game participations are deleted; games keep their row with the user set to null. Irreversible: clear the stored token on the client.
+   * @responseBody 200 - {"data":{"message":"User deleted"}}
+   */
+  async destroy({ auth, serialize }: HttpContext) {
+    // TODO: require the current password before deleting (like updatePassword), then document the 400
+    const user = auth.getUserOrFail()
+
+    // TODO: unlink the avatar file from public/, unless it is the shared default avatar
+    await user.delete()
+
+    return serialize({
+      message: 'User deleted',
+    })
+  }
 }
