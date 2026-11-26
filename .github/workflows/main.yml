@@ -3,12 +3,7 @@ run-name: ${{ github.actor }} is running this Actions !!
 on:
   push:
     branches:
-      - 'main'
       - 'feature/**'
-      - 'test'
-      - 'prod'
-  pull_request:
-    branches:
       - 'test'
       - 'prod'
 

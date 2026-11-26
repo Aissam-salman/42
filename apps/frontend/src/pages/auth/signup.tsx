@@ -49,27 +49,27 @@ const Signup = () => {
     validators: {
       onSubmit: schemaZodUser,
       onSubmitAsync: async ({ value }) => {
-            const [res, error] = await register(value)
-            if (error) {
-              if (error.isValidationError()) {
-                const fields: Record<string, string> = {}
-                for (const e of error.response.errors) {
-                  if (e.field === 'passwordConfirmation') {
-                    fields['confirm_password'] = e.message
-                  } else {
-                    fields[e.field] = e.message
-                  }
-                }
-                return { fields }
+        const [res, error] = await register(value)
+        if (error) {
+          if (error.isValidationError()) {
+            const fields: Record<string, string> = {}
+            for (const e of error.response.errors) {
+              if (e.field === 'passwordConfirmation') {
+                fields['confirm_password'] = e.message
+              } else {
+                fields[e.field] = e.message
               }
-              return { form: 'Server unavailable, try again later'}
             }
-            if (res.data.user && res.data.token) {
-              login(res.data.user, res.data.token)
-              navigate('/game')
-              return undefined
-            }
-          },
+            return { fields }
+          }
+          return { form: 'Server unavailable, try again later' }
+        }
+        if (res.data.user && res.data.token) {
+          login(res.data.user, res.data.token)
+          navigate('/game')
+          return undefined
+        }
+      },
     },
   })
 
@@ -78,15 +78,22 @@ const Signup = () => {
     e.stopPropagation()
     form.handleSubmit()
   }
+
   return (
     <>
       <main className="background_home flex flex-1 flex-col gap-2 items-start p-3 xl:p-10 2xl:p-32 sm:flex-row sm:justify-around landscape:max-lg:items-start lg:items-center">
-        <div className='md:w-1/2'>
-          <h1 className="text-3xl text-yellow-custom shadow_custom sm:text-5xl md:text-7xl xl:text-9xl md:wrap-break-word">Cree un nouveau compte</h1>
-          <p className="text-white font-medium landscape:max-lg:text-2xl md:text-2xl xl:text-4xl">C'est gratuit, test.</p>
+        <div className="md:w-1/2">
+          <h1 className="text-3xl text-yellow-custom shadow_custom sm:text-5xl md:text-7xl xl:text-9xl md:wrap-break-word">
+            Cree un nouveau compte
+          </h1>
+          <p className="text-white font-medium landscape:max-lg:text-2xl md:text-2xl xl:text-4xl">
+            C'est gratuit, test.
+          </p>
         </div>
-        <section className="mb-5 flex flex-col justify-center items-center gap-3 stroke-1 rounded-custom p-3 xl:p-5 bg-white/20 md:w-1/2">
-          <h2 className="text-xl uppercase text-yellow-custom self-start lg:text-3xl">S'inscrire</h2>
+        <section className="mb-5 flex flex-col justify-center items-center gap-3 stroke-1 rr p-3 xl:p-5 bg-white/20 md:w-1/2">
+          <h2 className="text-xl uppercase text-yellow-custom self-start lg:text-3xl">
+            S'inscrire
+          </h2>
           <form onSubmit={onSubmit}>
             <div className="w-full max-w-md mb-2">
               <form.Field
@@ -146,7 +153,7 @@ const Signup = () => {
               <form.Field
                 name="cgu"
                 children={(field) => (
-                  <div className='flex flex-col'>
+                  <div className="flex flex-col">
                     <input
                       type="checkbox"
                       id={field.name}
@@ -167,13 +174,17 @@ const Signup = () => {
               <form.Subscribe
                 selector={(state) => [state.canSubmit, state.isSubmitting, state.errorMap.onSubmit]}
                 children={([canSubmit, isSubmitting, error]) => (
-                  <div className='flex flex-col gap-2'>
+                  <div className="flex flex-col gap-2">
                     {error ? (
-                      <p className='text-sm text-red-500 xl:text-xl'>{String(error)}</p>
+                      <p className="text-sm text-red-500 xl:text-xl">{String(error)}</p>
                     ) : null}
-                  <Button type="submit" className="font-bold uppercase xl:text-xl xl:py-7" disabled={!canSubmit}>
-                    {isSubmitting ? '...' : "s'inscrire"}
-                  </Button>
+                    <Button
+                      type="submit"
+                      className="font-bold uppercase xl:text-xl xl:py-7"
+                      disabled={!canSubmit}
+                    >
+                      {isSubmitting ? '...' : "s'inscrire"}
+                    </Button>
                   </div>
                 )}
               />
@@ -189,22 +200,13 @@ const Signup = () => {
       </main>
       <footer className="w-full">
         <div className="flex items-center justify-center uppercase gap-6 text-white font-medium lg:text-xl 2xl:text-2xl">
-          <NavLink
-            to="/cgu"
-            className="hover:cursor-pointer hover:underline"
-          >
+          <NavLink to="/cgu" className="hover:cursor-pointer hover:underline">
             CGU
           </NavLink>
-          <NavLink
-            to="/rules"
-            className="hover:cursor-pointer hover:underline"
-          >
+          <NavLink to="/rules" className="hover:cursor-pointer hover:underline">
             Langues
           </NavLink>
-          <NavLink
-            to="/rules"
-            className="hover:cursor-pointer hover:underline"
-          >
+          <NavLink to="/rules" className="hover:cursor-pointer hover:underline">
             Contact
           </NavLink>
         </div>

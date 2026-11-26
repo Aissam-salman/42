@@ -4,7 +4,7 @@ import { type SubmitEvent } from 'react'
 import { Input } from '@components/ui/input'
 import { Button } from '@components/ui/button'
 import { useUserStore } from '@stores/auth-store'
-import { useNavigate } from 'react-router'
+import { NavLink, useNavigate } from 'react-router'
 import { signin } from '@lib/api'
 import { Link } from 'react-router'
 
@@ -29,19 +29,29 @@ const Login = () => {
   const form = useForm({
     defaultValues: defaultUser,
     validators: {
-      onSubmitAsync: schemaZodUser,
-    },
-    onSubmit: async ({ value }) => {
-      console.log(value)
-      const [res, error] = await signin(value)
-      if (error) {
-        console.error(error)
-        return
-      }
-      if (res.data.user && res.data.token) {
-        loginStore(res.data.user, res.data.token)
-        navigate('/game')
-      }
+      onSubmit: schemaZodUser,
+      onSubmitAsync: async ({ value }) => {
+        const [res, error] = await signin(value)
+        if (error) {
+          if (error.isValidationError()) {
+            const fields: Record<string, string> = {}
+            for (const e of error.response.errors) {
+              if (e.field === 'passwordConfirmation') {
+                fields['confirm_password'] = e.message
+              } else {
+                fields[e.field] = e.message
+              }
+            }
+            return { fields }
+          }
+          return { form: 'Server unavailable, try again later' }
+        }
+        if (res.data.user && res.data.token) {
+          loginStore(res.data.user, res.data.token)
+          navigate('/game')
+          return undefined
+        }
+      },
     },
   })
 
@@ -52,54 +62,72 @@ const Login = () => {
   }
   return (
     <>
-      <div className="flex min-h-screen flex-col bg-amber-100 background_home">
-        <main className="mx-auto w-full max-w-7xl flex-1 px-4 py-12 sm:px-6 lg:px-8">
-          <h1 className="text-3xl font-bold tracking-tight sm:text-4xl">Inscription again</h1>
-          <section className="mb-5 flex justify-center items-center min-h-[80svh]">
-            <form onSubmit={onSubmit}>
-              <div className="w-full max-w-md">
-                <form.Field
-                  name="email"
-                  children={(field) => (
-                    <Input
-                      field={field}
-                      label={field.name}
-                      onChange={(e) => field.handleChange(e.target.value)}
-                    />
-                  )}
-                />
-              </div>
-              <div className="w-full max-w-md">
-                <form.Field
-                  name="password"
-                  children={(field) => (
-                    <Input
-                      type="password"
-                      field={field}
-                      label={field.name}
-                      onChange={(e) => field.handleChange(e.target.value)}
-                    />
-                  )}
-                />
-              </div>
-              <div className="text-right">
-                Don't have account ? <Link className='underline text-blue-800' to="/login">Sign up</Link>
-              </div>
-              <Link to="/login"></Link>
-              <div className="w-full max-w-md py-6">
-                <form.Subscribe
-                  selector={(state) => [state.canSubmit, state.isSubmitting]}
-                  children={([canSubmit, isSubmitting]) => (
-                    <Button size={'lg'} type="submit" disabled={!canSubmit}>
-                      {isSubmitting ? '...' : 'Submit'}
-                    </Button>
-                  )}
-                />
-              </div>
-            </form>
-          </section>
-        </main>
-      </div>
+      <main className="background_home flex flex-1 flex-col gap-2 items-center p-3 xl:p-10 2xl:p-32 sm:flex-row sm:justify-center">
+        <section className="mb-5 flex flex-col justify-center items-center gap-3 stroke-1 rr p-3 xl:p-5 bg-white/20 md:w-1/2">
+          <h2 className="text-xl uppercase text-yellow-custom lg:text-3xl">Connexion</h2>
+          <form onSubmit={onSubmit}>
+            <div className="w-full max-w-md mb-2">
+              <form.Field
+                name="email"
+                children={(field) => (
+                  <Input
+                    field={field}
+                    label={field.name}
+                    onChange={(e) => field.handleChange(e.target.value)}
+                  />
+                )}
+              />
+            </div>
+            <div className="w-full max-w-md mb-2">
+              <form.Field
+                name="password"
+                children={(field) => (
+                  <Input
+                    type="password"
+                    field={field}
+                    label={field.name}
+                    onChange={(e) => field.handleChange(e.target.value)}
+                  />
+                )}
+              />
+            </div>
+            <Link to="/login"></Link>
+            <div className="w-full max-w-md py-6">
+              <form.Subscribe
+                selector={(state) => [state.canSubmit, state.isSubmitting]}
+                children={([canSubmit, isSubmitting]) => (
+                  <Button
+                    type="submit"
+                    className="font-bold uppercase xl:text-xl xl:py-7"
+                    disabled={!canSubmit}
+                  >
+                    {isSubmitting ? '...' : 'login'}
+                  </Button>
+                )}
+              />
+            </div>
+          </form>
+          <div className="text-white self-end xl:text-md">
+            Pas de compte ?{' '}
+            <Link className="underline text-blue-800" to="/login">
+              S'inscrire
+            </Link>
+          </div>
+        </section>
+      </main>
+      <footer className="w-full">
+        <div className="flex items-center justify-center uppercase gap-6 text-white font-medium lg:text-xl 2xl:text-2xl">
+          <NavLink to="/cgu" className="hover:cursor-pointer hover:underline">
+            CGU
+          </NavLink>
+          <NavLink to="/rules" className="hover:cursor-pointer hover:underline">
+            Langues
+          </NavLink>
+          <NavLink to="/rules" className="hover:cursor-pointer hover:underline">
+            Contact
+          </NavLink>
+        </div>
+      </footer>
     </>
   )
 }
