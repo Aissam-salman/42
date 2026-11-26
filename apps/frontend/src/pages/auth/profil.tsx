@@ -22,8 +22,8 @@ const Profil = () => {
   const setUser = useUserStore((state) => state.setUser)
 
   const defaultUser: updateUser = {
-    nickname: user.nickname!,
-    email: user.email!,
+    nickname: user!.nickname ?? '',
+    email: user!.email ?? '',
   }
 
   const form = useForm({
@@ -50,6 +50,10 @@ const Profil = () => {
       },
     },
   })
+
+  if (!user) {
+    return
+  }
 
   const onSubmit = (e: SubmitEvent<HTMLFormElement>) => {
     e.preventDefault()
