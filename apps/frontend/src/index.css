@@ -50,18 +50,17 @@
   h3 {
     font-family: var(--font-display);
   }
+  body {
+    background-color: var(--background);
+  }
 }
 
 .background_home {
   background: var(--color-blue-custom);
   background: linear-gradient(
-    140deg,
-    var(--color-blue-custom) 0%,
-    var(--color-blue-custom) 40%,
-    var(--color-yellow-custom) 40%,
-    var(--color-yellow-custom) 40.5%,
-    var(--color-red-custom) 40.5%,
-    var(--color-red-custom) 100%
+    90deg,
+    var(--color-blue-custom) 11%,
+    var(--color-red-custom) 91%
   );
 }
 
@@ -89,4 +88,9 @@
 
 .shadow_custom {
   filter: drop-shadow(0px 4px 0px rgba(0, 0, 0, 1));
+}
+
+.rr {
+  border-radius: 8px;
+  corner-shape: squircle;
 }

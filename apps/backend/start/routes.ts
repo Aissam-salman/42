@@ -62,6 +62,8 @@ router
       .group(() => {
         router.post('/', [controllers.Games, 'store'])
         router.get('/', [controllers.Games, 'index'])
+        router.post('/matchmake', [controllers.Games, 'matchmake'])
+        router.post('/join', [controllers.Games, 'join'])
         router.get('/:id', [controllers.Games, 'show'])
         router.post('/:id/leave', [controllers.Games, 'leave'])
       })
