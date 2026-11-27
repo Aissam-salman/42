@@ -1,11 +1,11 @@
 import { useUserStore } from '@stores/auth-store'
 import { z } from 'zod'
 import { useForm } from '@tanstack/react-form'
-import { type SubmitEvent } from 'react'
+import { useState, type SubmitEvent } from 'react'
 import { Input } from '@components/ui/input'
 import { Button } from '@components/ui/button'
 import { Link, unstable_useRouterState as useRouterState } from 'react-router'
-import { Switch } from '@base-ui/react/switch'
+import { Switch, type SwitchRootChangeEventDetails } from '@base-ui/react/switch'
 
 export interface updateUserPassword {
   password: string
@@ -17,25 +17,25 @@ const schemaZodUser = z.object({
   old_password: z.string(),
 })
 
+type switchState = 'activate' | 'disable' | 'loading'
+
 const Security = () => {
   const user = useUserStore((state) => state.user)
   const { active } = useRouterState()
+  const state: switchState = user.isTwoFactorEnabled ? 'activate' : 'disable'
+  const [isEnable2fa, setIsEnable2fa] = useState<switchState | undefined>(state)
 
   const defaultUser: updateUserPassword = {
     password: '',
     old_password: '',
   }
 
-  // function updateUserPassword(value: updateUserPassword) {
-  //   return ['foo', null]
-  // }
-
-  const form = useForm({
+  const formChangePassword = useForm({
     defaultValues: defaultUser,
     validators: {
       onSubmit: schemaZodUser,
       onSubmitAsync: async ({ value }) => {
-        console.log(value)
+        console.log('form', value)
         // const [res, error] = await updateUserPassword(value)
         // if (error) {
         //   if (error.isValidationError()) {
@@ -62,7 +62,17 @@ const Security = () => {
   const onSubmit = (e: SubmitEvent<HTMLFormElement>) => {
     e.preventDefault()
     e.stopPropagation()
-    form.handleSubmit()
+    formChangePassword.handleSubmit()
+  }
+
+  const onChange2fa = (e: unknown) => {
+    console.log(e)
+    if (e) {
+      setIsEnable2fa('activate')
+    } else {
+      setIsEnable2fa('disable')
+    }
+    console.log('after', isEnable2fa)
   }
 
   return (
@@ -101,7 +111,8 @@ const Security = () => {
             >
               <Switch.Root
                 id="double-auth"
-                defaultChecked={user?.isTwoFactorEnabled}
+                onCheckedChange={onChange2fa}
+                checked={isEnable2fa === 'activate' ? true : false}
                 className="flex box-border shrink border-2 border-red-custom rounded-custom p-0.5 w-10 h-5 bg-transparent transition-colors data-checked:bg-white focus-visible:outline-2 focus-visible:outline-offset-2"
               >
                 <Switch.Thumb className="w-3.5 h-3 bg-red-custom rounded-[3px] transition-all data-checked:translate-x-4.5" />
@@ -113,7 +124,7 @@ const Security = () => {
           <form onSubmit={onSubmit}>
             <h3 className="text-3xl text-yellow-custom mb-6">Changer de mot de passe</h3>
             <div className="w-full max-w-md mb-2">
-              <form.Field
+              <formChangePassword.Field
                 name="old_password"
                 children={(field) => (
                   <Input
@@ -126,7 +137,7 @@ const Security = () => {
               />
             </div>
             <div className="w-full max-w-md mb-2">
-              <form.Field
+              <formChangePassword.Field
                 name="password"
                 children={(field) => (
                   <Input
@@ -139,7 +150,7 @@ const Security = () => {
               />
             </div>
             <div className="w-full max-w-md mb-12">
-              <form.Subscribe
+              <formChangePassword.Subscribe
                 selector={(state) =>
                   [
                     state.canSubmit,
@@ -163,7 +174,7 @@ const Security = () => {
                     <Button
                       type="button"
                       disabled={!isDirty || isSubmitting}
-                      onClick={() => form.reset()}
+                      onClick={() => formChangePassword.reset()}
                       variant="secondary"
                       className="uppercase font-bold xl:text-xl xl:py-7"
                     >
