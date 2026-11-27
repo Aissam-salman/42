@@ -101,7 +101,7 @@ const Security = () => {
             >
               <Switch.Root
                 id="double-auth"
-                defaultChecked={false}
+                defaultChecked={user?.isTwoFactorEnabled}
                 className="flex box-border shrink border-2 border-red-custom rounded-custom p-0.5 w-10 h-5 bg-transparent transition-colors data-checked:bg-white focus-visible:outline-2 focus-visible:outline-offset-2"
               >
                 <Switch.Thumb className="w-3.5 h-3 bg-red-custom rounded-[3px] transition-all data-checked:translate-x-4.5" />

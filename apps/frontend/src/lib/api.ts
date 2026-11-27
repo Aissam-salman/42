@@ -48,3 +48,38 @@ export async function updateAvatar(file: File | Blob) {
   }
   return await client.api.account.profile.uploadAvatar(data).safe()
 }
+
+export interface updatePasswordProps {
+  currentPassword: string
+  newPassword: string
+  newPasswordConf: string
+}
+
+export async function updatePassword(params: updatePasswordProps) {
+  const data = {
+    body: params,
+  }
+  return await client.api.account.profile.updatePassword(data).safe()
+}
+
+export async function generate2FA() {
+  return await client.api.account.twoFactorAuths.generate({}).safe()
+}
+
+export async function enable2FA(code: string) {
+  const data = {
+    body: {
+      code,
+    },
+  }
+  return await client.api.account.twoFactorAuths.enable(data).safe()
+}
+
+export async function disable2FA(code: string) {
+  const data = {
+    body: {
+      code,
+    },
+  }
+  return await client.api.account.twoFactorAuths.disable(data).safe()
+}
