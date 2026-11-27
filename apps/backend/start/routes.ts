@@ -51,6 +51,7 @@ router
         router.post('logout', [controllers.AccessTokens, 'destroy']).as('logout')
         router.post('2fa/generate', [controllers.TwoFactorAuths, 'generate'])
         router.post('2fa/enable', [controllers.TwoFactorAuths, 'enable'])
+        router.post('2fa/disable', [controllers.TwoFactorAuths, 'disable'])
         router.patch('password', [controllers.Profile, 'updatePassword'])
         router.delete('/', [controllers.Profile, 'destroy'])
       })

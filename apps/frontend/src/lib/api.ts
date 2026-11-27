@@ -1,5 +1,5 @@
 import type { loginUser } from '@/pages/auth/login'
-import type { updateUser } from '@/pages/auth/profil'
+import type { updateUser } from '@/pages/auth/profil/profil'
 import type { createUser } from '@/pages/auth/signup'
 import { client } from '@lib/client'
 

@@ -1,0 +1,183 @@
+import { useUserStore } from '@stores/auth-store'
+import { z } from 'zod'
+import { useForm } from '@tanstack/react-form'
+import { type SubmitEvent } from 'react'
+import { Input } from '@components/ui/input'
+import { Button } from '@components/ui/button'
+import { Link, unstable_useRouterState as useRouterState } from 'react-router'
+import { Switch } from '@base-ui/react/switch'
+
+export interface updateUserPassword {
+  password: string
+  old_password: string
+}
+
+const schemaZodUser = z.object({
+  password: z.string(),
+  old_password: z.string(),
+})
+
+const Security = () => {
+  const user = useUserStore((state) => state.user)
+  const { active } = useRouterState()
+
+  const defaultUser: updateUserPassword = {
+    password: '',
+    old_password: '',
+  }
+
+  // function updateUserPassword(value: updateUserPassword) {
+  //   return ['foo', null]
+  // }
+
+  const form = useForm({
+    defaultValues: defaultUser,
+    validators: {
+      onSubmit: schemaZodUser,
+      onSubmitAsync: async ({ value }) => {
+        console.log(value)
+        // const [res, error] = await updateUserPassword(value)
+        // if (error) {
+        //   if (error.isValidationError()) {
+        //     const fields: Record<string, string> = {}
+        //     for (const e of error.response.errors) {
+        //       fields[e.field] = e.message
+        //     }
+        //     return { fields }
+        //   }
+        //   return { form: 'Server unavailable, try again later' }
+        // }
+        // form.reset({
+        //   old_password: '',
+        //   password: '',
+        // })
+      },
+    },
+  })
+
+  if (!user) {
+    return
+  }
+
+  const onSubmit = (e: SubmitEvent<HTMLFormElement>) => {
+    e.preventDefault()
+    e.stopPropagation()
+    form.handleSubmit()
+  }
+
+  return (
+    <>
+      <main className="background_home flex flex-col gap-2 items-center p-3 xl:p-10 2xl:p-32 sm:flex-row sm:justify-center">
+        <aside className="flex flex-col self-start stroke-1 rr p-3 xl:p-5 bg-white/20 md:w-1/4 w-full">
+          <Link
+            to="/account"
+            className={
+              active.location.pathname === '/account'
+                ? 'text-yellow-custom font-bold'
+                : 'text-white'
+            }
+          >
+            Parametre
+          </Link>
+          <Link
+            to="/account/security"
+            className={
+              active.location.pathname === '/account/security'
+                ? 'text-yellow-custom font-bold'
+                : 'text-white'
+            }
+          >
+            Securite
+          </Link>
+        </aside>
+        <section className="mb-5 flex flex-col justify-center items-center gap-3 stroke-1 rr p-3 xl:p-5 bg-white/20 md:w-1/2">
+          <h2 className="text-3xl uppercase text-yellow-custom shadow_custom lg:text-5xl mb-6">
+            Parametre de securite
+          </h2>
+          <div className="w-full max-w-md flex mb-6">
+            <label
+              htmlFor="double-auth"
+              className="flex items-center gap-2 leading-5 uppercase text-white font-bold text-lg"
+            >
+              <Switch.Root
+                id="double-auth"
+                defaultChecked={false}
+                className="flex box-border shrink border-2 border-red-custom rounded-custom p-0.5 w-10 h-5 bg-transparent transition-colors data-checked:bg-white focus-visible:outline-2 focus-visible:outline-offset-2"
+              >
+                <Switch.Thumb className="w-3.5 h-3 bg-red-custom rounded-[3px] transition-all data-checked:translate-x-4.5" />
+              </Switch.Root>
+              Double authentification
+            </label>
+          </div>
+          <div className="h-0.5 w-full bg-white/30 mb-6"></div>
+          <form onSubmit={onSubmit}>
+            <h3 className="text-3xl text-yellow-custom mb-6">Changer de mot de passe</h3>
+            <div className="w-full max-w-md mb-2">
+              <form.Field
+                name="old_password"
+                children={(field) => (
+                  <Input
+                    field={field}
+                    type="password"
+                    label={'Ancien mot de passe'}
+                    onChange={(e) => field.handleChange(e.target.value)}
+                  />
+                )}
+              />
+            </div>
+            <div className="w-full max-w-md mb-2">
+              <form.Field
+                name="password"
+                children={(field) => (
+                  <Input
+                    field={field}
+                    label={'Nouveau mot de passe'}
+                    type="password"
+                    onChange={(e) => field.handleChange(e.target.value)}
+                  />
+                )}
+              />
+            </div>
+            <div className="w-full max-w-md mb-12">
+              <form.Subscribe
+                selector={(state) =>
+                  [
+                    state.canSubmit,
+                    state.isSubmitting,
+                    state.errorMap.onSubmit,
+                    state.isDirty,
+                  ] as const
+                }
+                children={([canSubmit, isSubmitting, error, isDirty]) => (
+                  <div className="flex flex-col gap-2">
+                    {error ? (
+                      <p className="text-sm text-red-500 xl:text-xl">{String(error)}</p>
+                    ) : null}
+                    <Button
+                      type="submit"
+                      className="font-bold uppercase xl:text-xl xl:py-7"
+                      disabled={!canSubmit || !isDirty}
+                    >
+                      {isSubmitting ? 'Enregistre...' : 'Enregistrer'}
+                    </Button>
+                    <Button
+                      type="button"
+                      disabled={!isDirty || isSubmitting}
+                      onClick={() => form.reset()}
+                      variant="secondary"
+                      className="uppercase font-bold xl:text-xl xl:py-7"
+                    >
+                      Annuler
+                    </Button>
+                  </div>
+                )}
+              />
+            </div>
+          </form>
+        </section>
+      </main>
+    </>
+  )
+}
+
+export default Security
