@@ -1,5 +1,6 @@
 import type { loginUser } from '@/pages/auth/login'
-import type { updateUser } from '@/pages/auth/profil'
+import type { updateUser } from '@/pages/auth/profil/profil'
+import type { updateUserPassword } from '@/pages/auth/profil/security'
 import type { createUser } from '@/pages/auth/signup'
 import { client } from '@lib/client'
 
@@ -38,4 +39,46 @@ export async function updateUser(updated_user: updateUser) {
   }
   //FIX: update from backend maybe email ???
   return await client.api.account.profile.update(data).safe()
+}
+
+export async function updateAvatar(file: File | Blob) {
+  const data = {
+    body: {
+      avatar: file,
+    },
+  }
+  return await client.api.account.profile.uploadAvatar(data).safe()
+}
+
+export async function updatePassword(params: updateUserPassword) {
+  const data = {
+    body: {
+      newPassword: params.password,
+      newPasswordConf: params.confirm_password,
+      currentPassword: params.old_password
+    }
+  }
+  return await client.api.account.profile.updatePassword(data).safe()
+}
+
+export async function generate2FA() {
+  return await client.api.account.twoFactorAuths.generate({}).safe()
+}
+
+export async function enable2FA(code: string) {
+  const data = {
+    body: {
+      code,
+    },
+  }
+  return await client.api.account.twoFactorAuths.enable(data).safe()
+}
+
+export async function disable2FA(code: string) {
+  const data = {
+    body: {
+      code,
+    },
+  }
+  return await client.api.account.twoFactorAuths.disable(data).safe()
 }

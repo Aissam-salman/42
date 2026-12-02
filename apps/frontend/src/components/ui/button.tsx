@@ -15,6 +15,7 @@ const buttonVariants = cva(
         link: 'text-medium text-sm text-secondary-foreground',
         alternative:
           'bg-primary uppercase sm:text-xl font-bold text-dark-custom shadow_custom hover:bg-primary/80',
+        destructive: 'bg-red-500/40 text-red-500 xl:text-xl',
       },
       size: {
         default: 'h-8 px-2.5 has-data-[icon=inline-end]:pr-2 has-data-[icon=inline-start]:pl-2',
