@@ -2,9 +2,13 @@ import type { ReactNode } from 'react';
 import { RANK_LABEL } from '@api-starter-kit/engine';
 import type { Card as CardT, Rank, SuitId, SuitRule } from '@api-starter-kit/engine';
 
+/** `hand` : carte en main ; `played` : carte posée, plus petite, dans le panneau de score. */
+type Size = 'hand' | 'played';
+
 interface Props {
   card: CardT;
   suit: SuitRule;
+  size?: Size;
   selected?: boolean;
   scoring?: boolean;
   dimmed?: boolean;
@@ -13,22 +17,16 @@ interface Props {
 }
 
 /* DA tarot (cf. « Two of Fucks » du moodboard Miro) : bordure à la couleur de la famille, cadre noir épais, cartouche numéral en haut,
-   ciel pastel, bandeau titre en bas. SVG plat, sans <defs> : pas d'id à dédoublonner entre 8+ cartes. */
-
-const ROMAN: Record<Rank, string> = {
-  2: 'II', 3: 'III', 4: 'IV', 5: 'V', 6: 'VI', 7: 'VII', 8: 'VIII', 9: 'IX', 10: 'X',
-  11: 'XI', 12: 'XII', 13: 'XIII', 14: 'I',
-};
-// Numérotation de tarot : figures XI–XIII, As = I (la carte reste la plus forte). Pas de lettre « V » pour le
-// Valet, qui se lirait 5.
+   ciel pastel, bandeau titre en bas. Familles et valeurs classiques : cœur, carreau, pique, trèfle ; A, 2–10, V, D, R.
+   SVG plat, sans <defs> : pas d'id à dédoublonner entre 8+ cartes. */
 
 const RANK_NAME: Record<Rank, string> = {
   2: 'Deux', 3: 'Trois', 4: 'Quatre', 5: 'Cinq', 6: 'Six', 7: 'Sept', 8: 'Huit', 9: 'Neuf', 10: 'Dix',
   11: 'Valet', 12: 'Dame', 13: 'Roi', 14: 'As',
 };
 
-/** « de Coupes » / « d’Épées » : élision devant voyelle ou h muet. */
-export function ofSuit(name: string): string {
+/** « de Cœur » ; élision devant voyelle ou h muet si le labo renomme une famille (« d’Épées »). */
+function ofSuit(name: string): string {
   return /^[aeiouyéèêàâîôûh]/i.test(name) ? `d’${name}` : `de ${name}`;
 }
 
@@ -36,7 +34,9 @@ const INK = '#111';
 const CREAM = '#f4e9cf';
 const SKY = '#9fd4e4';
 const SEA = '#5fa9c9';
-const STEEL = '#e6edf1';
+
+/** Centres des trois ronds du trèfle. */
+const CLUB_LOBES = [[0, -8.5], [-8.5, 2], [8.5, 2]] as const;
 
 const W = 120;
 const H = 200;
@@ -48,40 +48,36 @@ function Emblem({ id, color, x, y, s }: { id: SuitId; color: string; x: number; 
   const common = { stroke: INK, strokeWidth: sw, strokeLinejoin: 'round' as const };
   let body: ReactNode;
   switch (id) {
-    case 'coupes':
+    case 'coeur':
       body = (
-        <>
-          <path d="M-14,-16 H14 C14,-1 8,5 0,5 C-8,5 -14,-1 -14,-16 Z" fill={color} {...common} />
-          <rect x={-2.5} y={5} width={5} height={8} fill={color} {...common} />
-          <path d="M-10,19 H10 L6,13 H-6 Z" fill={color} {...common} />
-        </>
+        <path
+          d="M0,18 C-7,11 -18,4 -18,-6 C-18,-13 -13,-18 -7,-18 C-3,-18 -1,-15 0,-12 C1,-15 3,-18 7,-18 C13,-18 18,-13 18,-6 C18,4 7,11 0,18 Z"
+          fill={color}
+          {...common}
+        />
       );
       break;
-    case 'deniers':
+    case 'carreau':
+      body = <path d="M0,-20 L14,0 L0,20 L-14,0 Z" fill={color} {...common} />;
+      break;
+    case 'pique':
       body = (
-        <>
-          <circle r={17} fill={color} {...common} />
-          <circle r={11} fill="none" {...common} />
-          <path d="M0,-8 L2.4,-2.4 L8,0 L2.4,2.4 L0,8 L-2.4,2.4 L-8,0 L-2.4,-2.4 Z" fill={INK} />
-        </>
+        <path
+          d="M0,-19 C-7,-12 -18,-5 -18,4 C-18,10 -13,13 -8,13 C-5,13 -3,12 -1.5,10 L-5,19 H5 L1.5,10 C3,12 5,13 8,13 C13,13 18,10 18,4 C18,-5 7,-12 0,-19 Z"
+          fill={color}
+          {...common}
+        />
       );
       break;
-    case 'epees':
+    case 'trefle':
+      // Trois ronds et une tige. On trace les contours, puis on repeint l'intérieur par-dessus :
+      // les traits disparaissent là où les ronds se chevauchent, seul le contour extérieur reste.
       body = (
         <>
-          <path d="M0,-21 L4.5,-14 V7 H-4.5 V-14 Z" fill={STEEL} {...common} />
-          <rect x={-12} y={7} width={24} height={5} rx={1.5} fill={color} {...common} />
-          <rect x={-2.5} y={12} width={5} height={6} fill={color} {...common} />
-          <circle cy={20.5} r={3} fill={color} {...common} />
-        </>
-      );
-      break;
-    case 'batons':
-      body = (
-        <>
-          <path d="M-5,-12 Q-12,-17 -12,-9 Q-8,-7 -5,-9 Z" fill="#7bc47f" {...common} />
-          <path d="M5,0 Q12,-5 12,3 Q8,5 5,3 Z" fill="#7bc47f" {...common} />
-          <rect x={-4.5} y={-20} width={9} height={40} rx={4.5} fill={color} {...common} />
+          <path d="M-1.5,0 L-5,19 H5 L1.5,0 Z" fill={color} {...common} />
+          {CLUB_LOBES.map(([cx, cy], i) => <circle key={i} cx={cx} cy={cy} r={8} fill={color} {...common} />)}
+          {CLUB_LOBES.map(([cx, cy], i) => <circle key={`f${i}`} cx={cx} cy={cy} r={8 - sw / 2} fill={color} />)}
+          <circle cy={1} r={4.5} fill={color} />
         </>
       );
       break;
@@ -157,11 +153,11 @@ function Art({ card, color }: { card: CardT; color: string }) {
 }
 
 function TarotFace({ card, suit }: { card: CardT; suit: SuitRule }) {
-  const numeral = ROMAN[card.rank];
+  const numeral = RANK_LABEL[card.rank];
   const title = `${RANK_NAME[card.rank]} ${ofSuit(suit.name)}`.toUpperCase();
   const stroke = { stroke: INK, strokeWidth: 3, strokeLinejoin: 'round' as const };
   return (
-    <svg className="card-face" viewBox={`0 0 ${W} ${H}`} aria-hidden="true" focusable="false">
+    <svg className="block size-full" viewBox={`0 0 ${W} ${H}`} aria-hidden="true" focusable="false">
       {/* bordure à la couleur de la famille (réglable dans le labo) */}
       <rect x={0} y={0} width={W} height={H} rx={9} fill={suit.color} />
       {/* ciel */}
@@ -179,8 +175,7 @@ function TarotFace({ card, suit }: { card: CardT; suit: SuitRule }) {
         x={CX}
         y={26}
         textAnchor="middle"
-        className="card-numeral"
-        {...(numeral.length > 3 ? { textLength: 48, lengthAdjust: 'spacingAndGlyphs' } : {})}
+        className="fill-[#111] font-tarot text-[22px] font-black"
       >
         {numeral}
       </text>
@@ -190,7 +185,7 @@ function TarotFace({ card, suit }: { card: CardT; suit: SuitRule }) {
         x={CX}
         y={182.5}
         textAnchor="middle"
-        className="card-title"
+        className="fill-[#111] font-tarot text-[11.5px] font-black"
         {...(title.length * 8.4 > 94 ? { textLength: 94, lengthAdjust: 'spacingAndGlyphs' } : {})}
       >
         {title}
@@ -199,20 +194,38 @@ function TarotFace({ card, suit }: { card: CardT; suit: SuitRule }) {
   );
 }
 
-export function Card({ card, suit, selected, scoring, dimmed, order, onClick }: Props) {
-  const label = RANK_LABEL[card.rank];
-  const cls = ['card', selected && 'is-selected', scoring && 'is-scoring', dimmed && 'is-dimmed'].filter(Boolean).join(' ');
+// Taille et ombre portée selon l'endroit où la carte est affichée.
+const SIZE: Record<Size, string> = {
+  hand: 'h-[140px] w-[84px] rounded-[7px] shadow-[5px_5px_0_#000] max-sm:h-[84px] max-sm:w-[50px] max-sm:rounded-[4px] max-sm:shadow-[3px_3px_0_#000]',
+  played: 'h-[90px] w-[54px] rounded-[5px] shadow-[3px_3px_0_#000]',
+};
+
+export function Card({ card, suit, size = 'hand', selected, scoring, dimmed, order, onClick }: Props) {
+  // `ring` et `shadow` se cumulent (deux variables CSS distinctes) : le liseré jaune s'ajoute à l'ombre.
+  const base = 'relative flex-none cursor-pointer p-0 transition duration-150 disabled:cursor-default';
+  const cls = [
+    base,
+    SIZE[size],
+    selected && '-translate-y-4 ring-3 ring-primary',
+    scoring && 'ring-3 ring-primary',
+    dimmed && 'opacity-40',
+    onClick && !selected && 'hover:-translate-y-1',
+  ].filter(Boolean).join(' ');
   return (
     <button
       type="button"
       className={cls}
       onClick={onClick}
       disabled={!onClick}
-      aria-pressed={selected}
-      aria-label={`${label} ${ofSuit(suit.name)}`}
+      aria-pressed={onClick ? !!selected : undefined}
+      aria-label={`${RANK_NAME[card.rank]} ${ofSuit(suit.name)}`}
     >
       <TarotFace card={card} suit={suit} />
-      {order !== undefined && <span className="card-order">{order}</span>}
+      {order !== undefined && (
+        <span className="absolute -top-2.5 -right-2.5 grid size-6 max-sm:right-auto max-sm:-left-1.5 place-items-center rounded-full border-2 border-black bg-primary font-display text-base leading-none text-primary-foreground">
+          {order}
+        </span>
+      )}
     </button>
   );
 }

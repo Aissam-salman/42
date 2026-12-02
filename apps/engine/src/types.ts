@@ -1,7 +1,7 @@
 // Types du moteur. Aucun import React ici : ce dossier doit pouvoir partir tel quel côté serveur.
 
-export type SuitId = 'coupes' | 'deniers' | 'epees' | 'batons';
-export const SUIT_IDS: readonly SuitId[] = ['coupes', 'deniers', 'epees', 'batons'];
+export type SuitId = 'coeur' | 'carreau' | 'pique' | 'trefle';
+export const SUIT_IDS: readonly SuitId[] = ['coeur', 'carreau', 'pique', 'trefle'];
 
 /** 2..10, 11 = Valet, 12 = Dame, 13 = Roi, 14 = As */
 export type Rank = 2 | 3 | 4 | 5 | 6 | 7 | 8 | 9 | 10 | 11 | 12 | 13 | 14;
@@ -29,8 +29,8 @@ export type HandId = (typeof HAND_IDS)[number];
 
 export interface HandRule {
   label: string;
+  /** Points de base de la main, ajoutés aux points des cartes qui comptent. */
   points: number;
-  mult: number;
   enabled: boolean;
 }
 
@@ -40,10 +40,6 @@ export interface SuitRule {
   color: string;
   /** Ajouté aux points pour chaque carte de cette famille qui compte. */
   points: number;
-  /** Ajouté au mult pour chaque carte de cette famille qui compte. */
-  plusMult: number;
-  /** Multiplie le mult pour chaque carte de cette famille qui compte (1 = neutre). */
-  xMult: number;
 }
 
 export interface GameRule {
@@ -72,11 +68,10 @@ export type StepKind = 'hand' | 'card' | 'suit' | 'total';
 export interface ScoreStep {
   kind: StepKind;
   label: string;
-  /** Ce que l'étape ajoute, en texte (« +11 points », « ×1.5 mult »). */
+  /** Ce que l'étape ajoute, en texte (« +11 points »). */
   effect: string;
-  /** Valeurs courantes après l'étape. */
+  /** Total courant après l'étape. */
   points: number;
-  mult: number;
   cardId?: string;
 }
 
@@ -84,7 +79,10 @@ export interface ScoreResult {
   hand: HandId | null;
   scoringIds: string[];
   steps: ScoreStep[];
-  points: number;
-  mult: number;
+  /** Points de base de la main reconnue. */
+  base: number;
+  /** Points des cartes qui comptent : rang + bonus de famille. */
+  cardPoints: number;
+  /** score = base + cardPoints. Pas de multiplicateur. */
   score: number;
 }

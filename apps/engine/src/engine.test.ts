@@ -5,9 +5,10 @@ import { detectHand } from './hands.ts';
 import { crowdLevel, scoreHand } from './score.ts';
 import type { Card, Rank, SuitId } from './types.ts';
 
-const S: Record<string, SuitId> = { c: 'coupes', d: 'deniers', e: 'epees', b: 'batons' };
+/** Familles : c = cœur, k = carreau, p = pique, t = trèfle. */
+const S: Record<string, SuitId> = { c: 'coeur', k: 'carreau', p: 'pique', t: 'trefle' };
 const R: Record<string, Rank> = { V: 11, D: 12, R: 13, A: 14 };
-/** "Ac 10e 5b" → cartes. */
+/** "Ac 10p 5t" → cartes. */
 function h(s: string): Card[] {
   return s.split(' ').map((t) => {
     const suit = S[t.slice(-1)];
@@ -21,25 +22,25 @@ const hand = (s: string) => detectHand(h(s))?.hand;
 describe('detectHand', () => {
   it.each([
     ['Ac', 'high_card'],
-    ['Ac 3e 7b 9d Ve', 'high_card'],
-    ['Ac Ae', 'pair'],
-    ['Ac Ae 7b', 'pair'],
-    ['Ac Ae 7b 7d', 'two_pair'],
-    ['Ac Ae Ab 2d', 'three'],
-    ['2c 3e 4b 5d 6c', 'straight'],
-    ['Ac 2e 3b 4d 5c', 'straight'],
-    ['10c Ve Db Rd Ac', 'straight'],
+    ['Ac 3p 7t 9k Vp', 'high_card'],
+    ['Ac Ap', 'pair'],
+    ['Ac Ap 7t', 'pair'],
+    ['Ac Ap 7t 7k', 'two_pair'],
+    ['Ac Ap At 2k', 'three'],
+    ['2c 3p 4t 5k 6c', 'straight'],
+    ['Ac 2p 3t 4k 5c', 'straight'],
+    ['10c Vp Dt Rk Ac', 'straight'],
     ['2c 5c 7c 9c Rc', 'flush'],
-    ['Ac Ae Ab 7d 7c', 'full_house'],
-    ['7c 7e 7b 7d Ac', 'four'],
-    ['5e 6e 7e 8e 9e', 'straight_flush'],
+    ['Ac Ap At 7k 7c', 'full_house'],
+    ['7c 7p 7t 7k Ac', 'four'],
+    ['5p 6p 7p 8p 9p', 'straight_flush'],
     ['10c Vc Dc Rc Ac', 'straight_flush'],
   ])('%s → %s', (cards, expected) => {
     expect(hand(cards)).toBe(expected);
   });
 
   it('pas de suite qui boucle (R-A-2-3-4)', () => {
-    expect(hand('Rc Ae 2b 3d 4c')).toBe('high_card');
+    expect(hand('Rc Ap 2t 3k 4c')).toBe('high_card');
   });
 
   it('suite et couleur exigent 5 cartes', () => {
@@ -49,38 +50,47 @@ describe('detectHand', () => {
   it('une main désactivée retombe sur la suivante', () => {
     const r = detectHand(h('2c 5c 7c 9c Rc'), (id) => id !== 'flush');
     expect(r?.hand).toBe('high_card');
-    const full = detectHand(h('Ac Ae Ab 7d 7c'), (id) => id !== 'full_house');
+    const full = detectHand(h('Ac Ap At 7k 7c'), (id) => id !== 'full_house');
     expect(full?.hand).toBe('three');
   });
 
   it('seules les cartes qui comptent sont retenues', () => {
-    expect(detectHand(h('Ac Ae 7b'))!.scoring.map((c) => c.rank)).toEqual([14, 14]);
-    expect(detectHand(h('3c 9e 7b'))!.scoring.map((c) => c.rank)).toEqual([9]);
+    expect(detectHand(h('Ac Ap 7t'))!.scoring.map((c) => c.rank)).toEqual([14, 14]);
+    expect(detectHand(h('3c 9p 7t'))!.scoring.map((c) => c.rank)).toEqual([9]);
   });
 });
 
 describe('scoreHand', () => {
-  it('paire d’As : (10 + 11 + 11) × 2 = 64', () => {
-    const r = scoreHand(h('Ac Ae 7b'), DEFAULT_RULES);
+  it('paire d’As : 10 + 11 + 11 = 32', () => {
+    const r = scoreHand(h('Ac Ap 7t'), DEFAULT_RULES);
     expect(r.hand).toBe('pair');
-    expect(r.points).toBe(32);
-    expect(r.mult).toBe(2);
-    expect(r.score).toBe(64);
+    expect(r.base).toBe(10);
+    expect(r.cardPoints).toBe(22);
+    expect(r.score).toBe(32);
   });
 
-  it('couleur : (35 + 2+5+7+9+10) × 4 = 272', () => {
-    expect(scoreHand(h('2c 5c 7c 9c Rc'), DEFAULT_RULES).score).toBe(272);
+  it('couleur : 35 + 2+5+7+9+10 = 68', () => {
+    expect(scoreHand(h('2c 5c 7c 9c Rc'), DEFAULT_RULES).score).toBe(68);
   });
 
-  it('les familles : +points, +mult puis ×mult, carte par carte', () => {
+  it('carte haute : 0 + la carte qui compte', () => {
+    expect(scoreHand(h('3c 9p 7t'), DEFAULT_RULES).score).toBe(9);
+  });
+
+  it('les familles : +points pour chaque carte qui compte', () => {
     const rules = cloneRules(DEFAULT_RULES);
-    rules.suits.coupes = { ...rules.suits.coupes, points: 5, plusMult: 1, xMult: 2 };
-    // paire Ac Ae : base 10×2 ; Ac → +11, +5 points, mult (2+1)×2 = 6 ; Ae → +11
-    const r = scoreHand(h('Ac Ae'), rules);
-    expect(r.points).toBe(37);
-    expect(r.mult).toBe(6);
-    expect(r.score).toBe(222);
+    rules.suits.coeur = { ...rules.suits.coeur, points: 5 };
+    // paire Ac Ap : base 10 ; Ac → +11, +5 (cœur) ; Ap → +11
+    const r = scoreHand(h('Ac Ap'), rules);
+    expect(r.score).toBe(37);
     expect(r.steps.map((s) => s.kind)).toEqual(['hand', 'card', 'suit', 'card', 'total']);
+    expect(r.steps.at(-1)?.points).toBe(37);
+  });
+
+  it('l’ordre des cartes ne change pas le score', () => {
+    const rules = cloneRules(DEFAULT_RULES);
+    rules.suits.coeur = { ...rules.suits.coeur, points: 5 };
+    expect(scoreHand(h('Ac Ap 7t'), rules).score).toBe(scoreHand(h('7t Ap Ac'), rules).score);
   });
 
   it('main vide → 0', () => {
@@ -96,11 +106,13 @@ describe('deck & foule', () => {
     expect(shuffle(deck, makeRng(42))).not.toEqual(shuffle(deck, makeRng(43)));
   });
 
-  it('paliers de foule', () => {
+  it('paliers de foule : paire, brelan, carré, quinte flush', () => {
     const t = DEFAULT_RULES.crowd;
-    expect(crowdLevel(0, t)).toBe(0);
-    expect(crowdLevel(64, t)).toBe(1);
-    expect(crowdLevel(272, t)).toBe(2);
-    expect(crowdLevel(5000, t)).toBe(4);
+    const level = (s: string) => crowdLevel(scoreHand(h(s), DEFAULT_RULES).score, t);
+    expect(level('Ac')).toBe(0);
+    expect(level('2c 2p')).toBe(1);
+    expect(level('2c 2p 2t')).toBe(2);
+    expect(level('2c 2p 2t 2k')).toBe(3);
+    expect(level('2c 3c 4c 5c 6c')).toBe(4);
   });
 });

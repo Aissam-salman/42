@@ -15,7 +15,7 @@ export const PLAYERS: readonly PlayerId[] = [0, 1];
 export interface PlayerState {
   hand: Card[];
   drawPile: Card[];
-  /** Ordre de sélection = ordre de pose (il compte pour les ×mult de famille). */
+  /** Ordre de sélection = ordre de pose (affiché sur les cartes ; il ne change pas le score). */
   selected: string[];
   /** Cumulé sur tout le match. */
   discardsUsed: number;
@@ -88,7 +88,7 @@ export function winner(m: MatchState, rules: Rules): PlayerId | null {
   return a === b ? null : a > b ? 0 : 1;
 }
 
-const SUIT_ORDER = { coupes: 0, deniers: 1, epees: 2, batons: 3 } as const;
+const SUIT_ORDER = { coeur: 0, carreau: 1, pique: 2, trefle: 3 } as const;
 
 function setPlayer(m: MatchState, p: PlayerId, pl: PlayerState): MatchState {
   const players = m.players.slice() as [PlayerState, PlayerState];
