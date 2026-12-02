@@ -3,7 +3,7 @@ import { cva, type VariantProps } from 'class-variance-authority'
 
 const buttonVariants = cva(
   `inline-flex shrink-0 items-center justify-center
-  rounded-custom border border-transparent
+  rr border border-transparent
   transition-all outline-none select-none disabled:pointer-events-none
   disabled:opacity-50 focus-visible:border-ring focus-visible:ring-3
   focus-visible:ring-red-custom cursor-pointer [&_svg]:shrink-0 [&_svg:not([class*='size-'])]:size-4`,
@@ -15,6 +15,7 @@ const buttonVariants = cva(
         link: 'text-medium text-sm text-secondary-foreground',
         alternative:
           'bg-primary uppercase sm:text-xl font-bold text-dark-custom shadow_custom hover:bg-primary/80',
+        destructive: 'bg-red-500/40 text-red-500 xl:text-xl',
       },
       size: {
         default: 'h-8 px-2.5 has-data-[icon=inline-end]:pr-2 has-data-[icon=inline-start]:pl-2',
