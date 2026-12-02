@@ -24,21 +24,19 @@ const schemaZodUser = z.object({
 
 type switchState = 'activate' | 'disable' | 'loading'
 
-type OTPFieldRootCompleteEventDetails =
-  | { reason: 'input-change'; event: InputEvent | Event }
-  | { reason: 'input-paste'; event: ClipboardEvent }
-
 const Security = () => {
   const id = useId()
   const descriptionId = `${id}-description`
   const user = useUserStore((state) => state.user)
   const { active } = useRouterState()
-  const state: switchState = user.isTwoFactorEnabled ? 'activate' : 'disable'
+  const state: switchState = user?.isTwoFactorEnabled ? 'activate' : 'disable'
   const [isEnable2fa, setIsEnable2fa] = useState<switchState | undefined>(state)
   const [qrCodeUrl, setQrCodeUrl] = useState<string>('')
+  const [secret, setSecret] = useState<string>('')
   const setUser = useUserStore((state) => state.setUser)
   const [code, setCode] = useState('')
   const [open, setOpen] = useState<boolean>(false)
+  const [error2FA, setError2FA] = useState<string>('')
 
   const defaultUser: updateUserPassword = {
     password: '',
@@ -81,59 +79,72 @@ const Security = () => {
   }
 
   const onChange2fa = async (checked: boolean) => {
+    setIsEnable2fa('loading')
     if (checked) {
-      setIsEnable2fa('activate')
       const [res, err] = await generate2FA()
       if (err) {
-        console.log(err.message)
+        setError2FA(err.message)
+        setCode('')
+        setIsEnable2fa('disable')
         return
       }
       setQrCodeUrl(res.data.qrCodeUrl)
-      setOpen(true)
-    } else {
-      setIsEnable2fa('disable')
-      const [res, err] = await disable2FA(code)
-      if (err) {
-        console.log('disable 2fa error', err.message)
-        return
-      }
-      setQrCodeUrl('')
-      setCode('')
-      console.log(res.data.message)
+      setSecret(res.data.secret)
     }
+    setOpen(true)
+    setError2FA('')
   }
 
-  const handleOTP = async (value: string, eventDetails: OTPFieldRootCompleteEventDetails) => {
-    console.log(value)
-    console.log(eventDetails)
-
-    const [res, err] = await enable2FA(value)
-    if (err) {
-      console.log(err.message)
+  const handleOTP = async (value: string) => {
+    if (user.isTwoFactorEnabled) {
+      const [res, err] = await disable2FA(value)
+      if (err) {
+        setIsEnable2fa('activate')
+        setCode('')
+        setError2FA(err.message)
+        return
+      }
       setIsEnable2fa('disable')
-
-      return
+      console.log(res.data.message)
+    } else {
+      const [res, err] = await enable2FA(value)
+      if (err) {
+        setIsEnable2fa('disable')
+        setCode('')
+        setError2FA(err.message)
+        return
+      }
+      console.log(res.data.message)
+      setIsEnable2fa('activate')
     }
-    console.log(res.data.message)
-    setIsEnable2fa('activate')
     const [resa, error] = await getCurrentUserWithToken()
     if (error) {
-      console.log(error.message)
+      setError2FA(error.message)
+      setCode('')
       return
     }
     setUser(resa.data)
+    setOpen(false)
+    setCode('')
+    setError2FA('')
     return
   }
 
-  const handleCancel = (e: Event) => {
+  const handleCancel = async () => {
     setOpen(false)
-    setIsEnable2fa('disable')
+    if (user.isTwoFactorEnabled) {
+      setIsEnable2fa('activate')
+    } else {
+      setIsEnable2fa('disable')
+    }
+    setCode('')
+    setError2FA('')
   }
 
   return (
     <>
       <main className="background_home flex flex-col gap-2 items-center p-3 xl:p-10 2xl:p-32 sm:flex-row sm:justify-center">
-        <Dialog.Root open={open} onOpenChange={setOpen}>
+        <Dialog.Root open={open} onOpenChange={handleCancel}>
           <Dialog.Portal>
             <Dialog.Backdrop
               className={'fixed min-h-dvh inset-0 bg-dark-custom opacity-20 transition-opacity'}
@@ -145,15 +156,17 @@ const Security = () => {
             >
               <div className={''}>
                 <Dialog.Title className={'uppercase'}>Double authentification</Dialog.Title>
-                <Dialog.Description className={''}>
-                  Scan le QR code pour relier ce compte:
-                  <br />
-                  {qrCodeUrl != '' ? (
-                    <>
-                      <img src={qrCodeUrl} alt="qr code" />
-                    </>
-                  ) : null}
-                </Dialog.Description>{' '}
+                <Dialog.Description>
+                  Entre le code de ton application d'authentification
+                </Dialog.Description>
+                {user.isTwoFactorEnabled == false ? (
+                  <div>
+                    Scan le QR code pour relier ce compte:
+                    <br />
+                    <img src={qrCodeUrl} alt="qr code" />
+                    <p>impossible de scanner copier: {secret}</p>
+                  </div>
+                ) : null}
                 <div className={'flex flex-col items-start gap-1 w-full max-w-80'}>
                   <label htmlFor={id} className={'text-sm leading-5 font-bold text-dark-custom'}>
                     Verification code
@@ -163,8 +176,10 @@ const Security = () => {
                     length={OTP_LENGTH}
                     aria-describedby={descriptionId}
                     className={'flex gap-2 w-full'}
-                    // autoSubmit={true}
+                    autoSubmit={true}
                     onValueComplete={handleOTP}
+                    onValueChange={setCode}
+                    value={code}
                   >
                     {Array.from({ length: OTP_LENGTH }, (_, index) => (
                       <OTPField.Input
@@ -179,8 +194,9 @@ const Security = () => {
                     ))}
                   </OTPField.Root>
                   <p id={descriptionId} className="m-0 text-sm leading-5 text-dark-custom">
-                    Enter the 6-character code we sent to your device.
+                    Entre le code 6 chiffres fournit par ton application d'authentification.
                   </p>
+                  {error2FA ? <div className="text-red-500">{error2FA}</div> : null}
                 </div>
               </div>
               <div className={'self-end'}>
@@ -223,6 +239,7 @@ const Security = () => {
               <Switch.Root
                 id="double-auth"
                 onCheckedChange={onChange2fa}
+                disabled={isEnable2fa === 'loading'}
                 checked={isEnable2fa === 'activate' ? true : false}
                 className="flex box-border shrink border-2 border-red-custom rounded-custom p-0.5 w-10 h-5 bg-transparent transition-colors data-checked:bg-white focus-visible:outline-2 focus-visible:outline-offset-2"
               >
@@ -230,6 +247,7 @@ const Security = () => {
               </Switch.Root>
               Double authentification
             </label>
+            {error2FA && open === false ? <div className="text-red-500">{error2FA}</div> : null}
           </div>
           <div className="h-0.5 w-full bg-white/30 mb-6"></div>
           <form onSubmit={onSubmit}>
