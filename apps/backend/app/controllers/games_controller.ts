@@ -1,6 +1,7 @@
 import type { HttpContext } from '@adonisjs/core/http'
 import GameLifecycleService from '#services/game_lifecycle_service'
 import LobbyService from '#services/lobby_service'
+import ReconnectionService from '#services/reconnection_service'
 import GameTransformer from '#transformers/game_transformer'
 import {
   createGameValidator,
@@ -14,10 +15,16 @@ import { inject } from '@adonisjs/core'
 export default class GamesController {
   protected lobbyService: LobbyService
   protected gameLifecycleService: GameLifecycleService
+  protected reconnectionService: ReconnectionService
 
-  constructor(lobbyService: LobbyService, gameLifecycleService: GameLifecycleService) {
+  constructor(
+    lobbyService: LobbyService,
+    gameLifecycleService: GameLifecycleService,
+    reconnectionService: ReconnectionService
+  ) {
     this.lobbyService = lobbyService
     this.gameLifecycleService = gameLifecycleService
+    this.reconnectionService = reconnectionService
   }
   /**
    * @store
@@ -189,6 +196,49 @@ export default class GamesController {
     } = await request.validateUsing(gameIdParamValidator)
 
     const game = await this.gameLifecycleService.startGame(id, user.id)
+    return serialize(GameTransformer.transform(game))
+  }
+
+  /**
+   * @reconnect
+   * @summary Reconnect to an active game
+   * @description Restores a DISCONNECTED player back to JOINED (WAITING) or PLAYING (IN_PROGRESS) and clears disconnectedAt when within the 60s grace period; idempotent if already JOINED, READY, or PLAYING. If the caller's grace period has elapsed, persists the eviction (transferring hostId or deleting a WAITING lobby, or marking LEFT and advancing turn, finishing, or cancelling an IN_PROGRESS game) and returns 410 E_RECONNECT_EXPIRED. In IN_PROGRESS games, also lazily expires other timed-out players and finishes the game with the caller as winnerId if they are the sole remaining active player. Nullable: inviteCode, inviteExpiresAt, currentTurnUserId, winnerId, startedAt, finishedAt, players[].turnOrder, players[].disconnectedAt.
+   * @paramPath id - Game id - @type(number) @required
+   * @responseBody 200 - {"data":{"id":1,"status":"IN_PROGRESS","hostId":1,"isPrivate":false,"minPlayers":2,"maxPlayers":4,"inviteCode":"A1B2C3D4E5F6","inviteExpiresAt":"2026-11-23T10:00:00.000+00:00","currentTurnUserId":1,"winnerId":2,"stateVersion":1,"startedAt":"2026-11-22T10:05:00.000+00:00","finishedAt":"2026-11-22T10:30:00.000+00:00","createdAt":"2026-11-22T10:00:00.000+00:00","updatedAt":"2026-11-22T10:00:00.000+00:00","playersCount":2,"players":[{"id":1,"gameId":1,"userId":1,"score":0,"turnOrder":1,"playerStatus":"PLAYING","disconnectedAt":"2026-11-22T10:10:00.000+00:00","createdAt":"2026-11-22T10:00:00.000+00:00","updatedAt":"2026-11-22T10:00:00.000+00:00","user":{"id":1,"nickname":"neo42","initials":"NE","avatarUrl":"http://localhost:3333/uploads/avatars/default-avatar.png"}}]}}
+   * @responseBody 403 - {"message":"You are not a member of this game"}
+   * @responseBody 404 - {"message":"Game not found"}
+   * @responseBody 409 - {"message":"Game is no longer active | You already left this game"}
+   * @responseBody 410 - {"message":"Reconnect grace period has expired"}
+   * @responseBody 422 - {"errors":[{"message":"The id field must be a number","rule":"number","field":"params.id"}]}
+   */
+  async reconnect({ auth, request, serialize }: HttpContext) {
+    const user = auth.getUserOrFail()
+    const {
+      params: { id },
+    } = await request.validateUsing(gameIdParamValidator)
+
+    const game = await this.reconnectionService.reconnect(id, user.id)
+    return serialize(GameTransformer.transform(game))
+  }
+
+  /**
+   * @forfeit
+   * @summary Forfeit an in-progress game
+   * @description Marks the authenticated player as LEFT in an IN_PROGRESS game (clearing disconnectedAt), lazily expires any timed-out DISCONNECTED peers, increments stateVersion, and resolves game state: cancels the game (winnerId null) if 0 active players remain, finishes the game awarding winnerId to the sole remaining active player if 1 remains, or advances currentTurnUserId to the next PLAYING player in turnOrder wrap-around if 2 or more remain and it was the forfeiter's turn. Pre-game exits must use POST /api/v1/games/:id/leave. Nullable: inviteCode, inviteExpiresAt, currentTurnUserId, winnerId, startedAt, finishedAt, players[].turnOrder, players[].disconnectedAt.
+   * @paramPath id - Game id - @type(number) @required
+   * @responseBody 200 - {"data":{"id":1,"status":"FINISHED","hostId":1,"isPrivate":false,"minPlayers":2,"maxPlayers":4,"inviteCode":"A1B2C3D4E5F6","inviteExpiresAt":"2026-11-23T10:00:00.000+00:00","currentTurnUserId":2,"winnerId":2,"stateVersion":2,"startedAt":"2026-11-22T10:05:00.000+00:00","finishedAt":"2026-11-22T10:30:00.000+00:00","createdAt":"2026-11-22T10:00:00.000+00:00","updatedAt":"2026-11-22T10:00:00.000+00:00","playersCount":1,"players":[{"id":2,"gameId":1,"userId":2,"score":0,"turnOrder":2,"playerStatus":"PLAYING","disconnectedAt":"2026-11-22T10:10:00.000+00:00","createdAt":"2026-11-22T10:00:00.000+00:00","updatedAt":"2026-11-22T10:00:00.000+00:00","user":{"id":2,"nickname":"trinity","initials":"TR","avatarUrl":"http://localhost:3333/uploads/avatars/default-avatar.png"}}]}}
+   * @responseBody 403 - {"message":"You are not a member of this game"}
+   * @responseBody 404 - {"message":"Game not found"}
+   * @responseBody 409 - {"message":"Game is not in progress | You already left this game"}
+   * @responseBody 422 - {"errors":[{"message":"The id field must be a number","rule":"number","field":"params.id"}]}
+   */
+  async forfeit({ auth, request, serialize }: HttpContext) {
+    const user = auth.getUserOrFail()
+    const {
+      params: { id },
+    } = await request.validateUsing(gameIdParamValidator)
+
+    const game = await this.reconnectionService.forfeit(id, user.id)
     return serialize(GameTransformer.transform(game))
   }
 }

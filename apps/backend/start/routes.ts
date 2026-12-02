@@ -69,6 +69,8 @@ router
         router.post('/:id/leave', [controllers.Games, 'leave'])
         router.post('/:id/ready', [controllers.Games, 'ready'])
         router.post('/:id/start', [controllers.Games, 'start'])
+        router.post('/:id/reconnect', [controllers.Games, 'reconnect'])
+        router.post('/:id/forfeit', [controllers.Games, 'forfeit'])
       })
       .prefix('games')
       .as('games')
