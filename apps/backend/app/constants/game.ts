@@ -24,3 +24,7 @@ export const LOBBY_LIMITS = {
   MAX_PLAYERS: 4,
   INVITE_TTL_HOURS: 24,
 } as const
+
+export const RECONNECTION_LIMITS = {
+  GRACE_PERIOD_SECONDS: 60,
+} as const
