@@ -5,157 +5,160 @@
 // La manche est finie quand les deux ont posé. Les défausses sont un budget pour tout le match.
 // Le temps n'est pas géré ici : c'est l'appelant qui envoie `timeout` quand le chrono d'un joueur expire.
 
-import { createDeck, makeRng, shuffle } from './deck.ts';
-import { scoreHand } from './score.ts';
-import type { Card, Rules } from './types.ts';
+import { createDeck, seededRandom, shuffle, sortHand } from './deck.ts'
+import { GAME } from './rules.ts'
+import { scoreHand } from './score.ts'
+import type { Card } from './types.ts'
 
-export type PlayerId = 0 | 1;
-export const PLAYERS: readonly PlayerId[] = [0, 1];
+export type PlayerId = 0 | 1
+export const PLAYER_IDS: readonly PlayerId[] = [0, 1]
 
 export interface PlayerState {
-  hand: Card[];
-  drawPile: Card[];
-  /** Ordre de sélection = ordre de pose (affiché sur les cartes ; il ne change pas le score). */
-  selected: string[];
+  hand: Card[]
+  drawPile: Card[]
+  /** Dans l'ordre de sélection, qui est l'ordre de pose (affiché sur les cartes, sans effet sur le score). */
+  selectedIds: string[]
   /** Cumulé sur tout le match. */
-  discardsUsed: number;
+  discardsUsed: number
   /** Cartes posées dans la manche en cours ; null tant que le joueur n'a pas posé. */
-  played: Card[] | null;
+  playedCards: Card[] | null
   /** Vrai si la pose vient de la fin du chrono. */
-  timedOut: boolean;
-  /** Score de chaque manche terminée par ce joueur (index = manche). */
-  scores: number[];
-  /** Règles au moment de la pose, pour le comparateur du labo. */
-  rulesAtPlay: Rules | null;
+  timedOut: boolean
+  /** Score de chaque manche jouée (index = manche). */
+  roundScores: number[]
 }
 
 export interface MatchState {
-  seed: number;
+  seed: number
   /** Manche en cours, à partir de 0. */
-  round: number;
-  players: [PlayerState, PlayerState];
+  round: number
+  players: [PlayerState, PlayerState]
 }
 
 export type MatchAction =
-  | { type: 'new'; seed: number; rules: Rules }
-  | { type: 'toggle'; p: PlayerId; id: string; max: number }
-  | { type: 'discard'; p: PlayerId; rules: Rules }
-  | { type: 'play'; p: PlayerId; rules: Rules }
-  | { type: 'timeout'; p: PlayerId; rules: Rules }
-  | { type: 'sort'; p: PlayerId; by: 'rank' | 'suit' }
-  | { type: 'nextRound'; rules: Rules };
+  | { type: 'newMatch'; seed: number }
+  | { type: 'nextRound' }
+  | { type: 'toggleCard'; player: PlayerId; cardId: string }
+  | { type: 'sortHand'; player: PlayerId; by: 'rank' | 'suit' }
+  | { type: 'discard' | 'play' | 'timeout'; player: PlayerId }
 
 /** Donne reproductible : même seed → mêmes mains, manche par manche et joueur par joueur. */
-function dealHand(seed: number, round: number, p: PlayerId, rules: Rules) {
-  const deck = shuffle(createDeck(), makeRng((seed * 1009 + round * 31 + p * 7 + 1) >>> 0));
-  const n = Math.max(1, Math.min(rules.game.handSize, deck.length));
-  return { hand: deck.slice(0, n), drawPile: deck.slice(n) };
+function dealRound(seed: number, round: number, previous?: MatchState['players']) {
+  const dealPlayer = (id: PlayerId): PlayerState => {
+    const deck = shuffle(createDeck(), seededRandom((seed * 1009 + round * 31 + id * 7 + 1) >>> 0))
+    return {
+      hand: deck.slice(0, GAME.handSize),
+      drawPile: deck.slice(GAME.handSize),
+      selectedIds: [],
+      discardsUsed: previous?.[id].discardsUsed ?? 0,
+      playedCards: null,
+      timedOut: false,
+      roundScores: previous?.[id].roundScores ?? [],
+    }
+  }
+  return [dealPlayer(0), dealPlayer(1)] as MatchState['players']
 }
 
-function freshPlayer(seed: number, p: PlayerId, rules: Rules): PlayerState {
-  return {
-    ...dealHand(seed, 0, p, rules),
-    selected: [],
-    discardsUsed: 0,
-    played: null,
-    timedOut: false,
-    scores: [],
-    rulesAtPlay: null,
-  };
+export function newMatch(seed: number): MatchState {
+  return { seed, round: 0, players: dealRound(seed, 0) }
 }
 
-export function newMatch(seed: number, rules: Rules): MatchState {
-  return { seed, round: 0, players: [freshPlayer(seed, 0, rules), freshPlayer(seed, 1, rules)] };
-}
-
-export function total(pl: PlayerState): number {
-  return pl.scores.reduce((a, b) => a + b, 0);
+export function totalScore(player: PlayerState): number {
+  return player.roundScores.reduce((sum, score) => sum + score, 0)
 }
 
 /** La manche en cours est terminée quand les deux joueurs ont posé. */
-export function roundDone(m: MatchState): boolean {
-  return m.players.every((pl) => pl.played !== null);
+export function isRoundOver(match: MatchState): boolean {
+  return match.players.every((player) => player.playedCards !== null)
 }
 
-export function matchOver(m: MatchState, rules: Rules): boolean {
-  return roundDone(m) && m.round >= rules.game.rounds - 1;
+export function isMatchOver(match: MatchState): boolean {
+  return isRoundOver(match) && match.round >= GAME.rounds - 1
+}
+
+/** Le joueur qui a le plus de points ; null en cas d'égalité. */
+export function leadingPlayer([first, second]: readonly number[]): PlayerId | null {
+  return first === second ? null : first > second ? 0 : 1
 }
 
 /** Vainqueur au score cumulé ; null en cas d'égalité ou si le match n'est pas fini. */
-export function winner(m: MatchState, rules: Rules): PlayerId | null {
-  if (!matchOver(m, rules)) return null;
-  const [a, b] = m.players.map(total);
-  return a === b ? null : a > b ? 0 : 1;
+export function getWinner(match: MatchState): PlayerId | null {
+  return isMatchOver(match) ? leadingPlayer(match.players.map(totalScore)) : null
 }
 
-const SUIT_ORDER = { coeur: 0, carreau: 1, pique: 2, trefle: 3 } as const;
-
-function setPlayer(m: MatchState, p: PlayerId, pl: PlayerState): MatchState {
-  const players = m.players.slice() as [PlayerState, PlayerState];
-  players[p] = pl;
-  return { ...m, players };
+/** Les cartes sélectionnées, dans l'ordre de sélection. */
+export function selectedCards(player: PlayerState): Card[] {
+  return player.selectedIds
+    .map((id) => player.hand.find((card) => card.id === id))
+    .filter((card) => card !== undefined)
 }
 
-function commit(pl: PlayerState, round: number, cards: Card[], rules: Rules, timedOut: boolean): PlayerState {
-  const scores = pl.scores.slice();
-  scores[round] = cards.length ? scoreHand(cards, rules).score : 0;
-  return { ...pl, played: cards, selected: [], timedOut, scores, rulesAtPlay: structuredClone(rules) };
+export function discardsLeft(player: PlayerState): number {
+  return Math.max(0, GAME.maxDiscards - player.discardsUsed)
 }
 
-export function matchReducer(m: MatchState, a: MatchAction): MatchState {
-  if (a.type === 'new') return newMatch(a.seed, a.rules);
+export function canDiscard(player: PlayerState): boolean {
+  const count = player.selectedIds.length
+  return count > 0 && discardsLeft(player) > 0 && player.drawPile.length >= count
+}
 
-  if (a.type === 'nextRound') {
-    if (!roundDone(m) || m.round >= a.rules.game.rounds - 1) return m;
-    const round = m.round + 1;
-    const next = (p: PlayerId): PlayerState => ({
-      ...m.players[p],
-      ...dealHand(m.seed, round, p, a.rules),
-      selected: [],
-      played: null,
-      timedOut: false,
-      rulesAtPlay: null,
-    });
-    const players: [PlayerState, PlayerState] = [next(0), next(1)];
-    return { ...m, round, players };
+export function canPlay(player: PlayerState): boolean {
+  return player.selectedIds.length > 0
+}
+
+function updatePlayer(match: MatchState, playerId: PlayerId, changes: Partial<PlayerState>) {
+  const players: MatchState['players'] = [...match.players]
+  players[playerId] = { ...players[playerId], ...changes }
+  return { ...match, players }
+}
+
+/** Pose la sélection et note le score de la manche. Au chrono, une sélection vide vaut 0. */
+function playSelection(match: MatchState, playerId: PlayerId, timedOut: boolean): MatchState {
+  const player = match.players[playerId]
+  const playedCards = selectedCards(player)
+  const roundScores = player.roundScores.slice()
+  roundScores[match.round] = scoreHand(playedCards).score
+  return updatePlayer(match, playerId, { playedCards, selectedIds: [], timedOut, roundScores })
+}
+
+export function matchReducer(match: MatchState, action: MatchAction): MatchState {
+  if (action.type === 'newMatch') return newMatch(action.seed)
+
+  if (action.type === 'nextRound') {
+    if (!isRoundOver(match) || isMatchOver(match)) return match
+    const round = match.round + 1
+    return { ...match, round, players: dealRound(match.seed, round, match.players) }
   }
 
-  const pl = m.players[a.p];
-  if (a.type !== 'sort' && pl.played !== null) return m; // ce joueur a déjà posé cette manche
+  const player = match.players[action.player]
+  if (player.playedCards !== null) return match // ce joueur a déjà posé cette manche
+  const update = (changes: Partial<PlayerState>) => updatePlayer(match, action.player, changes)
 
-  switch (a.type) {
-    case 'toggle': {
-      if (pl.selected.includes(a.id)) return setPlayer(m, a.p, { ...pl, selected: pl.selected.filter((x) => x !== a.id) });
-      if (pl.selected.length >= a.max) return m;
-      return setPlayer(m, a.p, { ...pl, selected: [...pl.selected, a.id] });
+  switch (action.type) {
+    case 'toggleCard': {
+      const { selectedIds } = player
+      if (selectedIds.includes(action.cardId)) {
+        return update({ selectedIds: selectedIds.filter((id) => id !== action.cardId) })
+      }
+      const isFull = selectedIds.length >= GAME.maxSelected
+      return isFull ? match : update({ selectedIds: [...selectedIds, action.cardId] })
     }
+    case 'sortHand':
+      return update({ hand: sortHand(player.hand, action.by) })
     case 'discard': {
-      const n = pl.selected.length;
-      const g = a.rules.game;
-      if (n === 0 || n > g.maxDiscardCards || pl.discardsUsed >= g.maxDiscards || pl.drawPile.length < n) return m;
-      const kept = pl.hand.filter((c) => !pl.selected.includes(c.id));
-      return setPlayer(m, a.p, {
-        ...pl,
-        hand: [...kept, ...pl.drawPile.slice(0, n)],
-        drawPile: pl.drawPile.slice(n),
-        selected: [],
-        discardsUsed: pl.discardsUsed + 1,
-      });
+      if (!canDiscard(player)) return match
+      const count = player.selectedIds.length
+      const keptCards = player.hand.filter((card) => !player.selectedIds.includes(card.id))
+      return update({
+        hand: [...keptCards, ...player.drawPile.slice(0, count)],
+        drawPile: player.drawPile.slice(count),
+        selectedIds: [],
+        discardsUsed: player.discardsUsed + 1,
+      })
     }
     case 'play':
-    case 'timeout': {
-      if (a.type === 'play' && pl.selected.length === 0) return m;
-      // Au chrono : on pose la sélection telle quelle (vide → manche à 0).
-      const cards = pl.selected.map((id) => pl.hand.find((c) => c.id === id)!).filter(Boolean).slice(0, a.rules.game.maxPlay);
-      return setPlayer(m, a.p, commit(pl, m.round, cards, a.rules, a.type === 'timeout'));
-    }
-    case 'sort': {
-      const hand = pl.hand.slice().sort((x, y) =>
-        a.by === 'rank'
-          ? y.rank - x.rank || SUIT_ORDER[x.suit] - SUIT_ORDER[y.suit]
-          : SUIT_ORDER[x.suit] - SUIT_ORDER[y.suit] || y.rank - x.rank,
-      );
-      return setPlayer(m, a.p, { ...pl, hand });
-    }
+      return canPlay(player) ? playSelection(match, action.player, false) : match
+    case 'timeout':
+      return playSelection(match, action.player, true)
   }
 }

@@ -1,88 +1,40 @@
 // Types du moteur. Aucun import React ici : ce dossier doit pouvoir partir tel quel côté serveur.
 
-export type SuitId = 'coeur' | 'carreau' | 'pique' | 'trefle';
-export const SUIT_IDS: readonly SuitId[] = ['coeur', 'carreau', 'pique', 'trefle'];
+export type SuitId = 'coeur' | 'carreau' | 'pique' | 'trefle'
+export const SUIT_IDS: readonly SuitId[] = ['coeur', 'carreau', 'pique', 'trefle']
 
 /** 2..10, 11 = Valet, 12 = Dame, 13 = Roi, 14 = As */
-export type Rank = 2 | 3 | 4 | 5 | 6 | 7 | 8 | 9 | 10 | 11 | 12 | 13 | 14;
-export const RANKS: readonly Rank[] = [2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14];
+export type Rank = 2 | 3 | 4 | 5 | 6 | 7 | 8 | 9 | 10 | 11 | 12 | 13 | 14
+export const RANKS: readonly Rank[] = [2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14]
 
 export interface Card {
-  id: string;
-  suit: SuitId;
-  rank: Rank;
+  id: string
+  suit: SuitId
+  rank: Rank
 }
 
 /** Du plus faible au plus fort : l'ordre sert à choisir la meilleure main reconnue. */
+// prettier-ignore
 export const HAND_IDS = [
-  'high_card',
-  'pair',
-  'two_pair',
-  'three',
-  'straight',
-  'flush',
-  'full_house',
-  'four',
-  'straight_flush',
-] as const;
-export type HandId = (typeof HAND_IDS)[number];
+  'high_card', 'pair', 'two_pair', 'three', 'straight', 'flush', 'full_house', 'four', 'straight_flush',
+] as const
+export type HandId = (typeof HAND_IDS)[number]
 
-export interface HandRule {
-  label: string;
-  /** Points de base de la main, ajoutés aux points des cartes qui comptent. */
-  points: number;
-  enabled: boolean;
-}
-
-export interface SuitRule {
-  name: string;
-  symbol: string;
-  color: string;
-  /** Ajouté aux points pour chaque carte de cette famille qui compte. */
-  points: number;
-}
-
-export interface GameRule {
-  /** Nombre de manches du match. */
-  rounds: number;
-  /** Chrono de chaque joueur, par manche, en secondes. */
-  turnSeconds: number;
-  handSize: number;
-  maxPlay: number;
-  /** Budget de défausses de chaque joueur pour tout le match. */
-  maxDiscards: number;
-  maxDiscardCards: number;
-}
-
-export interface Rules {
-  hands: Record<HandId, HandRule>;
-  rankPoints: Record<Rank, number>;
-  suits: Record<SuitId, SuitRule>;
-  game: GameRule;
-  /** 4 seuils croissants : score >= seuil[i] → niveau de foule i+1. */
-  crowd: [number, number, number, number];
-}
-
-export type StepKind = 'hand' | 'card' | 'suit' | 'total';
-
+/** Une carte qui compte : les points qu'elle ajoute, et le total après elle. */
 export interface ScoreStep {
-  kind: StepKind;
-  label: string;
-  /** Ce que l'étape ajoute, en texte (« +11 points »). */
-  effect: string;
-  /** Total courant après l'étape. */
-  points: number;
-  cardId?: string;
+  card: Card
+  points: number
+  total: number
 }
 
 export interface ScoreResult {
-  hand: HandId | null;
-  scoringIds: string[];
-  steps: ScoreStep[];
+  hand: HandId | null
+  scoringIds: string[]
+  steps: ScoreStep[]
   /** Points de base de la main reconnue. */
-  base: number;
-  /** Points des cartes qui comptent : rang + bonus de famille. */
-  cardPoints: number;
+  base: number
+  /** Points des cartes qui comptent, selon leur rang. */
+  cardPoints: number
   /** score = base + cardPoints. Pas de multiplicateur. */
-  score: number;
+  score: number
 }

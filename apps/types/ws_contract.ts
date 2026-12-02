@@ -15,11 +15,14 @@ export interface SuccessJoinState {
   ok: true;
   users: string[];
 }
+
 export interface ErrorState {
   ok: false;
   error: string;
 }
+
 export type JoinState = SuccessJoinState | ErrorState
+
 export type SendState = { ok: true } | ErrorState
 
 //EVENTS
