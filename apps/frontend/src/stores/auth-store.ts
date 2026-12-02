@@ -27,11 +27,11 @@ export const useUserStore = create<UserState>()(
       setToken: (token) => set({ token }),
       setStatus: (status) => set({ status }),
       logout: () => set({ user: null, token: null, status: 'disconnected' }),
-      login: (user, token) => set({user: user, token: token, status: 'connected'})
+      login: (user, token) => set({ user: user, token: token, status: 'connected' }),
     }),
     {
-      name: "auth_token",
-      partialize: (state) => ({ token: state.token })
+      name: 'auth_token',
+      partialize: (state) => ({ token: state.token }),
     }
-  ),
+  )
 )

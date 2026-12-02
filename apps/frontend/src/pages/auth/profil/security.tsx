@@ -1,11 +1,16 @@
 import { useUserStore } from '@stores/auth-store'
 import { z } from 'zod'
 import { useForm } from '@tanstack/react-form'
-import { useState, type SubmitEvent } from 'react'
+import { useId, useState, type SubmitEvent } from 'react'
 import { Input } from '@components/ui/input'
 import { Button } from '@components/ui/button'
 import { Link, unstable_useRouterState as useRouterState } from 'react-router'
-import { Switch, type SwitchRootChangeEventDetails } from '@base-ui/react/switch'
+import { Switch } from '@base-ui/react/switch'
+import { Dialog } from '@base-ui/react/dialog'
+import { disable2FA, enable2FA, generate2FA, getCurrentUserWithToken } from '@/lib/api'
+import { OTPField } from '@base-ui/react/otp-field'
+
+const OTP_LENGTH = 6
 
 export interface updateUserPassword {
   password: string
@@ -19,11 +24,21 @@ const schemaZodUser = z.object({
 
 type switchState = 'activate' | 'disable' | 'loading'
 
+type OTPFieldRootCompleteEventDetails =
+  | { reason: 'input-change'; event: InputEvent | Event }
+  | { reason: 'input-paste'; event: ClipboardEvent }
+
 const Security = () => {
+  const id = useId()
+  const descriptionId = `${id}-description`
   const user = useUserStore((state) => state.user)
   const { active } = useRouterState()
   const state: switchState = user.isTwoFactorEnabled ? 'activate' : 'disable'
   const [isEnable2fa, setIsEnable2fa] = useState<switchState | undefined>(state)
+  const [qrCodeUrl, setQrCodeUrl] = useState<string>('')
+  const setUser = useUserStore((state) => state.setUser)
+  const [code, setCode] = useState('')
+  const [open, setOpen] = useState<boolean>(false)
 
   const defaultUser: updateUserPassword = {
     password: '',
@@ -65,19 +80,115 @@ const Security = () => {
     formChangePassword.handleSubmit()
   }
 
-  const onChange2fa = (e: unknown) => {
-    console.log(e)
-    if (e) {
+  const onChange2fa = async (checked: boolean) => {
+    if (checked) {
       setIsEnable2fa('activate')
+      const [res, err] = await generate2FA()
+      if (err) {
+        console.log(err.message)
+        return
+      }
+      setQrCodeUrl(res.data.qrCodeUrl)
+      setOpen(true)
     } else {
       setIsEnable2fa('disable')
+      const [res, err] = await disable2FA(code)
+      if (err) {
+        console.log('disable 2fa error', err.message)
+        return
+      }
+      setQrCodeUrl('')
+      setCode('')
+      console.log(res.data.message)
     }
-    console.log('after', isEnable2fa)
+  }
+
+  const handleOTP = async (value: string, eventDetails: OTPFieldRootCompleteEventDetails) => {
+    console.log(value)
+    console.log(eventDetails)
+
+    const [res, err] = await enable2FA(value)
+    if (err) {
+      console.log(err.message)
+      setIsEnable2fa('disable')
+
+      return
+    }
+    console.log(res.data.message)
+    setIsEnable2fa('activate')
+    const [resa, error] = await getCurrentUserWithToken()
+    if (error) {
+      console.log(error.message)
+      return
+    }
+    setUser(resa.data)
+    return
+  }
+
+  const handleCancel = (e: Event) => {
+    setOpen(false)
+    setIsEnable2fa('disable')
   }
 
   return (
     <>
       <main className="background_home flex flex-col gap-2 items-center p-3 xl:p-10 2xl:p-32 sm:flex-row sm:justify-center">
+        <Dialog.Root open={open} onOpenChange={setOpen}>
+          <Dialog.Portal>
+            <Dialog.Backdrop
+              className={'fixed min-h-dvh inset-0 bg-dark-custom opacity-20 transition-opacity'}
+            />
+            <Dialog.Popup
+              className={
+                'box-border flex flex-col gap-4 fixed top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[24rem] max-w-[calc(100vw - 3rem)] -mt-8 p-4 border border-dark-custom bg-white shadow-blue-custom transition-transform transition-opacity'
+              }
+            >
+              <div className={''}>
+                <Dialog.Title className={'uppercase'}>Double authentification</Dialog.Title>
+                <Dialog.Description className={''}>
+                  Scan le QR code pour relier ce compte:
+                  <br />
+                  {qrCodeUrl != '' ? (
+                    <>
+                      <img src={qrCodeUrl} alt="qr code" />
+                    </>
+                  ) : null}
+                </Dialog.Description>{' '}
+                <div className={'flex flex-col items-start gap-1 w-full max-w-80'}>
+                  <label htmlFor={id} className={'text-sm leading-5 font-bold text-dark-custom'}>
+                    Verification code
+                  </label>
+                  <OTPField.Root
+                    id={id}
+                    length={OTP_LENGTH}
+                    aria-describedby={descriptionId}
+                    className={'flex gap-2 w-full'}
+                    // autoSubmit={true}
+                    onValueComplete={handleOTP}
+                  >
+                    {Array.from({ length: OTP_LENGTH }, (_, index) => (
+                      <OTPField.Input
+                        key={index}
+                        className={
+                          'box-border border border-dark-custom m-0 p-0 w-10 h-10 rounded-none text-center bg-white text-dark-custom focus:outline-2 focus:-outline-offset-1'
+                        }
+                        aria-label={
+                          index === 0 ? undefined : `Character ${index + 1} of ${OTP_LENGTH}`
+                        }
+                      />
+                    ))}
+                  </OTPField.Root>
+                  <p id={descriptionId} className="m-0 text-sm leading-5 text-dark-custom">
+                    Enter the 6-character code we sent to your device.
+                  </p>
+                </div>
+              </div>
+              <div className={'self-end'}>
+                <Dialog.Close onClick={handleCancel}>Annuler</Dialog.Close>
+              </div>
+            </Dialog.Popup>
+          </Dialog.Portal>
+        </Dialog.Root>
         <aside className="flex flex-col self-start stroke-1 rr p-3 xl:p-5 bg-white/20 md:w-1/4 w-full">
           <Link
             to="/account"
