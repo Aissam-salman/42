@@ -1,5 +1,6 @@
 import type { loginUser } from '@/pages/auth/login'
 import type { updateUser } from '@/pages/auth/profil/profil'
+import type { updateUserPassword } from '@/pages/auth/profil/security'
 import type { createUser } from '@/pages/auth/signup'
 import { client } from '@lib/client'
 
@@ -49,15 +50,13 @@ export async function updateAvatar(file: File | Blob) {
   return await client.api.account.profile.uploadAvatar(data).safe()
 }
 
-export interface updatePasswordProps {
-  currentPassword: string
-  newPassword: string
-  newPasswordConf: string
-}
-
-export async function updatePassword(params: updatePasswordProps) {
+export async function updatePassword(params: updateUserPassword) {
   const data = {
-    body: params,
+    body: {
+      newPassword: params.password,
+      newPasswordConf: params.confirm_password,
+      currentPassword: params.old_password
+    }
   }
   return await client.api.account.profile.updatePassword(data).safe()
 }

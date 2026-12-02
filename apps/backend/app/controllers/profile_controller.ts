@@ -81,7 +81,7 @@ export default class ProfileController {
 
     const isOldPassValid = await hash.verify(user.password, currentPassword)
     if (!isOldPassValid) {
-      return response.abort({ message: 'Current password incorrect' }, 400)
+      return response.badRequest({ message: 'Current password incorrect' })
     }
 
     user.password = newPassword

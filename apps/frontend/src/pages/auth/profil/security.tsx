@@ -4,23 +4,30 @@ import { useForm } from '@tanstack/react-form'
 import { useId, useState, type SubmitEvent } from 'react'
 import { Input } from '@components/ui/input'
 import { Button } from '@components/ui/button'
-import { Link, unstable_useRouterState as useRouterState } from 'react-router'
+import { Link, useNavigate, unstable_useRouterState as useRouterState } from 'react-router'
 import { Switch } from '@base-ui/react/switch'
 import { Dialog } from '@base-ui/react/dialog'
-import { disable2FA, enable2FA, generate2FA, getCurrentUserWithToken } from '@/lib/api'
+import { disable2FA, enable2FA, generate2FA, getCurrentUserWithToken, updatePassword } from '@/lib/api'
 import { OTPField } from '@base-ui/react/otp-field'
 
 const OTP_LENGTH = 6
 
 export interface updateUserPassword {
   password: string
+  confirm_password: string
   old_password: string
 }
 
-const schemaZodUser = z.object({
-  password: z.string(),
-  old_password: z.string(),
-})
+const schemaZodUser = z
+  .object({
+    password: z.string(),
+    confirm_password: z.string(),
+    old_password: z.string(),
+  })
+  .refine((data) => data.password === data.confirm_password, {
+    error: "Password don't match",
+    path: ['confirm_password'],
+  })
 
 type switchState = 'activate' | 'disable' | 'loading'
 
@@ -37,9 +44,12 @@ const Security = () => {
   const [code, setCode] = useState('')
   const [open, setOpen] = useState<boolean>(false)
   const [error2FA, setError2FA] = useState<string>('')
+  const logout = useUserStore((state) => state.logout)
+  const navigate = useNavigate()
 
   const defaultUser: updateUserPassword = {
     password: '',
+    confirm_password: '',
     old_password: '',
   }
 
@@ -49,21 +59,34 @@ const Security = () => {
       onSubmit: schemaZodUser,
       onSubmitAsync: async ({ value }) => {
         console.log('form', value)
-        // const [res, error] = await updateUserPassword(value)
-        // if (error) {
-        //   if (error.isValidationError()) {
-        //     const fields: Record<string, string> = {}
-        //     for (const e of error.response.errors) {
-        //       fields[e.field] = e.message
-        //     }
-        //     return { fields }
-        //   }
-        //   return { form: 'Server unavailable, try again later' }
-        // }
-        // form.reset({
-        //   old_password: '',
-        //   password: '',
-        // })
+        const [res, error] = await updatePassword(value)
+        if (error) {
+          if (error.isValidationError()) {
+            // Back field names -> form field names (inverse of the mapping in api.ts)
+            const backToForm: Record<string, keyof updateUserPassword> = {
+              currentPassword: 'old_password',
+              newPassword: 'password',
+              newPasswordConf: 'confirm_password',
+            }
+            const fields: Record<string, string> = {}
+            for (const e of error.response.errors) {
+              fields[backToForm[e.field] ?? e.field] = e.message
+            }
+            return { fields }
+          }
+          if (error.isStatus(400)) {
+            return error.response.message
+          }
+          return 'Server unavailable, try again later'
+        }
+        void res
+        formChangePassword.reset({
+          old_password: '',
+          confirm_password: '',
+          password: '',
+        })
+        logout()
+        navigate('/')
       },
     },
   })
@@ -278,6 +301,19 @@ const Security = () => {
                 )}
               />
             </div>
+            <div className="w-full max-w-md mb-2">
+              <formChangePassword.Field
+                name="confirm_password"
+                children={(field) => (
+                  <Input
+                    field={field}
+                    label={'Confirmer le mot de passe'}
+                    type="password"
+                    onChange={(e) => field.handleChange(e.target.value)}
+                  />
+                )}
+              />
+            </div>
             <div className="w-full max-w-md mb-12">
               <formChangePassword.Subscribe
                 selector={(state) =>
@@ -290,8 +326,9 @@ const Security = () => {
                 }
                 children={([canSubmit, isSubmitting, error, isDirty]) => (
                   <div className="flex flex-col gap-2">
-                    {error ? (
-                      <p className="text-sm text-red-500 xl:text-xl">{String(error)}</p>
+                    {/* Zod puts an object of field errors here: those already show under each input */}
+                    {typeof error === 'string' ? (
+                      <p className="text-sm text-red-500 xl:text-xl">{error}</p>
                     ) : null}
                     <Button
                       type="submit"
