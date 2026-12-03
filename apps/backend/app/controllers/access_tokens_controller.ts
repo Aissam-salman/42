@@ -3,6 +3,7 @@ import { loginValidator, twoFactorCodeValidator } from '#validators/user'
 import type { HttpContext } from '@adonisjs/core/http'
 import UserTransformer from '#transformers/user_transformer'
 import { verify } from 'otplib'
+import limiter from '@adonisjs/limiter/services/main'
 
 export default class AccessTokensController {
   /**
@@ -55,17 +56,36 @@ export default class AccessTokensController {
     const user = auth.getUserOrFail()
     const { code } = await request.validateUsing(twoFactorCodeValidator)
 
+    const limitTwofactor = limiter.use({
+      requests: 5,
+      duration: '1 min',
+      blockDuration: '20 mins',
+    })
+    const key = `user_${user!.id}`
+
     if (!user.twoFactorSecret) {
-      return response.abort({ message: '2FA not enabled' }, 400)
+      return response.badRequest({ message: '2FA not enabled' })
     }
 
-    const result = await verify({
-      token: code,
-      secret: user.twoFactorSecret,
-    })
+    try {
+      const [error] = await limitTwofactor.penalize(key, async () => {
+        const res = await verify({
+          token: code,
+          secret: user.twoFactorSecret as string,
+        })
 
-    if (!result.valid) {
-      return response.abort({ message: 'Invalid 2FA code' }, 401)
+        if (!res.valid) {
+          throw new Error('Wrong OTP code')
+        }
+      })
+
+      if (error) {
+        return response.tooManyRequests({
+          message: `Too many request! retry in ${error.response.availableIn}s`,
+        })
+      }
+    } catch {
+      return response.unauthorized({ message: 'Invalid 2FA code' })
     }
 
     await User.accessTokens.delete(user, user.currentAccessToken!.identifier)

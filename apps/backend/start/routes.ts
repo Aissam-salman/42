@@ -14,6 +14,7 @@ import app from '@adonisjs/core/services/app'
 import autoSwaggerModule from 'adonis-autoswagger'
 import type { AutoSwagger } from 'adonis-autoswagger/dist/autoswagger.js'
 import swagger from '#config/swagger'
+import { throttle } from './limiter.ts'
 
 // CJS package: Node ESM exposes the instance under `default`, the frontend (bundler) typecheck doesn't
 const autoSwagger = ((autoSwaggerModule as unknown as { default?: AutoSwagger }).default ??
@@ -39,6 +40,7 @@ router
       })
       .prefix('auth')
       .as('auth')
+      .use(throttle)
 
     //example route
     router.get('card', [controllers.Cards, 'show'])
