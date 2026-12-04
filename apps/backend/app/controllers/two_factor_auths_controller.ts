@@ -52,10 +52,11 @@ export default class TwoFactorAuthsController {
     const { code } = await request.validateUsing(twoFactorCodeValidator)
 
     if (user.isTwoFactorEnabled) {
-      return response.abort({ message: '2FA already enabled' }, 400)
+      return response.badRequest({ message: '2FA already enabled' }) // error code 400
     }
+
     if (!user.twoFactorSecret) {
-      return response.abort({ message: '2FA secret not generated' }, 400)
+      return response.badRequest({ message: '2FA secret not generated' })
     }
 
     const result = await verify({
@@ -64,7 +65,7 @@ export default class TwoFactorAuthsController {
     })
 
     if (!result.valid) {
-      return response.abort({ message: 'Invalid 2FA code' }, 401)
+      return response.unauthorized({ message: 'Invalid 2FA code' }) // 401
     }
 
     user.isTwoFactorEnabled = true
@@ -89,13 +90,13 @@ export default class TwoFactorAuthsController {
     const user = auth.getUserOrFail()
 
     if (!user.isTwoFactorEnabled) {
-      return response.abort({ message: '2FA not enabled' }, 400)
+      return response.badRequest({ message: '2FA not enabled' })
     }
 
     const { code } = await request.validateUsing(twoFactorCodeValidator)
 
     if (!user.twoFactorSecret) {
-      return response.abort({ message: '2FA secret not generated' }, 400)
+      return response.badRequest({ message: '2FA secret not generated' })
     }
 
     const res = await verify({
@@ -103,7 +104,7 @@ export default class TwoFactorAuthsController {
       secret: user.twoFactorSecret,
     })
     if (!res.valid) {
-      return response.abort({ message: 'Invalid 2FA code' }, 401)
+      return response.unauthorized({ message: 'Invalid 2FA code' })
     }
 
     user.isTwoFactorEnabled = false
