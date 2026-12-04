@@ -10,6 +10,11 @@ const randomSeed = () => Math.floor(Math.random() * 0x7fffffff)
 
 const Game = () => {
   // La page tient l'état du match ; le moteur (matchReducer) dit comment il évolue.
+
+  //// ESPACE POUR SOCKET ////
+  // En ligne, l'état viendra du serveur : le seed de la partie créée dans le lobby, puis les
+  // actions de l'adversaire, appliquées avec le même matchReducer.
+
   const [match, dispatch] = useReducer(matchReducer, undefined, () => newMatch(randomSeed()))
   const startNewMatch = () => dispatch({ type: 'newMatch', seed: randomSeed() })
 

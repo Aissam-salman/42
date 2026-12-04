@@ -1,12 +1,6 @@
-import type { Card as CardData } from '@api-starter-kit/engine'
 import { CardFace } from './card-face'
 import { fullCardName } from './labels'
-
-interface CardProps {
-  card: CardData
-  selected: boolean
-  onClick: () => void
-}
+import type { CardProps } from './models'
 
 /** Une carte de la main : un clic la sélectionne (elle monte, liseré jaune) ou la relâche. */
 export function Card({ card, selected, onClick }: CardProps) {

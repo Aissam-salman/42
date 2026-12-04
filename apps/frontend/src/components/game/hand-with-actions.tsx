@@ -1,18 +1,10 @@
-import type { Dispatch } from 'react'
 import { GAME, canDiscard, canPlay, discardsLeft } from '@api-starter-kit/engine'
-import type { MatchAction, MatchState, PlayerId } from '@api-starter-kit/engine'
 import { Button } from '@components/ui/button'
 import { BigButton } from './big-button'
 import { Card } from './card'
 import { PLAYER_NAMES } from './players'
 import { SMALL_BUTTON_CLASS } from './styles'
-
-interface HandWithActionsProps {
-  match: MatchState
-  playerId: PlayerId
-  dispatch: Dispatch<MatchAction>
-  onPlay: () => void
-}
+import type { HandWithActionsProps } from './models'
 
 export function HandWithActions({ match, playerId, dispatch, onPlay }: HandWithActionsProps) {
   const { maxDiscards } = GAME

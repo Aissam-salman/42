@@ -1,15 +1,8 @@
 import { GAME, PLAYER_IDS, discardsLeft, totalScore } from '@api-starter-kit/engine'
-import type { MatchState, PlayerId } from '@api-starter-kit/engine'
 import { formatClock, formatPoints } from './format'
 import { PLAYER_NAMES, PLAYER_STYLES } from './players'
 import { TEXT_SHADOW_CLASS } from './styles'
-
-interface HudProps {
-  match: MatchState
-  /** Le joueur dont le chrono tourne ; null entre deux tours. */
-  activePlayerId: PlayerId | null
-  remainingMs: number
-}
+import type { HudProps, PlayerScoreBarProps } from './models'
 
 /** Deux barres façon jeu de combat, chrono au centre. */
 export function Hud({ match, activePlayerId, remainingMs }: HudProps) {
@@ -51,8 +44,6 @@ export function Hud({ match, activePlayerId, remainingMs }: HudProps) {
     </div>
   )
 }
-
-type PlayerScoreBarProps = { match: MatchState; playerId: PlayerId; isActive: boolean }
 
 function PlayerScoreBar({ match, playerId, isActive }: PlayerScoreBarProps) {
   const totals = match.players.map(totalScore)

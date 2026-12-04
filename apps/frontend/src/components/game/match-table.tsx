@@ -1,30 +1,16 @@
-import { useState, type Dispatch, type ReactNode } from 'react'
-import {
-  GAME,
-  getWinner,
-  isMatchOver,
-  scoreHand,
-  selectedCards,
-  totalScore,
-} from '@api-starter-kit/engine'
-import type { MatchAction, MatchState, PlayerId } from '@api-starter-kit/engine'
+import { useState } from 'react'
+import { GAME, getWinner, isMatchOver, scoreHand, totalScore } from '@api-starter-kit/engine'
 import { BigButton } from './big-button'
 import { formatPoints } from './format'
 import { HandWithActions } from './hand-with-actions'
 import { Hud } from './hud'
+import type { AnnouncementProps, MatchTableProps, PlayerId, Screen } from './models'
 import { PLAYER_NAMES, PLAYER_STYLES } from './players'
-import { RoundScoresTable, RoundSummary } from './round-results'
+import { RoundSummary } from './round-results'
+import { ScoreDrawer } from './score-drawer'
 import { ScorePanel } from './score-panel'
-import { PANEL_CLASS, SMALL_BUTTON_CLASS } from './styles'
+import { PANEL_CLASS } from './styles'
 import { useTurnTimer } from './use-turn-timer'
-
-type Screen = 'waitingForPlayer' | 'playing' | 'showingPlay' | 'roundSummary'
-
-interface MatchTableProps {
-  match: MatchState
-  dispatch: Dispatch<MatchAction>
-  onNewMatch: () => void
-}
 
 /**
  * Un seul écran pour deux joueurs : on joue à tour de rôle, avec un écran « Prêt ? » entre les deux
@@ -39,8 +25,6 @@ export function MatchTable({ match, dispatch, onNewMatch }: MatchTableProps) {
   const isPlaying = activePlayerId !== null
   // Joueur dont on montre la main qui vient d'être posée.
   const [revealedPlayer, setRevealedPlayer] = useState<PlayerId | null>(null)
-  // Le récap des scores par manche, caché tant qu'on ne le demande pas.
-  const [showScores, setShowScores] = useState(false)
 
   // Qui commence alterne à chaque manche ; le prochain à jouer est le premier qui n'a pas posé.
   const playOrder: PlayerId[] = match.round % 2 ? [1, 0] : [0, 1]
@@ -56,47 +40,39 @@ export function MatchTable({ match, dispatch, onNewMatch }: MatchTableProps) {
         : 'waitingForPlayer'
 
   function playSelection(player: PlayerId, type: 'play' | 'timeout') {
+    //// ESPACE POUR SOCKET ////
+    // Envoyer la main posée au serveur, puis récupérer le score de chaque main jouée
+    // (la sienne et celle de l'adversaire) au lieu de le calculer ici.
+
     dispatch({ type, player })
     timer.stop()
     setRevealedPlayer(player)
   }
 
-  // Le tapis montre le calcul de la sélection en cours, ou de la main qui vient d'être posée.
-  const shownCards =
-    activePlayerId !== null
-      ? selectedCards(match.players[activePlayerId])
-      : (revealedPlayer !== null && match.players[revealedPlayer].playedCards) || []
+  // Le tapis montre le calcul de la main qui vient d'être posée (pas d'aperçu pendant la sélection).
+  const shownCards = (revealedPlayer !== null && match.players[revealedPlayer].playedCards) || []
   const result = scoreHand(shownCards)
+
+  //// ESPACE POUR SOCKET ////
+  // Récupérer le score total de chaque joueur et qui gagne / qui perd, envoyés par le serveur
+  // en fin de match, au lieu de les déduire de l'état local.
 
   const winner = getWinner(match)
   const [firstTotal, secondTotal] = match.players.map(totalScore).map(formatPoints)
 
   return (
-    <div className="flex flex-1 flex-col gap-5 text-white">
+    // pl-3 : la bande des scores (bord gauche) ne doit pas recouvrir la main sur téléphone.
+    <div className="flex flex-1 flex-col gap-5 pl-3 text-white">
       <Hud match={match} activePlayerId={activePlayerId} remainingMs={timer.remainingMs} />
+      <ScoreDrawer match={match} />
 
-      <button
-        type="button"
-        className={`${SMALL_BUTTON_CLASS} self-center`}
-        aria-expanded={showScores}
-        onClick={() => setShowScores((shown) => !shown)}
-      >
-        {showScores ? 'Cacher les scores' : 'Voir les scores'}
-      </button>
-
-      {showScores && (
-        <section className={`${PANEL_CLASS} mx-auto w-full max-w-2xl border-white p-3.5`}>
-          <RoundScoresTable match={match} />
-        </section>
-      )}
-
-      {/* ─── Le tapis : le calcul de la main (en cours ou posée), ou le bilan de la manche ─── */}
-      {screen !== 'waitingForPlayer' && (
+      {/* ─── Le tapis : le calcul de la main posée, ou le bilan de la manche ─── */}
+      {(screen === 'showingPlay' || screen === 'roundSummary') && (
         <section className={`${PANEL_CLASS} mx-auto w-full max-w-2xl border-white p-3.5`}>
           {screen === 'roundSummary' ? (
             <RoundSummary match={match} />
           ) : (
-            <ScorePanel result={result} isPreview={isPlaying} />
+            <ScorePanel result={result} />
           )}
         </section>
       )}
@@ -142,6 +118,13 @@ export function MatchTable({ match, dispatch, onNewMatch }: MatchTableProps) {
               </BigButton>
             )}
 
+            {/*
+
+              //// ESPACE POUR SOCKET ////
+              Fin de match : afficher qui gagne et qui perd (et les totaux) tels que le serveur
+              les annonce.
+
+            */}
             {screen === 'roundSummary' && isMatchOver(match) && (
               <Announcement
                 title={`${winner === null ? 'Égalité !' : `${PLAYER_NAMES[winner]} gagne !`} ${firstTotal} – ${secondTotal}`}
@@ -161,13 +144,6 @@ export function MatchTable({ match, dispatch, onNewMatch }: MatchTableProps) {
 }
 
 /** Panneau centré entre deux tours : un titre, puis un texte ou un bouton. */
-interface AnnouncementProps {
-  title: string
-  borderClass: string
-  titleClass?: string
-  children: ReactNode
-}
-
 function Announcement({ title, borderClass, titleClass = '', children }: AnnouncementProps) {
   return (
     <div

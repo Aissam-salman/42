@@ -38,3 +38,38 @@ export interface ScoreResult {
   /** score = base + cardPoints. Pas de multiplicateur. */
   score: number
 }
+
+// ─── Match à 2 joueurs (utilisés par match.ts) ───
+
+export type PlayerId = 0 | 1
+export const PLAYER_IDS: readonly PlayerId[] = [0, 1]
+
+export interface PlayerState {
+  /** Gardée d'une manche à l'autre : les cartes posées en sortent, la pioche la complète. */
+  hand: Card[]
+  /** Le reste du paquet du joueur, tiré par le dessus. */
+  drawPile: Card[]
+  selectedIds: string[]
+  /** Cumulé sur tout le match. */
+  discardsUsed: number
+  /** Cartes posées dans la manche en cours ; null tant que le joueur n'a pas posé. */
+  playedCards: Card[] | null
+  /** Vrai si la pose vient de la fin du chrono. */
+  timedOut: boolean
+  /** Score de chaque manche jouée (index = manche). */
+  roundScores: number[]
+}
+
+export interface MatchState {
+  seed: number
+  /** Manche en cours, à partir de 0. */
+  round: number
+  players: [PlayerState, PlayerState]
+}
+
+export type MatchAction =
+  | { type: 'newMatch'; seed: number }
+  | { type: 'nextRound' }
+  | { type: 'toggleCard'; player: PlayerId; cardId: string }
+  | { type: 'sortHand'; player: PlayerId; by: 'rank' | 'suit' }
+  | { type: 'discard' | 'play' | 'timeout'; player: PlayerId }
