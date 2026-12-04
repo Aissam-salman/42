@@ -55,7 +55,7 @@ export function RoundSummary({ match }: { match: MatchState }) {
   const roundScores = match.players.map((player) => player.roundScores[round] ?? 0)
   const roundWinner = leadingPlayer(roundScores)
   return (
-    <div className="flex flex-col gap-1.5 border-t-2 border-white/20 pt-2.5 md:border-t-0 md:pt-0">
+    <div className="flex flex-col gap-1.5">
       <div className="font-display text-2xl tracking-wide text-primary uppercase">
         Manche {round + 1} ·{' '}
         {roundWinner === null ? 'égalité' : `${PLAYER_NAMES[roundWinner]} la remporte`}

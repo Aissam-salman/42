@@ -9,14 +9,13 @@ import {
 } from '@api-starter-kit/engine'
 import type { MatchAction, MatchState, PlayerId } from '@api-starter-kit/engine'
 import { BigButton } from './big-button'
-import { Card } from './card'
 import { formatPoints } from './format'
 import { HandWithActions } from './hand-with-actions'
 import { Hud } from './hud'
-import { PLAYER_NAMES, PLAYER_STYLES, TIMED_OUT } from './players'
+import { PLAYER_NAMES, PLAYER_STYLES } from './players'
 import { RoundScoresTable, RoundSummary } from './round-results'
 import { ScorePanel } from './score-panel'
-import { PANEL_CLASS } from './styles'
+import { PANEL_CLASS, SMALL_BUTTON_CLASS } from './styles'
 import { useTurnTimer } from './use-turn-timer'
 
 type Screen = 'waitingForPlayer' | 'playing' | 'showingPlay' | 'roundSummary'
@@ -33,13 +32,15 @@ interface MatchTableProps {
  * (en réseau, les deux joueront en même temps sur leur appareil).
  */
 export function MatchTable({ match, dispatch, onNewMatch }: MatchTableProps) {
-  const { maxSelected, turnSeconds } = GAME
+  const { turnSeconds } = GAME
   // Le joueur dont le chrono tourne ; null entre deux tours.
   const timer = useTurnTimer(turnSeconds, (player) => playSelection(player, 'timeout'))
   const activePlayerId = timer.player
   const isPlaying = activePlayerId !== null
   // Joueur dont on montre la main qui vient d'être posée.
   const [revealedPlayer, setRevealedPlayer] = useState<PlayerId | null>(null)
+  // Le récap des scores par manche, caché tant qu'on ne le demande pas.
+  const [showScores, setShowScores] = useState(false)
 
   // Qui commence alterne à chaque manche ; le prochain à jouer est le premier qui n'a pas posé.
   const playOrder: PlayerId[] = match.round % 2 ? [1, 0] : [0, 1]
@@ -60,16 +61,12 @@ export function MatchTable({ match, dispatch, onNewMatch }: MatchTableProps) {
     setRevealedPlayer(player)
   }
 
-  // Le tapis montre la sélection du joueur qui joue, ou la main qui vient d'être posée.
-  const shownPlayerId = activePlayerId ?? revealedPlayer
+  // Le tapis montre le calcul de la sélection en cours, ou de la main qui vient d'être posée.
   const shownCards =
     activePlayerId !== null
       ? selectedCards(match.players[activePlayerId])
       : (revealedPlayer !== null && match.players[revealedPlayer].playedCards) || []
   const result = scoreHand(shownCards)
-  // Colonne de droite du tapis : le calcul (pendant le tour, ou d'une main posée), ou le bilan de manche.
-  const hasSideColumn =
-    isPlaying || screen === 'roundSummary' || (screen === 'showingPlay' && shownCards.length > 0)
 
   const winner = getWinner(match)
   const [firstTotal, secondTotal] = match.players.map(totalScore).map(formatPoints)
@@ -78,52 +75,31 @@ export function MatchTable({ match, dispatch, onNewMatch }: MatchTableProps) {
     <div className="flex flex-1 flex-col gap-5 text-white">
       <Hud match={match} activePlayerId={activePlayerId} remainingMs={timer.remainingMs} />
 
-      {/* ─── Le tapis : tableau des manches et cartes posées à gauche, calcul ou bilan à droite ─── */}
-      <section
-        className={`${PANEL_CLASS} mx-auto grid w-full gap-x-6 gap-y-3 border-white p-3.5 ${hasSideColumn ? 'max-w-4xl md:grid-cols-2' : 'max-w-2xl'}`}
+      <button
+        type="button"
+        className={`${SMALL_BUTTON_CLASS} self-center`}
+        aria-expanded={showScores}
+        onClick={() => setShowScores((shown) => !shown)}
       >
-        <div className="flex min-w-0 flex-col gap-3">
-          <RoundScoresTable match={match} />
-          {shownPlayerId !== null && (
-            <>
-              <div
-                className={`border-t-2 border-white/20 pt-2 font-display text-2xl tracking-wider uppercase ${PLAYER_STYLES[shownPlayerId].text}`}
-              >
-                {PLAYER_NAMES[shownPlayerId]}
-                {!isPlaying && match.players[shownPlayerId].timedOut ? TIMED_OUT : ''}
-              </div>
-              <div
-                className="flex min-h-16 flex-wrap items-center justify-center gap-1.5"
-                aria-label="Cartes posées"
-              >
-                {shownCards.length === 0 && (
-                  <p className="font-display text-xl tracking-wider text-muted-foreground uppercase">
-                    {isPlaying ? `Choisis jusqu'à ${maxSelected} cartes` : 'Aucune carte posée : 0'}
-                  </p>
-                )}
-                {shownCards.map((card) => {
-                  const isScoring = result.scoringIds.includes(card.id)
-                  return (
-                    <Card
-                      key={card.id}
-                      card={card}
-                      size="played"
-                      scoring={isScoring}
-                      dimmed={!isScoring}
-                    />
-                  )
-                })}
-              </div>
-            </>
-          )}
-        </div>
+        {showScores ? 'Cacher les scores' : 'Voir les scores'}
+      </button>
 
-        {screen === 'roundSummary' ? (
-          <RoundSummary match={match} />
-        ) : (
-          hasSideColumn && <ScorePanel result={result} isPreview={isPlaying} />
-        )}
-      </section>
+      {showScores && (
+        <section className={`${PANEL_CLASS} mx-auto w-full max-w-2xl border-white p-3.5`}>
+          <RoundScoresTable match={match} />
+        </section>
+      )}
+
+      {/* ─── Le tapis : le calcul de la main (en cours ou posée), ou le bilan de la manche ─── */}
+      {screen !== 'waitingForPlayer' && (
+        <section className={`${PANEL_CLASS} mx-auto w-full max-w-2xl border-white p-3.5`}>
+          {screen === 'roundSummary' ? (
+            <RoundSummary match={match} />
+          ) : (
+            <ScorePanel result={result} isPreview={isPlaying} />
+          )}
+        </section>
+      )}
 
       {/* ─── En bas : la main du joueur actif, ou l'écran entre deux tours ─── */}
       <section className="mx-auto mt-auto flex w-full max-w-5xl flex-col gap-3 pb-4">

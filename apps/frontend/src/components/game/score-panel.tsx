@@ -1,4 +1,4 @@
-import type { ScoreResult } from '@api-starter-kit/engine'
+import { GAME, type ScoreResult } from '@api-starter-kit/engine'
 import { formatPoints } from './format'
 import { HAND_LABELS, shortCardName } from './labels'
 
@@ -47,7 +47,9 @@ export function ScorePanel({ result, isPreview }: ScorePanelProps) {
         </ol>
       ) : (
         <p className="mt-2 text-sm text-muted-foreground">
-          Sélectionne des cartes pour voir le calcul.
+          {isPreview
+            ? `Sélectionne jusqu'à ${GAME.maxSelected} cartes pour voir le calcul.`
+            : 'Aucune carte posée.'}
         </p>
       )}
     </section>

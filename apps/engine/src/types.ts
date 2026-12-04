@@ -29,7 +29,7 @@ export interface ScoreStep {
 
 export interface ScoreResult {
   hand: HandId | null
-  scoringIds: string[]
+  /** Les cartes qui comptent, dans l'ordre de la main posée. */
   steps: ScoreStep[]
   /** Points de base de la main reconnue. */
   base: number
