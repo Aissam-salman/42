@@ -200,7 +200,7 @@ const Login = () => {
                 )}
               />
             </div>
-            {errorExpired ? <div className="text-red-500">{errorExpired}</div> : null}
+            {errorExpired ? <div className="text-red-500">{errorExpired}: retry</div> : null}
             <div className="w-full max-w-md py-6">
               <form.Subscribe
                 selector={(state) =>
