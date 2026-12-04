@@ -1,0 +1,87 @@
+import { describe, expect, it } from 'vitest'
+import { GAME } from './rules.ts'
+import { getWinner, isMatchOver, isRoundOver, matchReducer, newMatch, totalScore } from './match.ts'
+import type { MatchState, PlayerId } from './match.ts'
+import { scoreHand } from './score.ts'
+
+function selectFirstCards(match: MatchState, player: PlayerId, count: number): MatchState {
+  for (const card of match.players[player].hand.slice(0, count)) {
+    match = matchReducer(match, { type: 'toggleCard', player, cardId: card.id })
+  }
+  return match
+}
+
+function discardOneCard(match: MatchState, player: PlayerId): MatchState {
+  return matchReducer(selectFirstCards(match, player, 1), { type: 'discard', player })
+}
+
+function bothPlayOneCard(match: MatchState): MatchState {
+  for (const player of [0, 1] as const) {
+    match = matchReducer(selectFirstCards(match, player, 1), { type: 'play', player })
+  }
+  return match
+}
+
+describe('match', () => {
+  it('valeurs par défaut : 5 manches, 45 s, 10 défausses par match', () => {
+    expect(GAME).toMatchObject({ rounds: 5, turnSeconds: 45, maxDiscards: 10 })
+  })
+
+  it('même seed → mêmes mains ; les deux joueurs ont des mains différentes', () => {
+    const first = newMatch(42)
+    const second = newMatch(42)
+    expect(first.players[0].hand).toEqual(second.players[0].hand)
+    expect(first.players[0].hand).not.toEqual(first.players[1].hand)
+  })
+
+  it('les défausses sont un budget pour tout le match, pas par manche', () => {
+    let match = newMatch(1)
+    for (let i = 0; i < 6; i++) match = discardOneCard(match, 0)
+    match = matchReducer(bothPlayOneCard(match), { type: 'nextRound' })
+    expect(match.players[0].discardsUsed).toBe(6)
+    for (let i = 0; i < 6; i++) match = discardOneCard(match, 0)
+    expect(match.players[0].discardsUsed).toBe(10)
+    expect(match.players[1].discardsUsed).toBe(0)
+  })
+
+  it('chrono écoulé : la sélection est posée et comptée', () => {
+    let match = selectFirstCards(newMatch(3), 0, 2)
+    const cards = match.players[0].hand.slice(0, 2)
+    match = matchReducer(match, { type: 'timeout', player: 0 })
+    expect(match.players[0].playedCards).toEqual(cards)
+    expect(match.players[0].timedOut).toBe(true)
+    expect(match.players[0].roundScores[0]).toBe(scoreHand(cards).score)
+  })
+
+  it('chrono écoulé sans sélection : la manche vaut 0', () => {
+    const match = matchReducer(newMatch(3), { type: 'timeout', player: 1 })
+    expect(match.players[1].playedCards).toEqual([])
+    expect(match.players[1].roundScores[0]).toBe(0)
+  })
+
+  it('un joueur qui a posé ne peut plus agir dans la manche', () => {
+    let match = matchReducer(selectFirstCards(newMatch(5), 0, 1), {
+      type: 'play',
+      player: 0,
+    })
+    expect(discardOneCard(match, 0)).toBe(match)
+    match = matchReducer(match, { type: 'nextRound' })
+    expect(match.round).toBe(0) // l'autre n'a pas encore posé
+  })
+
+  it('5 manches, puis le score cumulé désigne le vainqueur', () => {
+    let match = newMatch(9)
+    for (let round = 0; round < 5; round++) {
+      expect(isRoundOver(match)).toBe(false)
+      match = bothPlayOneCard(match)
+      expect(isRoundOver(match)).toBe(true)
+      if (round < 4) match = matchReducer(match, { type: 'nextRound' })
+    }
+    expect(match.round).toBe(4)
+    expect(isMatchOver(match)).toBe(true)
+    expect(matchReducer(match, { type: 'nextRound' })).toBe(match)
+    const [first, second] = match.players.map(totalScore)
+    expect(match.players[0].roundScores).toHaveLength(5)
+    expect(getWinner(match)).toBe(first === second ? null : first > second ? 0 : 1)
+  })
+})
