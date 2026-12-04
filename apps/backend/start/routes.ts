@@ -36,7 +36,7 @@ router
       .group(() => {
         router.post('signup', [controllers.NewAccount, 'store'])
         router.post('login', [controllers.AccessTokens, 'store'])
-        router.post('login/verify', [controllers.AccessTokens, 'verify2fa']).use(middleware.auth())
+        router.post('login/verify', [controllers.AccessTokens, 'verify2fa'])
       })
       .prefix('auth')
       .as('auth')

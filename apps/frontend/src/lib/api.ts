@@ -55,8 +55,8 @@ export async function updatePassword(params: updateUserPassword) {
     body: {
       newPassword: params.password,
       newPasswordConf: params.confirm_password,
-      currentPassword: params.old_password
-    }
+      currentPassword: params.old_password,
+    },
   }
   return await client.api.account.profile.updatePassword(data).safe()
 }
@@ -74,6 +74,18 @@ export async function enable2FA(code: string) {
   return await client.api.account.twoFactorAuths.enable(data).safe()
 }
 
+export async function verify2FA(code: string, tempToken: string) {
+  return await client.api.auth.accessTokens
+    .verify2Fa({
+      body: {
+        code,
+      },
+      headers: {
+        Authorization: `Bearer ${tempToken}`
+      }
+    })
+    .safe()
+}
 export async function disable2FA(code: string) {
   const data = {
     body: {

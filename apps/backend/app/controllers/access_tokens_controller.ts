@@ -53,6 +53,10 @@ export default class AccessTokensController {
    * @responseBody 422 - {"errors":[{"message":"The code field must be 6 characters long","rule":"fixedLength","field":"code"}]}
    */
   async verify2fa({ auth, request, response, serialize }: HttpContext) {
+    const isAuthenticated = await auth.check()
+    if (!isAuthenticated) {
+      return response.gone({ message: 'token expired' })
+    }
     const user = auth.getUserOrFail()
     const { code } = await request.validateUsing(twoFactorCodeValidator)
 
