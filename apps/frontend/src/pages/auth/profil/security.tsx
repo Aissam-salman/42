@@ -7,7 +7,9 @@ import { Button } from '@components/ui/button'
 import { Link, useNavigate, unstable_useRouterState as useRouterState } from 'react-router'
 import { Switch } from '@base-ui/react/switch'
 import { Dialog } from '@base-ui/react/dialog'
-import { disable2FA, enable2FA, generate2FA, getCurrentUserWithToken, updatePassword } from '@/lib/api'
+import {
+  disableTwoFA, enableTwoFA, generateTwoFA, getCurrentUserWithToken, updatePassword
+} from '@/lib/api'
 import { OTPField } from '@base-ui/react/otp-field'
 
 const OTP_LENGTH = 6
@@ -104,7 +106,7 @@ const Security = () => {
   const onChange2fa = async (checked: boolean) => {
     setIsEnable2fa('loading')
     if (checked) {
-      const [res, err] = await generate2FA()
+      const [res, err] = await generateTwoFA()
       if (err) {
         setError2FA(err.message)
         setCode('')
@@ -120,7 +122,7 @@ const Security = () => {
 
   const handleOTP = async (value: string) => {
     if (user.isTwoFactorEnabled) {
-      const [res, err] = await disable2FA(value)
+      const [res, err] = await disableTwoFA(value)
       if (err) {
         setIsEnable2fa('activate')
         setCode('')
@@ -130,7 +132,7 @@ const Security = () => {
       setIsEnable2fa('disable')
       console.log(res.data.message)
     } else {
-      const [res, err] = await enable2FA(value)
+      const [res, err] = await enableTwoFA(value)
       if (err) {
         setIsEnable2fa('disable')
         setCode('')
