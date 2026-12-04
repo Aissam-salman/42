@@ -87,9 +87,10 @@ const Login = () => {
       } else if (err.isStatus(429)) {
         setError2FA(err.response.message)
         form.reset()
+        logout()
         setTimeout(() => {
           navigate('/')
-        }, 2000)
+        }, 3000)
       } else {
         setError2FA(err.message)
       }
