@@ -5,7 +5,7 @@ import { Input } from '@components/ui/input'
 import { Button } from '@components/ui/button'
 import { useUserStore } from '@stores/auth-store'
 import { NavLink, useNavigate } from 'react-router'
-import { signin, verify2FA } from '@lib/api'
+import { signin, verifyTwoFA } from '@lib/api'
 import { Link } from 'react-router'
 import { Dialog, OTPField } from '@base-ui/react'
 
@@ -72,7 +72,7 @@ const Login = () => {
   })
 
   const handleOTP = async (value: string) => {
-    const [res, err] = await verify2FA(value, tempToken ?? '')
+    const [res, err] = await verifyTwoFA(value, tempToken ?? '')
     if (err) {
       if (err.isStatus(401)) {
         setError2FA(err.response.message)

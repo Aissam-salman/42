@@ -36,7 +36,7 @@ router
       .group(() => {
         router.post('signup', [controllers.NewAccount, 'store'])
         router.post('login', [controllers.AccessTokens, 'store'])
-        router.post('login/verify', [controllers.AccessTokens, 'verify2fa'])
+        router.post('login/verify', [controllers.AccessTokens, 'verifyTwoFa'])
       })
       .prefix('auth')
       .as('auth')

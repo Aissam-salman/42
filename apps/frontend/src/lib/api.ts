@@ -61,11 +61,11 @@ export async function updatePassword(params: updateUserPassword) {
   return await client.api.account.profile.updatePassword(data).safe()
 }
 
-export async function generate2FA() {
+export async function generateTwoFA() {
   return await client.api.account.twoFactorAuths.generate({}).safe()
 }
 
-export async function enable2FA(code: string) {
+export async function enableTwoFA(code: string) {
   const data = {
     body: {
       code,
@@ -74,9 +74,9 @@ export async function enable2FA(code: string) {
   return await client.api.account.twoFactorAuths.enable(data).safe()
 }
 
-export async function verify2FA(code: string, tempToken: string) {
+export async function verifyTwoFA(code: string, tempToken: string) {
   return await client.api.auth.accessTokens
-    .verify2Fa({
+    .verifyTwoFa({
       body: {
         code,
       },
@@ -86,7 +86,8 @@ export async function verify2FA(code: string, tempToken: string) {
     })
     .safe()
 }
-export async function disable2FA(code: string) {
+
+export async function disableTwoFA(code: string) {
   const data = {
     body: {
       code,
