@@ -11,6 +11,7 @@ import type {
   ScoreResult,
   SuitId,
 } from '@api-starter-kit/engine'
+import type { createPrivateGame } from './games-api'
 
 // ─── Moteur ───
 
@@ -105,4 +106,32 @@ export interface ScorePanelProps {
 /** Props communes au tableau des manches, au bilan de manche et au tiroir des scores. */
 export interface MatchViewProps {
   match: MatchState
+}
+
+// ─── Lobby (écran d'accueil de /game) ───
+
+/** Une partie du lobby telle que le back la renvoie : le type est déduit par Tuyau du contrôleur. */
+export type LobbyGame = NonNullable<Awaited<ReturnType<typeof createPrivateGame>>[0]>['data']
+export type LobbyPlayer = NonNullable<LobbyGame['players']>[number]
+
+/** Ce que montre l'écran d'accueil. */
+export type HomeView = 'menu' | 'join' | 'waiting'
+
+export interface GameHomeProps {
+  onPlayLocal: () => void
+}
+
+export interface JoinFormProps {
+  initialCode: string
+  onJoined: (game: LobbyGame) => void
+  onBack: () => void
+}
+
+export interface WaitingRoomProps {
+  game: LobbyGame
+  onLeft: () => void
+}
+
+export interface LocalMatchProps {
+  onQuit: () => void
 }
