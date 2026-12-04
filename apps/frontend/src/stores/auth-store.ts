@@ -9,10 +9,12 @@ type StatusType = 'connected' | 'standby' | 'disconnected' | 'loading'
 interface UserState {
   status: StatusType
   token: string | null
+  tempToken: string | null
   user: Data.User | null
   setUser: (user: Data.User) => void
   setToken: (token: string) => void
   setStatus: (status: StatusType) => void
+  setTempToken: (tempToken: string) => void
   logout: () => void
   login: (user: Data.User, token: string) => void
 }
@@ -23,11 +25,14 @@ export const useUserStore = create<UserState>()(
       status: 'loading',
       token: null,
       user: null,
+      tempToken: null,
       setUser: (user) => set({ user }),
       setToken: (token) => set({ token }),
       setStatus: (status) => set({ status }),
-      logout: () => set({ user: null, token: null, status: 'disconnected' }),
-      login: (user, token) => set({ user: user, token: token, status: 'connected' }),
+      setTempToken: (tempToken) => set({ tempToken: tempToken, status: 'standby' }),
+      logout: () => set({ user: null, token: null, tempToken: null, status: 'disconnected' }),
+      login: (user, token) =>
+        set({ user: user, token: token, tempToken: null, status: 'connected' }),
     }),
     {
       name: 'auth_token',
