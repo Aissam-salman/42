@@ -1,10 +1,10 @@
 import { GAME, PLAYER_IDS, leadingPlayer, scoreHand, totalScore } from '@api-starter-kit/engine'
-import type { MatchState } from '@api-starter-kit/engine'
 import { formatPoints } from './format'
 import { HAND_LABELS } from './labels'
 import { PLAYER_NAMES, PLAYER_STYLES, TIMED_OUT } from './players'
+import type { MatchViewProps } from './models'
 
-export function RoundScoresTable({ match }: { match: MatchState }) {
+export function RoundScoresTable({ match }: MatchViewProps) {
   const roundNumbers = Array.from({ length: GAME.rounds }, (_, round) => round)
   const headerClass = 'px-1 py-0.5 text-[11px] font-bold tracking-wider'
   const cellClass = 'border-2 border-dark-custom bg-white/5 px-1 py-0.5 text-center tabular-nums'
@@ -50,12 +50,16 @@ export function RoundScoresTable({ match }: { match: MatchState }) {
   )
 }
 
-export function RoundSummary({ match }: { match: MatchState }) {
+export function RoundSummary({ match }: MatchViewProps) {
   const { round } = match
+
+  //// ESPACE POUR SOCKET ////
+  // Récupérer le score de chaque main jouée dans la manche (les deux joueurs) et qui la remporte.
+
   const roundScores = match.players.map((player) => player.roundScores[round] ?? 0)
   const roundWinner = leadingPlayer(roundScores)
   return (
-    <div className="flex flex-col gap-1.5 border-t-2 border-white/20 pt-2.5 md:border-t-0 md:pt-0">
+    <div className="flex flex-col gap-1.5">
       <div className="font-display text-2xl tracking-wide text-primary uppercase">
         Manche {round + 1} ·{' '}
         {roundWinner === null ? 'égalité' : `${PLAYER_NAMES[roundWinner]} la remporte`}

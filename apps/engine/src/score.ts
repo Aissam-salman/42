@@ -10,7 +10,7 @@ import type { Card, ScoreResult, ScoreStep } from './types.ts'
  */
 export function scoreHand(cards: Card[]): ScoreResult {
   const detected = detectHand(cards)
-  if (!detected) return { hand: null, scoringIds: [], steps: [], base: 0, cardPoints: 0, score: 0 }
+  if (!detected) return { hand: null, steps: [], base: 0, cardPoints: 0, score: 0 }
 
   const base = HAND_POINTS[detected.hand]
   let total = base
@@ -22,7 +22,6 @@ export function scoreHand(cards: Card[]): ScoreResult {
   }
   return {
     hand: detected.hand,
-    scoringIds: [...scoringIds],
     steps,
     base,
     cardPoints: total - base,

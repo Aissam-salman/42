@@ -30,5 +30,5 @@ export const GAME = {
   /** Cartes sélectionnées au plus, pour poser comme pour défausser. */
   maxSelected: 5,
   /** Budget de défausses de chaque joueur pour tout le match. */
-  maxDiscards: 10,
+  maxDiscards: 5,
 } as const

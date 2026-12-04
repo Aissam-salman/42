@@ -1,24 +1,15 @@
-import { useReducer } from 'react'
-import { matchReducer, newMatch } from '@api-starter-kit/engine'
-import { MatchTable } from '@components/game/match-table'
+import { useState } from 'react'
+import { LocalMatch } from '@components/game/local-match'
+import { GameHome } from '@components/lobby/game-home'
 
-// Partie locale : deux joueurs sur le même écran, sans serveur ni arène (étapes 8-9).
-// Plus tard (étape 10), le seed viendra de la partie créée dans le lobby, via /game/:id.
-
-/** Un seed tiré au hasard : il fixe toutes les donnes du match (même seed → mêmes mains). */
-const randomSeed = () => Math.floor(Math.random() * 0x7fffffff)
-
+// /game : l'écran d'accueil du jeu (créer ou rejoindre une partie en ligne), ou la partie locale
+// à deux sur le même écran.
 const Game = () => {
-  // La page tient l'état du match ; le moteur (matchReducer) dit comment il évolue.
-  const [match, dispatch] = useReducer(matchReducer, undefined, () => newMatch(randomSeed()))
-  const startNewMatch = () => dispatch({ type: 'newMatch', seed: randomSeed() })
-
-  return (
-    <main className="mx-auto flex w-full max-w-7xl flex-1 flex-col px-4 py-4 sm:px-6 lg:px-8">
-      {/* Un nouveau seed = un nouveau match : la clé remonte la table et remet son état local
-          (chrono, écran « Prêt ? ») à zéro. */}
-      <MatchTable key={match.seed} match={match} dispatch={dispatch} onNewMatch={startNewMatch} />
-    </main>
+  const [isLocal, setIsLocal] = useState(false)
+  return isLocal ? (
+    <LocalMatch onQuit={() => setIsLocal(false)} />
+  ) : (
+    <GameHome onPlayLocal={() => setIsLocal(true)} />
   )
 }
 

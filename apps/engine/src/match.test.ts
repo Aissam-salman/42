@@ -23,8 +23,8 @@ function bothPlayOneCard(match: MatchState): MatchState {
 }
 
 describe('match', () => {
-  it('valeurs par défaut : 5 manches, 45 s, 10 défausses par match', () => {
-    expect(GAME).toMatchObject({ rounds: 5, turnSeconds: 45, maxDiscards: 10 })
+  it('valeurs par défaut : 5 manches, 45 s, 5 défausses par match', () => {
+    expect(GAME).toMatchObject({ rounds: 5, turnSeconds: 45, maxDiscards: 5 })
   })
 
   it('même seed → mêmes mains ; les deux joueurs ont des mains différentes', () => {
@@ -36,12 +36,47 @@ describe('match', () => {
 
   it('les défausses sont un budget pour tout le match, pas par manche', () => {
     let match = newMatch(1)
-    for (let i = 0; i < 6; i++) match = discardOneCard(match, 0)
+    for (let i = 0; i < 3; i++) match = discardOneCard(match, 0)
     match = matchReducer(bothPlayOneCard(match), { type: 'nextRound' })
-    expect(match.players[0].discardsUsed).toBe(6)
-    for (let i = 0; i < 6; i++) match = discardOneCard(match, 0)
-    expect(match.players[0].discardsUsed).toBe(10)
+    expect(match.players[0].discardsUsed).toBe(3)
+    for (let i = 0; i < 3; i++) match = discardOneCard(match, 0) // la 6e est refusée
+    expect(match.players[0].discardsUsed).toBe(5)
     expect(match.players[1].discardsUsed).toBe(0)
+  })
+
+  it('manche suivante : on garde les cartes non posées et on complète la main', () => {
+    let match = selectFirstCards(newMatch(7), 0, 2)
+    const keptCards = match.players[0].hand.slice(2)
+    match = matchReducer(match, { type: 'play', player: 0 })
+    expect(match.players[0].hand).toEqual(keptCards)
+    match = matchReducer(selectFirstCards(match, 1, 1), { type: 'play', player: 1 })
+    const drawPile = match.players[0].drawPile
+    match = matchReducer(match, { type: 'nextRound' })
+    expect(match.players[0].hand).toEqual([...keptCards, ...drawPile.slice(0, 2)])
+    expect(match.players[0].hand).toHaveLength(GAME.handSize)
+    expect(match.players[0].drawPile).toEqual(drawPile.slice(2))
+    expect(match.players[0].playedCards).toBeNull()
+  })
+
+  it('pioche vide : on ne tire plus, la main reste plus courte', () => {
+    let match = newMatch(11)
+    const [first, second] = match.players
+    match = { ...match, players: [{ ...first, drawPile: first.drawPile.slice(0, 1) }, second] }
+    match = matchReducer(selectFirstCards(match, 0, 3), { type: 'play', player: 0 })
+    match = matchReducer(selectFirstCards(match, 1, 1), { type: 'play', player: 1 })
+    match = matchReducer(match, { type: 'nextRound' })
+    expect(match.players[0].hand).toHaveLength(GAME.handSize - 3 + 1)
+    expect(match.players[0].drawPile).toEqual([])
+  })
+
+  it('les cartes posées suivent l’ordre de la main, pas celui du clic', () => {
+    let match = newMatch(4)
+    const [firstCard, , thirdCard] = match.players[0].hand
+    for (const card of [thirdCard, firstCard]) {
+      match = matchReducer(match, { type: 'toggleCard', player: 0, cardId: card.id })
+    }
+    match = matchReducer(match, { type: 'play', player: 0 })
+    expect(match.players[0].playedCards).toEqual([firstCard, thirdCard])
   })
 
   it('chrono écoulé : la sélection est posée et comptée', () => {

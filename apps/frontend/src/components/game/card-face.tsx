@@ -1,5 +1,12 @@
-import type { Card, Rank, SuitId } from '@api-starter-kit/engine'
 import { RANK_LABEL, SUITS, fullCardName } from './labels'
+import type {
+  CardFaceProps,
+  CardIllustrationProps,
+  Point,
+  Rank,
+  SuitId,
+  SuitSymbolProps,
+} from './models'
 
 /* DA tarot (cf. « Two of Fucks » du moodboard Miro) : bordure à la couleur de la famille, cadre noir épais, cartouche numéral en haut,
    ciel pastel, bandeau titre en bas. Familles et valeurs classiques : cœur, carreau, pique, trèfle ; A, 2–10, V, D, R.
@@ -29,14 +36,6 @@ const SUIT_PATHS: Record<Exclude<SuitId, 'trefle'>, string> = {
 // prettier-ignore
 const CLUB_LOBES = [[0, -8.5], [-8.5, 2], [8.5, 2]] as const
 
-interface SuitSymbolProps {
-  suit: SuitId
-  color: string
-  x: number
-  y: number
-  scale: number
-}
-
 function SuitSymbol({ suit, color, x, y, scale }: SuitSymbolProps) {
   const strokeWidth = 2.6 / scale // trait constant à l'écran, quelle que soit la taille du symbole
   const outlined = { fill: color, stroke: INK, strokeWidth, strokeLinejoin: 'round' as const }
@@ -61,8 +60,6 @@ function SuitSymbol({ suit, color, x, y, scale }: SuitSymbolProps) {
     </g>
   )
 }
-
-type Point = [number, number]
 
 /** Symboles rangés en deux colonnes (-dx et +dx), une paire par rangée. */
 // prettier-ignore
@@ -118,7 +115,7 @@ function Sun() {
   )
 }
 
-function CardIllustration({ card, color }: { card: Card; color: string }) {
+function CardIllustration({ card, color }: CardIllustrationProps) {
   const symbol = { suit: card.suit, color }
   if (card.rank === 14) {
     return (
@@ -141,7 +138,7 @@ function CardIllustration({ card, color }: { card: Card; color: string }) {
   ))
 }
 
-export function CardFace({ card }: { card: Card }) {
+export function CardFace({ card }: CardFaceProps) {
   const { color } = SUITS[card.suit]
   const title = fullCardName(card).toUpperCase()
   const frame = { stroke: INK, strokeWidth: 3, strokeLinejoin: 'round' as const }

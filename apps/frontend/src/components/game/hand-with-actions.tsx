@@ -1,17 +1,10 @@
-import type { Dispatch } from 'react'
 import { GAME, canDiscard, canPlay, discardsLeft } from '@api-starter-kit/engine'
-import type { MatchAction, MatchState, PlayerId } from '@api-starter-kit/engine'
 import { Button } from '@components/ui/button'
 import { BigButton } from './big-button'
 import { Card } from './card'
 import { PLAYER_NAMES } from './players'
-
-interface HandWithActionsProps {
-  match: MatchState
-  playerId: PlayerId
-  dispatch: Dispatch<MatchAction>
-  onPlay: () => void
-}
+import { SMALL_BUTTON_CLASS } from './styles'
+import type { HandWithActionsProps } from './models'
 
 export function HandWithActions({ match, playerId, dispatch, onPlay }: HandWithActionsProps) {
   const { maxDiscards } = GAME
@@ -29,18 +22,14 @@ export function HandWithActions({ match, playerId, dispatch, onPlay }: HandWithA
         className="flex min-h-[104px] justify-center gap-2.5 pt-[18px] max-sm:gap-0 max-sm:-space-x-1.5 sm:min-h-[158px]"
         aria-label={`Main de ${PLAYER_NAMES[playerId]}`}
       >
-        {player.hand.map((card) => {
-          const selectionIndex = player.selectedIds.indexOf(card.id)
-          return (
-            <Card
-              key={card.id}
-              card={card}
-              selected={selectionIndex >= 0}
-              order={selectionIndex >= 0 ? selectionIndex + 1 : undefined}
-              onClick={() => dispatch({ type: 'toggleCard', player: playerId, cardId: card.id })}
-            />
-          )
-        })}
+        {player.hand.map((card) => (
+          <Card
+            key={card.id}
+            card={card}
+            selected={player.selectedIds.includes(card.id)}
+            onClick={() => dispatch({ type: 'toggleCard', player: playerId, cardId: card.id })}
+          />
+        ))}
       </div>
 
       <div className="flex flex-wrap items-center justify-center gap-2.5">
@@ -48,7 +37,7 @@ export function HandWithActions({ match, playerId, dispatch, onPlay }: HandWithA
           <button
             key={by}
             type="button"
-            className="cursor-pointer rounded-md border-2 border-white bg-dark-custom/75 px-3 py-1 font-display text-lg tracking-wider uppercase transition hover:-translate-y-px"
+            className={SMALL_BUTTON_CLASS}
             onClick={() => dispatch({ type: 'sortHand', player: playerId, by })}
           >
             {label}
