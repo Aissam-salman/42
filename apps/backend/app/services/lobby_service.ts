@@ -12,6 +12,9 @@ import type { TransactionClientContract } from '@adonisjs/lucid/types/database'
 import { DateTime } from 'luxon'
 import { randomBytes } from 'node:crypto'
 
+/** The engine plays 1 vs 1 only: quick games are 2-player lobbies. */
+const MATCHMAKING_PLAYERS = 2
+
 export interface CreateLobbyPayload {
   isPrivate?: boolean
   minPlayers?: number
@@ -88,6 +91,8 @@ export default class LobbyService {
         const query = Game.query({ client: trx })
           .where('status', GAME_STATUS.WAITING)
           .where('is_private', false)
+          // the engine plays 1 vs 1 only
+          .where('max_players', MATCHMAKING_PLAYERS)
           .whereRaw(
             '(SELECT COUNT(*) FROM games_users WHERE games_users.game_id = games.id AND games_users.player_status != ?) < games.max_players',
             [PLAYER_STATUS.LEFT]
@@ -119,7 +124,11 @@ export default class LobbyService {
         return { game: matchedGame, created: false }
       }
 
-      const newGame = await this.createLobbyInTrx(trx, userId, { isPrivate: false })
+      const newGame = await this.createLobbyInTrx(trx, userId, {
+        isPrivate: false,
+        minPlayers: MATCHMAKING_PLAYERS,
+        maxPlayers: MATCHMAKING_PLAYERS,
+      })
       await this.loadLobbyPlayers(newGame)
       return { game: newGame, created: true }
     })

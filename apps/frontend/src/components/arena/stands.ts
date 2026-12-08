@@ -1,5 +1,5 @@
 import * as THREE from 'three'
-import { GAP, SEAT_WIDTH, STANDS } from './config'
+import { GAP, STANDS } from './config'
 import { std } from './materials'
 
 const ARC = Math.PI * 2 - GAP * 2

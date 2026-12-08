@@ -129,4 +129,48 @@ describe('match', () => {
     expect(match.players[0].roundScores).toHaveLength(5)
     expect(getWinner(match)).toBe(first === second ? null : first > second ? 0 : 1)
   })
+
+  describe('actions avec cardIds (en ligne)', () => {
+    it('play avec cardIds pose ces cartes, sans sélection préalable', () => {
+      const match = newMatch(7)
+      const ids = match.players[0].hand.slice(0, 2).map((card) => card.id)
+      const next = matchReducer(match, { type: 'play', player: 0, cardIds: ids })
+      expect(next.players[0].playedCards?.map((card) => card.id)).toEqual(ids)
+      expect(next.players[0].hand).toHaveLength(GAME.handSize - 2)
+    })
+
+    it('discard avec cardIds remplace ces cartes et compte une défausse', () => {
+      const match = newMatch(7)
+      const id = match.players[1].hand[0].id
+      const next = matchReducer(match, { type: 'discard', player: 1, cardIds: [id] })
+      expect(next.players[1].hand.some((card) => card.id === id)).toBe(false)
+      expect(next.players[1].hand).toHaveLength(GAME.handSize)
+      expect(next.players[1].discardsUsed).toBe(1)
+    })
+
+    it('refuse une carte absente de la main, un doublon ou trop de cartes', () => {
+      const match = newMatch(7)
+      const hand = match.players[0].hand.map((card) => card.id)
+      const foreign = match.players[1].hand[0].id
+      expect(matchReducer(match, { type: 'play', player: 0, cardIds: [foreign] })).toBe(match)
+      expect(matchReducer(match, { type: 'play', player: 0, cardIds: [hand[0], hand[0]] })).toBe(
+        match
+      )
+      expect(
+        matchReducer(match, {
+          type: 'play',
+          player: 0,
+          cardIds: hand.slice(0, GAME.maxSelected + 1),
+        })
+      ).toBe(match)
+    })
+
+    it('timeout avec cardIds pose ces cartes en marquant le temps écoulé', () => {
+      const match = newMatch(7)
+      const ids = [match.players[0].hand[0].id]
+      const next = matchReducer(match, { type: 'timeout', player: 0, cardIds: ids })
+      expect(next.players[0].playedCards).toHaveLength(1)
+      expect(next.players[0].timedOut).toBe(true)
+    })
+  })
 })

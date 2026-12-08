@@ -139,6 +139,8 @@ export default class GameLifecycleService {
       }
 
       game.status = GAME_STATUS.IN_PROGRESS
+      // engine seed: every client rebuilds the same cards from it
+      game.seed = randomInt(0x7fffffff)
       game.startedAt = DateTime.now()
       game.currentTurnUserId = shuffledPlayers[0].userId
       game.stateVersion = game.stateVersion + 1

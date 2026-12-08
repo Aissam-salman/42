@@ -62,13 +62,13 @@ export function MatchTable({ match, dispatch, onNewMatch }: MatchTableProps) {
 
   return (
     // pl-3 : la bande des scores (bord gauche) ne doit pas recouvrir la main sur téléphone.
-    <div className="flex flex-1 flex-col gap-5 pl-3 text-white">
+    <div className="flex flex-1 flex-col gap-5 pl-3 text-white short:gap-2">
       <Hud match={match} activePlayerId={activePlayerId} remainingMs={timer.remainingMs} />
       <ScoreDrawer match={match} />
 
       {/* ─── Le tapis : le calcul de la main posée, ou le bilan de la manche ─── */}
       {(screen === 'showingPlay' || screen === 'roundSummary') && (
-        <section className={`${PANEL_CLASS} mx-auto w-full max-w-2xl border-white p-3.5`}>
+        <section className={`${PANEL_CLASS} mx-auto w-full max-w-2xl border-white p-3.5 short:p-2`}>
           {screen === 'roundSummary' ? (
             <RoundSummary match={match} />
           ) : (
@@ -78,7 +78,7 @@ export function MatchTable({ match, dispatch, onNewMatch }: MatchTableProps) {
       )}
 
       {/* ─── En bas : la main du joueur actif, ou l'écran entre deux tours ─── */}
-      <section className="mx-auto mt-auto flex w-full max-w-5xl flex-col gap-3 pb-4">
+      <section className="mx-auto mt-auto flex w-full max-w-5xl flex-col gap-3 pb-4 short:gap-1.5 short:pb-1">
         {activePlayerId !== null ? (
           <HandWithActions
             match={match}
@@ -148,9 +148,11 @@ export function MatchTable({ match, dispatch, onNewMatch }: MatchTableProps) {
 function Announcement({ title, borderClass, titleClass = '', children }: AnnouncementProps) {
   return (
     <div
-      className={`${PANEL_CLASS} ${borderClass} flex flex-col items-center gap-2.5 px-7 py-4.5 text-center`}
+      className={`${PANEL_CLASS} ${borderClass} flex flex-col items-center gap-2.5 px-7 py-4.5 text-center short:gap-1.5 short:px-4 short:py-2`}
     >
-      <div className={`font-display text-3xl leading-none uppercase sm:text-4xl ${titleClass}`}>
+      <div
+        className={`font-display text-3xl leading-none uppercase sm:text-4xl short:text-2xl ${titleClass}`}
+      >
         {title}
       </div>
       {children}

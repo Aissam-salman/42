@@ -10,6 +10,9 @@ import {
   setReadyValidator,
 } from '#validators/game'
 import { inject } from '@adonisjs/core'
+import realtime from '#services/realtime'
+import matchService from '#services/match_service'
+import { GAME_STATUS } from '../constants/game.ts'
 
 @inject()
 export default class GamesController {
@@ -85,6 +88,8 @@ export default class GamesController {
 
     if (created) {
       response.status(201)
+    } else {
+      realtime.toGame(game.id)?.emit('lobby:updated', game.id)
     }
 
     return serialize(GameTransformer.transform(game))
@@ -106,6 +111,7 @@ export default class GamesController {
     const { inviteCode } = await request.validateUsing(joinGameValidator)
 
     const game = await this.lobbyService.joinByInviteCode(user.id, inviteCode)
+    realtime.toGame(game.id)?.emit('lobby:updated', game.id)
     return serialize(GameTransformer.transform(game))
   }
 
@@ -147,6 +153,7 @@ export default class GamesController {
     } = await request.validateUsing(gameIdParamValidator)
 
     const result = await this.lobbyService.leaveLobby(id, user.id)
+    realtime.toGame(id)?.emit(result.deleted ? 'lobby:closed' : 'lobby:updated', id)
 
     return serialize({
       gameId: id,
@@ -170,11 +177,12 @@ export default class GamesController {
   async ready({ auth, request, serialize }: HttpContext) {
     const user = auth.getUserOrFail()
     const {
+      ready,
       params: { id },
-    } = await request.validateUsing(gameIdParamValidator)
-    const { ready } = await request.validateUsing(setReadyValidator)
+    } = await request.validateUsing(setReadyValidator)
 
     const game = await this.gameLifecycleService.setPlayerReady(id, user.id, ready)
+    realtime.toGame(id)?.emit('lobby:updated', id)
     return serialize(GameTransformer.transform(game))
   }
 
@@ -196,6 +204,8 @@ export default class GamesController {
     } = await request.validateUsing(gameIdParamValidator)
 
     const game = await this.gameLifecycleService.startGame(id, user.id)
+    await matchService.start(game)
+    realtime.toGame(id)?.emit('game:started', id)
     return serialize(GameTransformer.transform(game))
   }
 
@@ -218,6 +228,11 @@ export default class GamesController {
     } = await request.validateUsing(gameIdParamValidator)
 
     const game = await this.reconnectionService.reconnect(id, user.id)
+    if (game.status === GAME_STATUS.IN_PROGRESS) {
+      matchService.playerBack(id, user.id)
+    } else {
+      realtime.toGame(id)?.emit('lobby:updated', id)
+    }
     return serialize(GameTransformer.transform(game))
   }
 
@@ -239,6 +254,7 @@ export default class GamesController {
     } = await request.validateUsing(gameIdParamValidator)
 
     const game = await this.reconnectionService.forfeit(id, user.id)
+    await matchService.endFromGame(game, 'forfeit')
     return serialize(GameTransformer.transform(game))
   }
 }

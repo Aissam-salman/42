@@ -4,6 +4,7 @@ import AuthLayout from '@layouts/auth-layout'
 import RootLayout from '@layouts/root-layout'
 import Chat from '@/pages/chat'
 import Game from '@/pages/game'
+import OnlineGame from '@/pages/online-game'
 import Login from '@/pages/auth/login'
 import Signup from '@/pages/auth/signup'
 import Rules from '@/pages/rules'
@@ -52,6 +53,10 @@ export const routes = [
           {
             path: '/game',
             element: <Game />,
+          },
+          {
+            path: '/game/:id',
+            element: <OnlineGame />,
           },
           {
             path: '/account',

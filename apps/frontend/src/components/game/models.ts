@@ -9,7 +9,6 @@ import type {
   MatchState,
   PlayerId,
   ScoreResult,
-  SuitId,
 } from '@api-starter-kit/engine'
 import type { createPrivateGame } from './games-api'
 
@@ -54,12 +53,15 @@ export interface HudProps {
   /** Le joueur dont le chrono tourne ; null entre deux tours. */
   activePlayerId: PlayerId | null
   remainingMs: number
+  /** Noms affichés au-dessus des barres ; « Joueur 1 / 2 » par défaut (partie locale). */
+  names?: readonly [string, string]
 }
 
 export interface PlayerScoreBarProps {
   match: MatchState
   playerId: PlayerId
   isActive: boolean
+  name: string
 }
 
 // ─── Main et cartes (hand-with-actions.tsx, card.tsx, card-face.tsx) ───
@@ -137,4 +139,19 @@ export interface WaitingRoomProps {
 
 export interface LocalMatchProps {
   onQuit: () => void
+}
+
+// ─── Partie en ligne (online-match.tsx) ───
+
+export interface OnlineMatchProps {
+  gameId: number
+}
+
+// ─── Scène de jeu (game-stage.tsx) ───
+
+export interface GameStageProps {
+  /** L'arène 3D, posée en fond derrière le plateau. */
+  arena: ReactNode
+  /** Reçoit le bouton « Plein écran » (null quand il n'a pas lieu d'être) pour le ranger où il faut. */
+  children: (fullscreenButton: ReactNode) => ReactNode
 }

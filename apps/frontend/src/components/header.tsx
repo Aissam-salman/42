@@ -1,7 +1,7 @@
 import type { Data } from '@api-starter-kit/backend/data'
 import { Link, NavLink, useNavigate } from 'react-router'
 import { Button } from '@components/ui/button'
-import { useUserStore } from '@stores/auth-store'
+import AvatarMenu from '@components/avatar-menu'
 import { MenuIcon } from 'lucide-react'
 import { Menu } from '@base-ui/react/menu'
 import { cx } from 'class-variance-authority'
@@ -14,18 +14,12 @@ interface HeaderProps {
 
 const Header = ({ isLogin, user, className }: HeaderProps) => {
   const navigate = useNavigate()
-  const logout = useUserStore((state) => state.logout)
-
-  const onLogout = () => {
-    logout()
-    navigate('/')
-    return
-  }
 
   return (
     <header
       className={cx(
-        'bg-dark-custom px-8 py-5 flex justify-between items-center border-b-4 border-yellow-custom',
+        // caché pendant une partie en plein écran (data-immersive posé par game-stage.tsx)
+        'bg-dark-custom px-8 py-5 flex justify-between items-center border-b-4 border-yellow-custom [[data-immersive]_&]:hidden',
         className
       )}
     >
@@ -76,35 +70,7 @@ const Header = ({ isLogin, user, className }: HeaderProps) => {
             </Menu.Positioner>
           </Menu.Portal>
         </Menu.Root>
-        {isLogin === 'connected' && user ? (
-          <div className="flex gap-1 item-center justify-center">
-            {user.avatarUrl && (
-              <Menu.Root>
-                <Menu.Trigger className={''}>
-                  <img src={user.avatarUrl} alt="avatar" className="w-10 h-10 rounded-full" />
-                </Menu.Trigger>
-                <Menu.Portal>
-                  <Menu.Positioner
-                    className={'bg-dark-custom text-white text-xl uppercase'}
-                    sideOffset={8}
-                    align="start"
-                  >
-                    <Menu.Popup className={'p-5'}>
-                      <Menu.Item className={''}>
-                        <NavLink to="/account" className="hover:cursor-pointer hover:underline">
-                          profile
-                        </NavLink>
-                      </Menu.Item>
-                      <Menu.Item className={''} onClick={onLogout}>
-                          logout
-                      </Menu.Item>
-                    </Menu.Popup>
-                  </Menu.Positioner>
-                </Menu.Portal>
-              </Menu.Root>
-            )}
-          </div>
-        ) : null}
+        {isLogin === 'connected' && user ? <AvatarMenu user={user} /> : null}
       </div>
       {/*tablet, laptop*/}
 
@@ -125,16 +91,7 @@ const Header = ({ isLogin, user, className }: HeaderProps) => {
         </div>
         <div className="flex items-center justify-between gap-6">
           {isLogin === 'connected' && user ? (
-            <div className="flex gap-1 item-center justify-center">
-              {user.avatarUrl && (
-                <Link to="/account">
-                  <img src={user.avatarUrl} alt="avatar" className="w-10 h-10 rounded-full" />
-                </Link>
-              )}
-              <Button variant="link" className="uppercase text-xl" onClick={onLogout}>
-                Logout
-              </Button>
-            </div>
+            <AvatarMenu user={user} />
           ) : (
             <div className="flex items-center gap-2">
               <Button

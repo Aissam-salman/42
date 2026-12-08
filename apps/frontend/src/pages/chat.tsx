@@ -22,9 +22,10 @@ function Chat() {
   const [error, setError] = useState<string | null>(null)
   const [lines, setLines] = useState<Chatline[]>([])
 
+  // The socket belongs to the session (AuthLayout): leaving the page only leaves the chat room
   useEffect(() => {
     return () => {
-      socket.disconnect()
+      socket.emit('room:leave')
     }
   }, [])
 
@@ -110,7 +111,6 @@ function Chat() {
     }
 
     setError(null)
-    socket.connect()
     try {
       const res = await socket.timeout(5000).emitWithAck('room:join', room, name)
       if (res.ok) {
@@ -119,11 +119,9 @@ function Chat() {
         setMe({ name, room })
       } else {
         setError(res.error)
-        socket.disconnect()
       }
     } catch {
       setError('The server did not answer')
-      socket.disconnect()
     }
   }
 
