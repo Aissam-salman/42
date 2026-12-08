@@ -1,64 +1,51 @@
-import { RANK_LABEL, SUITS, fullCardName } from './labels'
-import type {
-  CardFaceProps,
-  CardIllustrationProps,
-  Point,
-  Rank,
-  SuitId,
-  SuitSymbolProps,
-} from './models'
+import './card-face.css'
+import { RANK_LABEL, fullCardName } from './labels'
+import type { CardArtProps, CardFaceProps, FitTextProps, Point, Rank, SuitId } from './models'
 
-/* DA tarot (cf. « Two of Fucks » du moodboard Miro) : bordure à la couleur de la famille, cadre noir épais, cartouche numéral en haut,
-   ciel pastel, bandeau titre en bas. Familles et valeurs classiques : cœur, carreau, pique, trèfle ; A, 2–10, V, D, R.
-   SVG plat, sans <defs> : pas d'id à dédoublonner entre 8+ cartes. */
+/* DA « Néo-brutal » (modèle 42 de l'artefact Cartes d'Aura) : fond fluo de la famille, blocs blancs
+   à bord épais et ombre portée dure, étiquettes posées de travers, emblèmes fluo cernés d'encre.
+   SVG plat, sans <defs> : pas d'id à dédoublonner entre les cartes. */
 
-const INK = '#111'
-const CREAM = '#f4e9cf'
-const SKY = '#9fd4e4'
-const SEA = '#5fa9c9'
+const INK = '#1d1433'
+const WHITE = '#fff'
+const FONT = "'Archivo Black', Impact, sans-serif"
 
-const CARD_WIDTH = 120
-const CARD_HEIGHT = 200
-const VIEW_BOX = `0 0 ${CARD_WIDTH} ${CARD_HEIGHT}`
-/** Centre de l'illustration, dans le ciel. */
-const ART_X = 60
-const ART_Y = 84
-
-/** Tracé des symboles, centrés sur 0,0. Le trèfle, fait de ronds, est dessiné à part. */
-const SUIT_PATHS: Record<Exclude<SuitId, 'trefle'>, string> = {
-  coeur:
-    'M0,18 C-7,11 -18,4 -18,-6 C-18,-13 -13,-18 -7,-18 C-3,-18 -1,-15 0,-12 C1,-15 3,-18 7,-18 C13,-18 18,-13 18,-6 C18,4 7,11 0,18 Z',
-  carreau: 'M0,-20 L14,0 L0,20 L-14,0 Z',
-  pique:
-    'M0,-19 C-7,-12 -18,-5 -18,4 C-18,10 -13,13 -8,13 C-5,13 -3,12 -1.5,10 L-5,19 H5 L1.5,10 C3,12 5,13 8,13 C13,13 18,10 18,4 C18,-5 7,-12 0,-19 Z',
+/** Une couleur fluo par famille. */
+const FLUO: Record<SuitId, string> = {
+  pique: '#4DCDF8',
+  coeur: '#FC65C3',
+  trefle: '#5BF326',
+  carreau: '#FFFC00',
 }
-/** Centres des trois ronds du trèfle. */
-// prettier-ignore
-const CLUB_LOBES = [[0, -8.5], [-8.5, 2], [8.5, 2]] as const
 
-function SuitSymbol({ suit, color, x, y, scale }: SuitSymbolProps) {
-  const strokeWidth = 2.6 / scale // trait constant à l'écran, quelle que soit la taille du symbole
-  const outlined = { fill: color, stroke: INK, strokeWidth, strokeLinejoin: 'round' as const }
-  return (
-    <g transform={`translate(${x} ${y}) scale(${scale})`}>
-      {suit === 'trefle' ? (
-        // Trois ronds et une tige. On trace les contours, puis on repeint l'intérieur par-dessus :
-        // les traits disparaissent là où les ronds se chevauchent, seul le contour extérieur reste.
-        <>
-          <path d="M-1.5,0 L-5,19 H5 L1.5,0 Z" {...outlined} />
-          {CLUB_LOBES.map(([cx, cy], i) => (
-            <circle key={i} cx={cx} cy={cy} r={8} {...outlined} />
-          ))}
-          {CLUB_LOBES.map(([cx, cy], i) => (
-            <circle key={`fill${i}`} cx={cx} cy={cy} r={8 - strokeWidth / 2} fill={color} />
-          ))}
-          <circle cy={1} r={4.5} fill={color} />
-        </>
-      ) : (
-        <path d={SUIT_PATHS[suit]} {...outlined} />
-      )}
-    </g>
-  )
+/** Fluo voisin, pour la pastille de l'As (rose → jaune → bleu → vert → rose). */
+const NEXT_FLUO: Record<SuitId, string> = {
+  coeur: FLUO.carreau,
+  carreau: FLUO.pique,
+  pique: FLUO.trefle,
+  trefle: FLUO.coeur,
+}
+
+/** Centre de l'illustration. */
+const ART_X = 58
+const ART_Y = 97
+
+/** Emblèmes d'un seul tracé, centrés sur 0,0 (environ ±20) : on peut les empiler sans traits intérieurs. */
+const SUIT_PATHS: Record<SuitId, string> = {
+  coeur:
+    'M0,18 C-5,12.5 -20,5 -20,-6 C-20,-14 -14.5,-19 -8.5,-19 C-4.5,-19 -1.5,-16.5 0,-13 C1.5,-16.5 4.5,-19 8.5,-19 C14.5,-19 20,-14 20,-6 C20,5 5,12.5 0,18 Z',
+  carreau: 'M0,-21 Q7,-8 15,0 Q7,8 0,21 Q-7,8 -15,0 Q-7,-8 0,-21 Z',
+  pique:
+    'M0,-20 C-5,-13 -19,-6 -19,3 C-19,9 -14.5,13 -9,13 C-5.5,13 -2.5,11 -1.2,8.5 C-1.6,13 -3.5,17 -6.5,20 H6.5 C3.5,17 1.6,13 1.2,8.5 C2.5,11 5.5,13 9,13 C14.5,13 19,9 19,3 C19,-6 5,-13 0,-20 Z',
+  trefle:
+    'M-2.36,8.53 A8.6,8.6 0 1 1 -7.36,-4.76 A8.6,8.6 0 1 1 7.36,-4.76 A8.6,8.6 0 1 1 2.36,8.53 C2.4,13 4,17.5 7,20 H-7 C-4,17.5 -2.4,13 -2.36,8.53 Z',
+}
+
+/** Ornement des figures, centré sur 0,0 : étoile du Valet, diadème de la Dame, couronne du Roi. */
+const CROWN_PATHS: Partial<Record<Rank, string>> = {
+  11: 'M0,-11 L3.5,-3 L12,-2.5 L5.5,3 L7.5,11 L0,6.5 L-7.5,11 L-5.5,3 L-12,-2.5 L-3.5,-3 Z',
+  12: 'M-14,9 Q-14,-3 -10,-5 L-7,1 L-3,-8 L0,-1 L3,-8 L7,1 L10,-5 Q14,-3 14,9 Z',
+  13: 'M-16,11 V-5 L-8,3 L0,-11 L8,3 L16,-5 V11 Z',
 }
 
 /** Symboles rangés en deux colonnes (-dx et +dx), une paire par rangée. */
@@ -86,91 +73,120 @@ function pipScale(rank: number): number {
   return 0.44
 }
 
-/** Ornement des figures : étoile du Valet, diadème de la Dame, couronne du Roi. */
-const CROWN_PATHS: Partial<Record<Rank, string>> = {
-  11: 'M60,38 L63.5,46 L72,46.5 L65.5,52 L67.5,60 L60,55.5 L52.5,60 L54.5,52 L48,46.5 L56.5,46 Z',
-  12: 'M46,58 Q46,46 50,44 L53,50 L57,41 L60,48 L63,41 L67,50 L70,44 Q74,46 74,58 Z',
-  13: 'M44,58 V42 L52,50 L60,36 L68,50 L76,42 V58 Z',
-}
-const CROWN_STYLE = {
-  fill: '#ffd23f',
-  stroke: INK,
-  strokeWidth: 2.4,
-  strokeLinejoin: 'round' as const,
+/** Texte centré verticalement sur y ; la taille baisse si la chaîne dépasse maxWidth. */
+function FitText({ x, y, text, size, charWidth, maxWidth, fill }: FitTextProps) {
+  const fitted = Math.min(size, maxWidth / (text.length * charWidth))
+  return (
+    <text
+      x={x}
+      y={y + fitted * 0.35}
+      textAnchor="middle"
+      fontFamily={FONT}
+      fontSize={fitted}
+      fill={fill}
+    >
+      {text}
+    </text>
+  )
 }
 
-/** Le soleil de l'As : douze rayons, longs et courts en alternance. */
-function Sun() {
-  const pointAt = (angle: number, radius: number) =>
-    `${ART_X + Math.cos(angle) * radius},${ART_Y + Math.sin(angle) * radius}`
-  const rays = Array.from({ length: 12 }, (_, i) => {
-    const angle = (i * Math.PI) / 6
-    return `M${pointAt(angle, 30)} L${pointAt(angle, i % 2 ? 40 : 46)}`
-  }).join(' ')
+/** Étincelle à quatre branches, centrée en (x, y), de rayon r. */
+function sparkle(x: number, y: number, r: number) {
+  const q = r * 0.22
+  return `M${x},${y - r} Q${x + q},${y - q} ${x + r},${y} Q${x + q},${y + q} ${x},${y + r} Q${x - q},${y + q} ${x - r},${y} Q${x - q},${y - q} ${x},${y - r} Z`
+}
+
+/** Bloc blanc à bord épais, avec son ombre dure décalée de `shadow` vers le bas à droite. */
+function box(x: number, y: number, width: number, height: number, shadow: number) {
   return (
     <>
-      <path d={rays} stroke={INK} strokeWidth={2.4} strokeLinecap="round" />
-      <circle cx={ART_X} cy={ART_Y} r={30} fill="#ffe9a3" stroke={INK} strokeWidth={2.4} />
+      <rect x={x + shadow} y={y + shadow} width={width} height={height} fill={INK} />
+      <rect x={x} y={y} width={width} height={height} fill={WHITE} stroke={INK} strokeWidth={2.6} />
     </>
   )
 }
 
-function CardIllustration({ card, color }: CardIllustrationProps) {
-  const symbol = { suit: card.suit, color }
+/** Une forme (emblème ou ornement) en (x, y), échelle s : ombre encre décalée, puis la forme fluo cernée. */
+function brutal(d: string, x: number, y: number, s: number, color: string, shadow = 2.8 * s) {
+  return (
+    <>
+      <path d={d} transform={`translate(${x + shadow} ${y + shadow}) scale(${s})`} fill={INK} />
+      <path
+        d={d}
+        transform={`translate(${x} ${y}) scale(${s})`}
+        fill={color}
+        stroke={INK}
+        strokeWidth={2 / s}
+        strokeLinejoin="round"
+      />
+    </>
+  )
+}
+
+function CardArt({ card, color }: CardArtProps) {
+  const emblem = SUIT_PATHS[card.suit]
   if (card.rank === 14) {
     return (
       <>
-        <Sun />
-        <SuitSymbol {...symbol} x={ART_X} y={ART_Y} scale={1.15} />
+        {brutal(emblem, ART_X, ART_Y, 1.55, color)}
+        {/* pastille posée de travers, au fluo voisin */}
+        <g transform="rotate(14 90 58)">
+          <circle cx={90} cy={58} r={10} fill={NEXT_FLUO[card.suit]} stroke={INK} strokeWidth={2} />
+          <path d={sparkle(90, 58, 6)} fill={INK} />
+        </g>
       </>
     )
   }
-  if (card.rank >= 11) {
+  const crown = CROWN_PATHS[card.rank]
+  if (crown) {
     return (
       <>
-        <path d={CROWN_PATHS[card.rank]} {...CROWN_STYLE} />
-        <SuitSymbol {...symbol} x={ART_X} y={ART_Y + 22} scale={1.1} />
+        {brutal(crown, ART_X, 64, 1, color)}
+        {brutal(emblem, ART_X, 108, 1.05, color)}
       </>
     )
   }
+  const scale = pipScale(card.rank)
   return PIP_POSITIONS[card.rank].map(([dx, dy], i) => (
-    <SuitSymbol key={i} {...symbol} x={ART_X + dx} y={ART_Y + dy} scale={pipScale(card.rank)} />
+    <g key={i}>{brutal(emblem, ART_X + dx, ART_Y + dy, scale, color)}</g>
   ))
 }
 
 export function CardFace({ card }: CardFaceProps) {
-  const { color } = SUITS[card.suit]
-  const title = fullCardName(card).toUpperCase()
-  const frame = { stroke: INK, strokeWidth: 3, strokeLinejoin: 'round' as const }
-  // Un titre trop long pour le bandeau (94 de large) est resserré plutôt que coupé.
-  const squeezeTitle =
-    title.length * 8.4 > 94 ? { textLength: 94, lengthAdjust: 'spacingAndGlyphs' } : {}
+  const color = FLUO[card.suit]
   return (
-    <svg className="block size-full" viewBox={VIEW_BOX} aria-hidden="true" focusable="false">
-      {/* bordure à la couleur de la famille, puis le ciel */}
-      <rect x={0} y={0} width={CARD_WIDTH} height={CARD_HEIGHT} rx={9} fill={color} />
-      <rect x={8} y={14} width={104} height={146} fill={SKY} {...frame} />
-      {/* lune, mer, nuages */}
-      <g stroke={INK} strokeWidth={2}>
-        <path d="M99,30 A9,9 0 1 0 105,44 A7,7 0 1 1 99,30 Z" fill="#fff6d6" strokeWidth={1.8} />
-        <path
-          d="M9.5,146 Q20,140 30,146 T50,146 T70,146 T90,146 T110.5,146 V158.5 H9.5 Z"
-          fill={SEA}
+    <svg className="block size-full" viewBox="0 0 120 200" aria-hidden="true" focusable="false">
+      <rect width={120} height={200} rx={9} fill={color} />
+      <path
+        d={`${sparkle(108, 20, 6)} ${sparkle(12, 24, 4)} ${sparkle(110, 188, 3.5)}`}
+        fill={INK}
+      />
+      {box(9, 38, 98, 118, 5)}
+      <CardArt card={card} color={color} />
+      {/* étiquette du numéral en haut, bandeau du titre en bas, chacun légèrement de travers */}
+      <g transform="rotate(-4 58 18)">
+        {box(31, 6, 54, 24, 3.5)}
+        <FitText
+          x={58}
+          y={18}
+          text={RANK_LABEL[card.rank]}
+          size={17}
+          charWidth={0.74}
+          maxWidth={44}
+          fill={INK}
         />
-        <path d="M10,144 Q12,134 22,137 Q27,129 35,136 Q42,134 41,144 Z" fill="#fff" />
-        <path d="M110,142 Q104,133 96,138 Q90,132 84,139 Q78,139 80,146 H110 Z" fill="#fff" />
       </g>
-      <CardIllustration card={card} color={color} />
-      {/* cartouche du numéral en haut, bandeau du titre en bas */}
-      <rect x={32} y={4} width={56} height={28} rx={3} fill={CREAM} {...frame} />
-      <rect x={8} y={163} width={104} height={30} fill={CREAM} {...frame} />
-      <g textAnchor="middle" className="fill-[#111] font-tarot font-black">
-        <text x={ART_X} y={26} className="text-[22px]">
-          {RANK_LABEL[card.rank]}
-        </text>
-        <text x={ART_X} y={182.5} className="text-[11.5px]" {...squeezeTitle}>
-          {title}
-        </text>
+      <g transform="rotate(1.5 59 177)">
+        {box(7, 165, 102, 25, 4)}
+        <FitText
+          x={58}
+          y={177.5}
+          text={fullCardName(card).toUpperCase()}
+          size={10.5}
+          charWidth={0.74}
+          maxWidth={92}
+          fill={INK}
+        />
       </g>
     </svg>
   )

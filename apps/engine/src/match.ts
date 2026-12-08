@@ -9,11 +9,15 @@
 import { createDeck, seededRandom, shuffle, sortHand } from './deck.ts'
 import { GAME } from './rules.ts'
 import { scoreHand } from './score.ts'
-import type { Card, MatchAction, MatchState, PlayerId, PlayerState } from './types.ts'
+import type { Card, MatchAction, MatchState, PlayerId, PlayerState, SortBy } from './types.ts'
 
-/** Ajoute à la main les `count` cartes du dessus de la pioche, ou ce qu'il en reste. */
-function draw(hand: Card[], drawPile: Card[], count: number) {
-  return { hand: [...hand, ...drawPile.slice(0, count)], drawPile: drawPile.slice(count) }
+/**
+ * Ajoute à la main les `count` cartes du dessus de la pioche, ou ce qu'il en reste,
+ * puis retrie la main si le joueur a choisi un tri.
+ */
+function draw(hand: Card[], drawPile: Card[], count: number, sortBy: SortBy | null = null) {
+  const drawn = [...hand, ...drawPile.slice(0, count)]
+  return { hand: sortBy ? sortHand(drawn, sortBy) : drawn, drawPile: drawPile.slice(count) }
 }
 
 /** Un paquet mélangé par joueur pour tout le match : même seed → mêmes cartes. */
@@ -26,6 +30,7 @@ function newPlayer(seed: number, id: PlayerId): PlayerState {
     playedCards: null,
     timedOut: false,
     roundScores: [],
+    sortBy: null,
   }
 }
 
@@ -37,7 +42,7 @@ export function newMatch(seed: number): MatchState {
 function startNextRound(player: PlayerState): PlayerState {
   return {
     ...player,
-    ...draw(player.hand, player.drawPile, GAME.handSize - player.hand.length),
+    ...draw(player.hand, player.drawPile, GAME.handSize - player.hand.length, player.sortBy),
     playedCards: null,
     timedOut: false,
   }
@@ -139,11 +144,11 @@ export function matchReducer(match: MatchState, action: MatchAction): MatchState
       return isFull ? match : update({ selectedIds: [...selectedIds, action.cardId] })
     }
     case 'sortHand':
-      return update({ hand: sortHand(player.hand, action.by) })
+      return update({ hand: sortHand(player.hand, action.by), sortBy: action.by })
     case 'discard': {
       if (!canDiscard(player)) return match
       return update({
-        ...draw(unselectedCards(player), player.drawPile, player.selectedIds.length),
+        ...draw(unselectedCards(player), player.drawPile, player.selectedIds.length, player.sortBy),
         selectedIds: [],
         discardsUsed: player.discardsUsed + 1,
       })

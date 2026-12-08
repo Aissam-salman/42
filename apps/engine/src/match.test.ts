@@ -3,6 +3,7 @@ import { GAME } from './rules.ts'
 import { getWinner, isMatchOver, isRoundOver, matchReducer, newMatch, totalScore } from './match.ts'
 import type { MatchState, PlayerId } from './match.ts'
 import { scoreHand } from './score.ts'
+import { sortHand } from './deck.ts'
 
 function selectFirstCards(match: MatchState, player: PlayerId, count: number): MatchState {
   for (const card of match.players[player].hand.slice(0, count)) {
@@ -42,6 +43,15 @@ describe('match', () => {
     for (let i = 0; i < 3; i++) match = discardOneCard(match, 0) // la 6e est refusée
     expect(match.players[0].discardsUsed).toBe(5)
     expect(match.players[1].discardsUsed).toBe(0)
+  })
+
+  it('le tri choisi est gardé après une défausse et à la manche suivante', () => {
+    let match = matchReducer(newMatch(3), { type: 'sortHand', player: 0, by: 'suit' })
+    match = discardOneCard(match, 0)
+    expect(match.players[0].hand).toEqual(sortHand(match.players[0].hand, 'suit'))
+    match = matchReducer(match, { type: 'sortHand', player: 0, by: 'rank' })
+    match = matchReducer(bothPlayOneCard(match), { type: 'nextRound' })
+    expect(match.players[0].hand).toEqual(sortHand(match.players[0].hand, 'rank'))
   })
 
   it('manche suivante : on garde les cartes non posées et on complète la main', () => {

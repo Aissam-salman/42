@@ -81,17 +81,20 @@ export interface CardFaceProps {
   card: Card
 }
 
-export interface CardIllustrationProps {
+export interface CardArtProps {
   card: Card
   color: string
 }
 
-export interface SuitSymbolProps {
-  suit: SuitId
-  color: string
+export interface FitTextProps {
   x: number
   y: number
-  scale: number
+  text: string
+  size: number
+  /** Largeur moyenne d'un caractère, en fraction de la taille. */
+  charWidth: number
+  maxWidth: number
+  fill: string
 }
 
 /** Un point du dessin SVG d'une carte : [x, y]. */
