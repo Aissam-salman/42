@@ -7,11 +7,12 @@ import Game from '@/pages/game'
 import Login from '@/pages/auth/login'
 import Signup from '@/pages/auth/signup'
 import Rules from '@/pages/rules'
-import Profil from '@/pages/auth/profil'
-import Language from '@/pages/language'
+import Profil from '@/pages/auth/profil/profil'
 import Cgu from '@/pages/cgu'
 import Contact from '@/pages/contact'
+import Security from '@/pages/auth/profil/security'
 import Friends from '@/pages/friends'
+import UserHomePage from '@/pages/user-home'
 
 export const routes = [
   {
@@ -35,10 +36,6 @@ export const routes = [
         element: <Signup />,
       },
       {
-        path: '/language',
-        element: <Language />,
-      },
-      {
         path: '/cgu',
         element: <Cgu />,
       },
@@ -50,12 +47,19 @@ export const routes = [
         element: <AuthLayout />,
         children: [
           {
+            path: '/user-home',
+            element: <UserHomePage />,
+          },
+          {
             path: '/game',
             element: <Game />,
           },
           {
             path: '/account',
-            element: <Profil />,
+            children: [
+              { index: true, element: <Profil /> },
+              { path: 'security', element: <Security /> },
+            ],
           },
           {
             path: '/ws',

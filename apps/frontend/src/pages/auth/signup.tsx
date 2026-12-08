@@ -66,7 +66,7 @@ const Signup = () => {
         }
         if (res.data.user && res.data.token) {
           login(res.data.user, res.data.token)
-          navigate('/game')
+          navigate('/user-home')
           return undefined
         }
       },
@@ -202,9 +202,6 @@ const Signup = () => {
         <div className="flex items-center justify-center uppercase gap-6 text-white font-medium lg:text-xl 2xl:text-2xl">
           <NavLink to="/cgu" className="hover:cursor-pointer hover:underline">
             CGU
-          </NavLink>
-          <NavLink to="/rules" className="hover:cursor-pointer hover:underline">
-            Langues
           </NavLink>
           <NavLink to="/rules" className="hover:cursor-pointer hover:underline">
             Contact

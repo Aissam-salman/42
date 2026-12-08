@@ -1,5 +1,5 @@
 import type { Data } from '@api-starter-kit/backend/data'
-import { Link, NavLink, useNavigate } from 'react-router'
+import { Link, NavLink, useLocation, useNavigate } from 'react-router'
 import { Button } from '@components/ui/button'
 import { useUserStore } from '@stores/auth-store'
 import { MenuIcon } from 'lucide-react'
@@ -14,11 +14,19 @@ interface HeaderProps {
 
 const Header = ({ isLogin, user, className }: HeaderProps) => {
   const navigate = useNavigate()
+  const { pathname } = useLocation()
+  const isLandingPage = pathname === '/'
+  const isGamePage = pathname === '/game'
+  const isRulesPage = pathname === '/rules'
+  const isUserHomePage = pathname === '/user-home'
+  const isAuthFormPage = pathname === '/login' || pathname === '/signup'
+  const isGuestRulesPage = isRulesPage && !(isLogin === 'connected' && user)
+  const showHomeLink = isGamePage || isRulesPage
   const logout = useUserStore((state) => state.logout)
 
   const onLogout = () => {
+    navigate('/', { flushSync: true })
     logout()
-    navigate('/')
     return
   }
 
@@ -45,19 +53,30 @@ const Header = ({ isLogin, user, className }: HeaderProps) => {
               align="start"
             >
               <Menu.Popup className={'p-5 text-left'}>
-                <Menu.Item className={''}>
-                  <NavLink
-                    to="/game"
-                    className="text-white text-xl hover:cursor-pointer uppercase hover:underline"
-                  >
-                    Jouer
-                  </NavLink>
-                </Menu.Item>
-                <Menu.Item className={''}>
-                  <NavLink to="/rules" className="hover:cursor-pointer hover:underline">
-                    Regle du jeu
-                  </NavLink>
-                </Menu.Item>
+                {isLandingPage && isLogin === 'connected' && user && (
+                  <Menu.Item className={''}>
+                    <NavLink to="/user-home" className="hover:cursor-pointer hover:underline">
+                      Accueil
+                    </NavLink>
+                  </Menu.Item>
+                )}
+                {!isLandingPage && !isUserHomePage && !isAuthFormPage && !isGuestRulesPage && (
+                  <Menu.Item className={''}>
+                    <NavLink
+                      to={showHomeLink ? '/user-home' : '/game'}
+                      className="text-white text-xl hover:cursor-pointer uppercase hover:underline"
+                    >
+                      {showHomeLink ? 'Accueil' : 'Jouer'}
+                    </NavLink>
+                  </Menu.Item>
+                )}
+                {!isLandingPage && !isGuestRulesPage && (
+                  <Menu.Item className={''}>
+                    <NavLink to="/rules" className="hover:cursor-pointer hover:underline">
+                      Regles du jeu
+                    </NavLink>
+                  </Menu.Item>
+                )}
                 {isLogin === 'connected' && user ? null : (
                   <>
                     <Menu.Item>
@@ -110,18 +129,30 @@ const Header = ({ isLogin, user, className }: HeaderProps) => {
 
       <div className="hidden sm:flex sm:items-center sm:gap-4">
         <div className="flex items-center gap-6">
-          <NavLink
-            to="/game"
-            className="text-white text-xl hover:cursor-pointer uppercase hover:underline"
-          >
-            Jouer
-          </NavLink>
-          <NavLink
-            to="/rules"
-            className="text-white text-xl hover:cursor-pointer uppercase hover:underline"
-          >
-            Regle du jeu
-          </NavLink>
+          {isLandingPage && isLogin === 'connected' && user && (
+            <NavLink
+              to="/user-home"
+              className="text-white text-xl hover:cursor-pointer uppercase hover:underline"
+            >
+              Accueil
+            </NavLink>
+          )}
+          {!isLandingPage && !isUserHomePage && !isAuthFormPage && !isGuestRulesPage && (
+            <NavLink
+              to={showHomeLink ? '/user-home' : '/game'}
+              className="text-white text-xl hover:cursor-pointer uppercase hover:underline"
+            >
+              {showHomeLink ? 'Accueil' : 'Jouer'}
+            </NavLink>
+          )}
+          {!isLandingPage && !isGuestRulesPage && (
+            <NavLink
+              to="/rules"
+              className="text-white text-xl hover:cursor-pointer uppercase hover:underline"
+            >
+              Regles du jeu
+            </NavLink>
+          )}
         </div>
         <div className="flex items-center justify-between gap-6">
           {isLogin === 'connected' && user ? (

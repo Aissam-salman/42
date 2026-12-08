@@ -11,6 +11,7 @@
   },
   "dependencies": {
     "@api-starter-kit/backend": "*",
+    "@api-starter-kit/engine": "*",
     "@api-starter-kit/types": "*",
     "@base-ui/react": "^1.9.0",
     "@tailwindcss/vite": "^4.3.5",
