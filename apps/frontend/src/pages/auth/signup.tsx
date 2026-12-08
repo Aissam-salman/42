@@ -62,7 +62,8 @@ const Signup = () => {
             }
             return { fields }
           }
-          return { form: 'Server unavailable, try again later' }
+          // A plain string is a form error; an object without `fields` would be shown as is
+          return 'Server unavailable, try again later'
         }
         if (res.data.user && res.data.token) {
           login(res.data.user, res.data.token)
@@ -175,8 +176,9 @@ const Signup = () => {
                 selector={(state) => [state.canSubmit, state.isSubmitting, state.errorMap.onSubmit]}
                 children={([canSubmit, isSubmitting, error]) => (
                   <div className="flex flex-col gap-2">
-                    {error ? (
-                      <p className="text-sm text-red-500 xl:text-xl">{String(error)}</p>
+                    {/* Zod puts an object of field errors here: those already show under each input */}
+                    {typeof error === 'string' ? (
+                      <p className="text-sm text-red-500 xl:text-xl">{error}</p>
                     ) : null}
                     <Button
                       type="submit"
