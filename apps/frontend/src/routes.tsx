@@ -11,6 +11,7 @@ import Profil from '@/pages/auth/profil'
 import Language from '@/pages/language'
 import Cgu from '@/pages/cgu'
 import Contact from '@/pages/contact'
+import Friends from '@/pages/friends'
 
 export const routes = [
   {
@@ -59,6 +60,10 @@ export const routes = [
           {
             path: '/ws',
             element: <Chat />,
+          },
+          {
+            path: '/friends',
+            element: <Friends />,
           },
         ]
       }

@@ -39,3 +39,28 @@ export async function updateUser(updated_user: updateUser) {
   //FIX: update from backend maybe email ???
   return await client.api.account.profile.update(data).safe()
 }
+
+export async function getFriends() {
+  return await client.api.friends.index({}).safe()
+}
+
+export async function getIncomingFriendRequests() {
+  return await client.api.friends.incoming({}).safe()
+}
+
+export async function sendFriendRequest(friendId: number) {
+  return await client.api.friends.store({ body: { friendId } }).safe()
+}
+
+export async function updateFriendRequest(
+id: number, action: 'accepted' | 'rejected') {
+  return await client.api.friends.update({ params: { id }, body: { action } }).safe()
+}
+
+export async function removeFriend(userId: number) {
+  return await client.api.friends.destroy({ params: { id: userId } }).safe()
+}
+
+export async function searchUsers(nickname: string) {
+  return await client.api.friends.search({ query: { nickname } }).safe()
+}

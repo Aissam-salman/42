@@ -2,7 +2,7 @@ import type { HttpContext } from '@adonisjs/core/http'
 import db from '@adonisjs/lucid/services/db'
 import User from '#models/user'
 import FriendTransformer from '#transformers/friend_transformer'
-import { friendRequestValidator, updateFriendRequestValidator, friendIdParamValidator } from '#validators/friend'
+import { friendRequestValidator, updateFriendRequestValidator, friendIdParamValidator, searchFriendValidator } from '#validators/friend'
 import FriendRequestTransformer from '#transformers/friend_request_transformer'
 
 export default class FriendsController {
@@ -118,7 +118,7 @@ export default class FriendsController {
       return response.notFound({ message: 'Friend request not found.' })
     }
 
-    if (action === 'reject') {
+    if (action === 'rejected') {
       await db.from('friends').where('id', params.id).delete()
       return response.ok({ message: 'Friend request rejected.' })
     }
@@ -171,11 +171,7 @@ export default class FriendsController {
    */
   async search({ auth, request, serialize }: HttpContext) {
     const user = auth.getUserOrFail()
-    const nickname = request.qs().nickname
-
-    if (!nickname || typeof nickname !== 'string') {
-      return serialize({ users: [] })
-    }
+    const { nickname } = await request.validateUsing(searchFriendValidator)
 
     const users = await User.query()
       .whereILike('nickname', `%${nickname}%`)
