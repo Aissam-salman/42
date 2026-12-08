@@ -40,7 +40,7 @@ export function MatchTable({ match, dispatch, onNewMatch }: MatchTableProps) {
         : 'waitingForPlayer'
 
   function playSelection(player: PlayerId, type: 'play' | 'timeout') {
-    //// ESPACE POUR SOCKET ////
+    ///// BALISE ECHANGE INFOS JEU + game:action (play / timeout) /////
     // Envoyer la main posée au serveur, puis récupérer le score de chaque main jouée
     // (la sienne et celle de l'adversaire) au lieu de le calculer ici.
 
@@ -112,6 +112,7 @@ export function MatchTable({ match, dispatch, onNewMatch }: MatchTableProps) {
               </BigButton>
             )}
 
+            {/* ///// BALISE ECHANGE INFOS JEU + game:action (nextRound) ///// */}
             {screen === 'roundSummary' && !isMatchOver(match) && (
               <BigButton onClick={() => dispatch({ type: 'nextRound' })} autoFocus>
                 Manche {match.round + 2}
@@ -120,7 +121,7 @@ export function MatchTable({ match, dispatch, onNewMatch }: MatchTableProps) {
 
             {/*
 
-              //// ESPACE POUR SOCKET ////
+              ///// BALISE ECHANGE INFOS JEU + game:over (réception) /////
               Fin de match : afficher qui gagne et qui perd (et les totaux) tels que le serveur
               les annonce.
 
