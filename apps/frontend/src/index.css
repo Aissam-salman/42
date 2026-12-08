@@ -58,11 +58,7 @@
 
 .background_home {
   background: var(--color-blue-custom);
-  background: linear-gradient(
-    90deg,
-    var(--color-blue-custom) 11%,
-    var(--color-red-custom) 91%
-  );
+  background: linear-gradient(90deg, var(--color-blue-custom) 11%, var(--color-red-custom) 91%);
 }
 
 /*

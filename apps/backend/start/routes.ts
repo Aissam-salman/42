@@ -14,6 +14,7 @@ import app from '@adonisjs/core/services/app'
 import autoSwaggerModule from 'adonis-autoswagger'
 import type { AutoSwagger } from 'adonis-autoswagger/dist/autoswagger.js'
 import swagger from '#config/swagger'
+import { throttle } from './limiter.ts'
 
 // CJS package: Node ESM exposes the instance under `default`, the frontend (bundler) typecheck doesn't
 const autoSwagger = ((autoSwaggerModule as unknown as { default?: AutoSwagger }).default ??
@@ -35,10 +36,11 @@ router
       .group(() => {
         router.post('signup', [controllers.NewAccount, 'store'])
         router.post('login', [controllers.AccessTokens, 'store'])
-        router.post('login/verify', [controllers.AccessTokens, 'verify2fa']).use(middleware.auth())
+        router.post('login/verify', [controllers.AccessTokens, 'verifyTwoFa'])
       })
       .prefix('auth')
       .as('auth')
+      .use(throttle)
 
     //example route
     router.get('card', [controllers.Cards, 'show'])
@@ -51,7 +53,9 @@ router
         router.post('logout', [controllers.AccessTokens, 'destroy']).as('logout')
         router.post('2fa/generate', [controllers.TwoFactorAuths, 'generate'])
         router.post('2fa/enable', [controllers.TwoFactorAuths, 'enable'])
+        router.post('2fa/disable', [controllers.TwoFactorAuths, 'disable'])
         router.patch('password', [controllers.Profile, 'updatePassword'])
+        router.delete('/', [controllers.Profile, 'destroy'])
       })
       .prefix('account')
       .as('account')

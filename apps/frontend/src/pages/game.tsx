@@ -11,6 +11,8 @@ const Arena3D = lazy(() => import('@components/arena/arena-3d'))
 /** Un seed tiré au hasard : il fixe toutes les donnes du match (même seed → mêmes mains). */
 const randomSeed = () => Math.floor(Math.random() * 0x7fffffff)
 
+// /game : l'écran d'accueil du jeu (créer ou rejoindre une partie en ligne), ou la partie locale
+// à deux sur le même écran.
 const Game = () => {
   // La page tient l'état du match ; le moteur (matchReducer) dit comment il évolue.
 
