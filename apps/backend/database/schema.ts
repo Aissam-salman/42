@@ -110,6 +110,7 @@ export class GameSchema extends BaseModel {
     'isPrivate',
     'maxPlayers',
     'minPlayers',
+    'seed',
     'startedAt',
     'stateVersion',
     'status',
@@ -137,6 +138,8 @@ export class GameSchema extends BaseModel {
   declare maxPlayers: number
   @column()
   declare minPlayers: number
+  @column()
+  declare seed: number | null
   @column.dateTime()
   declare startedAt: DateTime | null
   @column()

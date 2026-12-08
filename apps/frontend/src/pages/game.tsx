@@ -1,16 +1,15 @@
+import { useState } from 'react'
+import { LocalMatch } from '@components/game/local-match'
+import { GameHome } from '@components/lobby/game-home'
 
+// /game : l'écran d'accueil du jeu (créer ou rejoindre une partie en ligne), ou la partie locale
+// à deux sur le même écran.
 const Game = () => {
-
-  return (
-    <>
-      <div className="flex min-h-screen flex-col bg-amber-100 background_home">
-        <main className="mx-auto w-full max-w-7xl flex-1 px-4 py-12 sm:px-6 lg:px-8">
-          <section>
-            <h1 className="text-3xl font-bold tracking-tight sm:text-4xl">Game page</h1>
-          </section>
-        </main>
-      </div>
-    </>
+  const [isLocal, setIsLocal] = useState(false)
+  return isLocal ? (
+    <LocalMatch onQuit={() => setIsLocal(false)} />
+  ) : (
+    <GameHome onPlayLocal={() => setIsLocal(true)} />
   )
 }
 
