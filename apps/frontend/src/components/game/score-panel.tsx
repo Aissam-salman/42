@@ -11,15 +11,15 @@ export function ScorePanel({ result }: ScorePanelProps) {
   return (
     <section className="min-w-0" aria-label="Calcul du score">
       <header className="flex flex-col gap-2">
-        <span className="font-display text-3xl leading-none text-primary uppercase">
+        <span className="font-display text-3xl leading-none text-primary uppercase short:text-2xl">
           {handLabel}
         </span>
-        <div className="flex flex-wrap items-center gap-2.5 font-display text-3xl">
+        <div className="flex flex-wrap items-center gap-2.5 font-display text-3xl short:text-2xl">
           <span className={`${TERM_CLASS} bg-blue-custom`}>{formatPoints(result.base)}</span>
           <span>+</span>
           <span className={`${TERM_CLASS} bg-red-custom`}>{formatPoints(result.cardPoints)}</span>
           <span>=</span>
-          <span className="text-5xl leading-none text-primary tabular-nums [text-shadow:0_3px_0_#000]">
+          <span className="text-5xl leading-none text-primary short:text-4xl tabular-nums [text-shadow:0_3px_0_#000]">
             {formatPoints(result.score)}
           </span>
         </div>
@@ -27,7 +27,7 @@ export function ScorePanel({ result }: ScorePanelProps) {
 
       {result.steps.length > 0 ? (
         // Le détail prend trop de place sur téléphone : on ne garde que la formule.
-        <ol className="mt-3.5 flex max-h-48 flex-col gap-0.5 overflow-y-auto text-sm max-md:hidden">
+        <ol className="mt-3.5 flex max-h-48 flex-col gap-0.5 overflow-y-auto text-sm max-md:hidden short:hidden">
           {result.steps.map((step) => (
             <li
               key={step.card.id}

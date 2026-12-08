@@ -89,6 +89,16 @@ export function canDiscard(player: PlayerState): boolean {
   return count > 0 && discardsLeft(player) > 0 && player.drawPile.length >= count
 }
 
+/** Des cartes toutes dans la main, sans doublon, et pas plus que la sélection maximale. */
+export function isValidSelection(player: PlayerState, cardIds: readonly string[]): boolean {
+  const inHand = new Set(player.hand.map((card) => card.id))
+  return (
+    cardIds.length <= GAME.maxSelected &&
+    new Set(cardIds).size === cardIds.length &&
+    cardIds.every((id) => inHand.has(id))
+  )
+}
+
 export function canPlay(player: PlayerState): boolean {
   return player.selectedIds.length > 0
 }
@@ -132,6 +142,16 @@ export function matchReducer(match: MatchState, action: MatchAction): MatchState
 
   const player = match.players[action.player]
   if (player.playedCards !== null) return match // ce joueur a déjà posé cette manche
+
+  // En ligne : l'action apporte ses cartes. On les sélectionne, puis on rejoue l'action sans elles.
+  if (
+    (action.type === 'discard' || action.type === 'play' || action.type === 'timeout') &&
+    action.cardIds
+  ) {
+    if (!isValidSelection(player, action.cardIds)) return match
+    const selected = updatePlayer(match, action.player, { selectedIds: [...action.cardIds] })
+    return matchReducer(selected, { type: action.type, player: action.player })
+  }
   const update = (changes: Partial<PlayerState>) => updatePlayer(match, action.player, changes)
 
   switch (action.type) {

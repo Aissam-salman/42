@@ -27,6 +27,37 @@ export async function leaveGame(id: number) {
   return await client.api.games.games.leave({ params: { id } }).safe()
 }
 
+/** Partie rapide : rejoint le plus vieux lobby public à 2 places, ou en crée un. */
+export async function quickGame() {
+  return await client.api.games.games.matchmake({}).safe()
+}
+
+export async function setReady(id: number, ready: boolean) {
+  return await client.api.games.games.ready({ params: { id }, body: { ready } }).safe()
+}
+
+/** Réservé à l'hôte, quand l'adversaire est prêt. */
+export async function startGame(id: number) {
+  return await client.api.games.games.start({ params: { id } }).safe()
+}
+
+/** Revenir dans une partie lancée (rechargement, coupure) : sans effet si on n'était pas parti. */
+export async function reconnectGame(id: number) {
+  return await client.api.games.games.reconnect({ params: { id } }).safe()
+}
+
+export async function forfeitGame(id: number) {
+  return await client.api.games.games.forfeit({ params: { id } }).safe()
+}
+
+/** Le message du serveur s'il y en a un, sinon un message générique. */
+export function serverMessage(error: { response?: unknown }) {
+  return (
+    (error.response as { message?: string } | undefined)?.message ??
+    'Serveur injoignable, réessaie dans un instant.'
+  )
+}
+
 /** Traduit une erreur du lobby en message pour le joueur, d'après le statut HTTP. */
 export function lobbyErrorMessage(error: { status?: number; response?: unknown }) {
   const serverMessage = (error.response as { message?: string } | undefined)?.message ?? ''

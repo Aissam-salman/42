@@ -46,6 +46,10 @@ export const joinGameValidator = vine.create({
   inviteCode: vine.string().trim().minLength(1).maxLength(32),
 })
 
+// params and body in one validator: Tuyau infers the request type from a single validateUsing
 export const setReadyValidator = vine.create({
   ready: vine.boolean(),
+  params: vine.object({
+    id: vine.number().withoutDecimals().positive(),
+  }),
 })

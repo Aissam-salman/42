@@ -75,4 +75,8 @@ export type MatchAction =
   | { type: 'nextRound' }
   | { type: 'toggleCard'; player: PlayerId; cardId: string }
   | { type: 'sortHand'; player: PlayerId; by: SortBy }
-  | { type: 'discard' | 'play' | 'timeout'; player: PlayerId }
+  /**
+   * `cardIds` (online): the cards to use, instead of the selection kept in the state.
+   * The server never sees the selection, so every action it relays carries its cards.
+   */
+  | { type: 'discard' | 'play' | 'timeout'; player: PlayerId; cardIds?: string[] }

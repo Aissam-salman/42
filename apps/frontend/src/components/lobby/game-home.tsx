@@ -1,7 +1,12 @@
 import { useEffect, useState } from 'react'
-import { useSearchParams } from 'react-router'
+import { useNavigate, useSearchParams } from 'react-router'
 import { Button } from '@components/ui/button'
-import { createPrivateGame, getActiveGame, lobbyErrorMessage } from '@components/game/games-api'
+import {
+  createPrivateGame,
+  getActiveGame,
+  lobbyErrorMessage,
+  quickGame,
+} from '@components/game/games-api'
 import type { GameHomeProps, HomeView, LobbyGame } from '@components/game/models'
 import { JoinForm } from './join-form'
 import { WaitingRoom } from './waiting-room'
@@ -13,6 +18,7 @@ const LINK_CLASS = 'cursor-pointer text-white underline-offset-4 hover:underline
  * avec un code. Le lien d'invitation /game?code=XXXX ouvre directement « Rejoindre », code rempli.
  */
 export function GameHome({ onPlayLocal }: GameHomeProps) {
+  const navigate = useNavigate()
   const [searchParams] = useSearchParams()
   const invitedCode = searchParams.get('code')?.toUpperCase() ?? ''
   const [view, setView] = useState<HomeView>(invitedCode ? 'join' : 'menu')
@@ -41,6 +47,21 @@ export function GameHome({ onPlayLocal }: GameHomeProps) {
     openWaitingRoom(response.data)
   }
 
+  /** Un adversaire au hasard : rejoint un lobby public ouvert, ou en crée un. */
+  async function findGame() {
+    setIsBusy(true)
+    const [response, requestError] = await quickGame()
+    setIsBusy(false)
+    if (requestError) return setError(lobbyErrorMessage(requestError))
+    openWaitingRoom(response.data)
+  }
+
+  /** En attente : la salle d'attente ; lancée : la table de jeu. */
+  function resume(lobby: LobbyGame) {
+    if (lobby.status === 'IN_PROGRESS') return navigate(`/game/${lobby.id}`)
+    openWaitingRoom(lobby)
+  }
+
   return (
     <main className="relative isolate flex flex-1 flex-col items-center justify-center gap-8 overflow-hidden p-6">
       <div aria-hidden="true" className="background_split" />
@@ -48,12 +69,12 @@ export function GameHome({ onPlayLocal }: GameHomeProps) {
 
       {view === 'menu' && (
         <section className="flex w-full max-w-sm flex-col items-center gap-4">
-          {activeGame?.status === 'WAITING' ? (
+          {activeGame ? (
             <Button
               variant="alternative"
               size="home"
               className="w-full xl:text-3xl"
-              onClick={() => openWaitingRoom(activeGame)}
+              onClick={() => resume(activeGame)}
             >
               Reprendre ma partie
             </Button>
@@ -76,10 +97,19 @@ export function GameHome({ onPlayLocal }: GameHomeProps) {
               >
                 Rejoindre une partie
               </Button>
+              <Button
+                variant="alternative"
+                size="home"
+                className="w-full xl:text-3xl"
+                disabled={isBusy}
+                onClick={findGame}
+              >
+                Partie rapide
+              </Button>
             </>
           )}
           {activeGame?.status === 'IN_PROGRESS' && (
-            <p className="text-center text-white">Une partie en ligne est déjà lancée pour toi.</p>
+            <p className="text-center text-white">Une partie en ligne est en cours pour toi.</p>
           )}
           {error && (
             <p role="alert" className="text-center font-bold text-white">
