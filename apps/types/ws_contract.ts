@@ -86,9 +86,7 @@ export type PlayerConnection = 'disconnected' | 'back'
 
 // server listens
 export interface ClientToServerEvents {
-  'room:join': ( room: string, name: string, ack: (res: JoinState)=> void) => void
-  'message:send': (text: string, ack: (res: SendState) => void) => void
-  'room:leave': () => void
+  'message:send': (gameId: number, text: string, ack: (res: SendState) => void) => void
   'game:subscribe': (gameId: number, ack: (res: SendState) => void) => void
   'game:unsubscribe': (gameId: number) => void
   'game:action': (gameId: number, action: ClientGameAction, ack: (res: SendState) => void) => void
@@ -97,9 +95,7 @@ export interface ClientToServerEvents {
 
 // server  emits
 export interface ServerToClientEvents {
-  'message:new': (id: number, name: string, text: string, at: number) => void
-  'room:user-joined': (name: string) => void
-  'room:user-left': (name: string) => void
+  'message:new': (userId: number, name: string, text: string, at: number) => void
   'lobby:updated': (gameId: number) => void
   'lobby:closed': (gameId: number) => void
   'game:started': (gameId: number) => void
@@ -119,6 +115,4 @@ export interface SocketData {
   // set by the auth middleware on connection (start/ws.ts)
   userId: number
   nickname: string
-  name?: string
-  room?: string
 }

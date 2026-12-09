@@ -24,7 +24,7 @@
       "@stores/*": ["./src/stores/*"],
       "@pages/*": ["./src/pages/*"],
       "@assets/*": ["./src/assets/*"],
-      "@components/*": ["./src/components/*"]
+      "@components/*": ["./src/components/*"],
     },
 
     /* Linting */
@@ -40,15 +40,6 @@
     "experimentalDecorators": true,
     "emitDecoratorMetadata": true,
   },
-  "include": [
-      "./**/*.ts",
-      "./**/*.tsx",
-      "../backend/**/*.ts",
-      "../backend/.adonisjs/**/*.ts"
-    ],
-    "exclude": [
-      "node_modules",
-      "../backend/build",
-      "../backend/node_modules"
-    ]
+  "include": ["./**/*.ts", "./**/*.tsx", "../backend/**/*.ts", "../backend/.adonisjs/**/*.ts"],
+  "exclude": ["node_modules", "../backend/build", "../backend/node_modules"],
 }

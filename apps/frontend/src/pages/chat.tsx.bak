@@ -25,7 +25,7 @@ function Chat() {
   // The socket belongs to the session (AuthLayout): leaving the page only leaves the chat room
   useEffect(() => {
     return () => {
-      socket.emit('room:leave')
+      // socket.emit('room:leave')
     }
   }, [])
 
@@ -34,27 +34,27 @@ function Chat() {
     function onNewMsg(id: number, name: string, text: string, at: number) {
       setLines((list) => [...list, { kind: 'message', id, name, text, at }])
     }
-    function onJoin(name: string) {
-      setUsers((users) => [...users, name])
-      setLines((lines) => [
-        ...lines,
-        { kind: 'system', id: crypto.randomUUID(), text: `${name} joined` },
-      ])
-    }
-    function onLeft(name: string) {
-      setUsers((users) => users.filter((n) => n !== name))
-      setLines((lines) => [
-        ...lines,
-        { kind: 'system', id: crypto.randomUUID(), text: `${name} just left` },
-      ])
-    }
+    // function onJoin(name: string) {
+    //   setUsers((users) => [...users, name])
+    //   setLines((lines) => [
+    //     ...lines,
+    //     { kind: 'system', id: crypto.randomUUID(), text: `${name} joined` },
+    //   ])
+    // }
+    // function onLeft(name: string) {
+    //   setUsers((users) => users.filter((n) => n !== name))
+    //   setLines((lines) => [
+    //     ...lines,
+    //     { kind: 'system', id: crypto.randomUUID(), text: `${name} just left` },
+    //   ])
+    // }
     socket.on('message:new', onNewMsg)
-    socket.on('room:user-joined', onJoin)
-    socket.on('room:user-left', onLeft)
+    // socket.on('room:user-joined', onJoin)
+    // socket.on('room:user-left', onLeft)
     return () => {
       socket.off('message:new', onNewMsg)
-      socket.off('room:user-joined', onJoin)
-      socket.off('room:user-left', onLeft)
+      // socket.off('room:user-joined', onJoin)
+      // socket.off('room:user-left', onLeft)
     }
   }, [])
 
