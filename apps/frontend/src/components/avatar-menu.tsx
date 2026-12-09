@@ -2,6 +2,7 @@ import type { Data } from '@api-starter-kit/backend/data'
 import { useNavigate } from 'react-router'
 import { Menu } from '@base-ui/react/menu'
 import { useUserStore } from '@stores/auth-store'
+import { assetUrl } from '@lib/client'
 
 interface AvatarMenuProps {
   user: Data.User
@@ -27,7 +28,7 @@ const AvatarMenu = ({ user }: AvatarMenuProps) => {
         className="cursor-pointer rounded-full outline-none focus-visible:ring-2 focus-visible:ring-yellow-custom data-popup-open:ring-2 data-popup-open:ring-yellow-custom"
       >
         {user.avatarUrl ? (
-          <img src={user.avatarUrl} alt="" className="h-10 w-10 rounded-full object-cover" />
+          <img src={assetUrl(user.avatarUrl)} alt="" className="h-10 w-10 rounded-full object-cover" />
         ) : (
           <span className="grid h-10 w-10 place-items-center rounded-full bg-white/15 font-bold text-white uppercase">
             {user.nickname.slice(0, 2)}
