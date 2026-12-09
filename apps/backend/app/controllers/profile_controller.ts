@@ -2,6 +2,7 @@ import UserTransformer from '#transformers/user_transformer'
 import { avatarValidator, updateProfileValidator, updatePasswordValidator } from '#validators/user'
 import type { HttpContext } from '@adonisjs/core/http'
 import app from '@adonisjs/core/services/app'
+import { AVATAR_DIR, AVATAR_URL_PREFIX } from '#services/avatar_storage'
 import { unlink } from 'node:fs/promises'
 import hash from '@adonisjs/core/services/hash'
 import User from '#models/user'
@@ -37,8 +38,8 @@ export default class ProfileController {
       } catch (error) {}
     }
 
-    await avatar.move(app.makePath('public/avatars'))
-    user.avatarUrl = `/avatars/${avatar.fileName}`
+    await avatar.move(app.makePath(AVATAR_DIR))
+    user.avatarUrl = `${AVATAR_URL_PREFIX}/${avatar.fileName}`
     await user.save()
 
     return serialize(UserTransformer.transform(user))
