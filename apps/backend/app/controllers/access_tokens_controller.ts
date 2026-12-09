@@ -11,7 +11,7 @@ export default class AccessTokensController {
    * @summary Log in
    * @description Without 2FA: returns the user and a full-access token. With 2FA enabled: `requires2fa` is true, `user` is null and `token` is a 5-minute token only valid for POST /auth/login/verify.
    * @requestBody <loginValidator>
-   * @responseBody 200 - {"data":{"requires2fa":false,"user":{"id":1,"nickname":"neo42","email":"neo@42.fr","avatarUrl":"http://localhost:3333/uploads/avatars/default-avatar.png","initials":"NE","createdAt":"2026-11-20T10:00:00.000+00:00","updatedAt":"2026-11-20T10:00:00.000+00:00"},"token":"oat_MQ.xxxxx"}}
+   * @responseBody 200 - {"data":{"requires2fa":false,"user":{"id":1,"nickname":"neo42","email":"neo@42.fr","avatarUrl":"/uploads/avatars/default-avatar.png","initials":"NE","createdAt":"2026-11-20T10:00:00.000+00:00","updatedAt":"2026-11-20T10:00:00.000+00:00"},"token":"oat_MQ.xxxxx"}}
    * @responseBody 400 - {"errors":[{"message":"Invalid user credentials"}]}
    * @responseBody 422 - {"errors":[{"message":"The email field must be a valid email address","rule":"email","field":"email"}]}
    */
@@ -47,7 +47,7 @@ export default class AccessTokensController {
    * @summary Verify the 2FA code after login
    * @description Authenticate with the temporary token returned by POST /auth/login. Returns the user and a full-access token; the temporary token is revoked.
    * @requestBody <twoFactorCodeValidator>
-   * @responseBody 200 - {"data":{"user":{"id":1,"nickname":"neo42","email":"neo@42.fr","avatarUrl":"http://localhost:3333/uploads/avatars/default-avatar.png","initials":"NE","createdAt":"2026-11-20T10:00:00.000+00:00","updatedAt":"2026-11-20T10:00:00.000+00:00"},"token":"oat_MQ.xxxxx"}}
+   * @responseBody 200 - {"data":{"user":{"id":1,"nickname":"neo42","email":"neo@42.fr","avatarUrl":"/uploads/avatars/default-avatar.png","initials":"NE","createdAt":"2026-11-20T10:00:00.000+00:00","updatedAt":"2026-11-20T10:00:00.000+00:00"},"token":"oat_MQ.xxxxx"}}
    * @responseBody 400 - {"message":"2FA not enabled"}
    * @responseBody 401 - {"message":"Invalid 2FA code"}
    * @responseBody 422 - {"errors":[{"message":"The code field must be 6 characters long","rule":"fixedLength","field":"code"}]}

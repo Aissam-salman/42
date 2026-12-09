@@ -28,6 +28,9 @@ services:
     environment:
       HOST: 0.0.0.0
     env_file: "apps/backend/.env"
+    volumes:
+      # uploaded avatars must survive image updates
+      - avatars_data:/app/apps/backend/build/public/uploads/avatars
     healthcheck:
       test: ["CMD", "node", "-e", "fetch('http://localhost:3333').then(r => process.exit(r.status === 200 ? 0 : 1)).catch(() => process.exit(1))"]
       interval: 5s
@@ -56,6 +59,7 @@ volumes:
   caddy_data:
   caddy_config:
   postgres_data:
+  avatars_data:
 
 networks:
   edge: {}
