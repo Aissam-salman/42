@@ -3,7 +3,10 @@ import { registry } from '@api-starter-kit/backend/registry'
 import { useUserStore } from '@stores/auth-store'
 
 export const client = createTuyau({
-  baseUrl: import.meta.env.VITE_API_URL || 'http://localhost:3333',
+  // In production the API is served on the same origin (Caddy proxies /api to the backend)
+  baseUrl: import.meta.env.PROD
+    ? window.location.origin
+    : import.meta.env.VITE_API_URL || 'http://localhost:3333',
   registry,
   headers: { Accept: 'application/json' },
   hooks: {
