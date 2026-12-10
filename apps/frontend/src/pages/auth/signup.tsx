@@ -94,7 +94,7 @@ const Signup = () => {
           <h2 className="text-xl uppercase text-yellow-custom self-start lg:text-3xl">
             S'inscrire
           </h2>
-          <form onSubmit={onSubmit}>
+          <form onSubmit={onSubmit} autoComplete="off">
             <div className="w-full max-w-md mb-2">
               <form.Field
                 name="nickname"
@@ -116,6 +116,7 @@ const Signup = () => {
                     field={field}
                     label={field.name}
                     placeholder={'you@exemple.fr'}
+                    autoComplete="off"
                     onChange={(e) => field.handleChange(e.target.value)}
                   />
                 )}
@@ -130,6 +131,7 @@ const Signup = () => {
                     field={field}
                     label={'Mot de passe'}
                     placeholder={'************'}
+                    autoComplete="new-password"
                     onChange={(e) => field.handleChange(e.target.value)}
                   />
                 )}
@@ -144,6 +146,7 @@ const Signup = () => {
                     field={field}
                     label={'confirmation mot de passe'}
                     placeholder={'************'}
+                    autoComplete="new-password"
                     onChange={(e) => field.handleChange(e.target.value)}
                   />
                 )}

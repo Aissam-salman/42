@@ -41,7 +41,7 @@ export function UserHome({ onPlayLocal }: GameHomeProps) {
 
         {view === 'menu' && (
           <section className="flex w-full max-w-sm flex-col items-center gap-4">
-            {activeGame?.status === 'WAITING' ? (
+            {activeGame?.status === 'WAITING' && (
               <Button
                 variant="alternative"
                 size="home"
@@ -50,34 +50,31 @@ export function UserHome({ onPlayLocal }: GameHomeProps) {
               >
                 Reprendre ma partie
               </Button>
-            ) : (
-              <>
-                <Button
-                  variant="alternative"
-                  size="home"
-                  className="w-full xl:text-3xl"
-                  onClick={() => navigate('/game')}
-                >
-                  Jouer
-                </Button>
-                <Button
-                  variant="alternative"
-                  size="home"
-                  className="w-full xl:text-3xl"
-                  onClick={() => setView('join')}
-                >
-                  Score
-                </Button>
-                <Button
-                  variant="alternative"
-                  size="home"
-                  className="w-full xl:text-3xl"
-                  onClick={() => navigate('/friends')}
-                >
-                  Amis
-                </Button>
-              </>
             )}
+            <Button
+              variant="alternative"
+              size="home"
+              className="w-full xl:text-3xl"
+              onClick={() => navigate('/game')}
+            >
+              Jouer
+            </Button>
+            <Button
+              variant="alternative"
+              size="home"
+              className="w-full xl:text-3xl"
+              onClick={() => navigate('/score')}
+            >
+              Score
+            </Button>
+            <Button
+              variant="alternative"
+              size="home"
+              className="w-full xl:text-3xl"
+              onClick={() => navigate('/friends')}
+            >
+              Amis
+            </Button>
             {activeGame?.status === 'IN_PROGRESS' && (
               <p className="text-center text-white">
                 Une partie en ligne est déjà lancée pour toi.

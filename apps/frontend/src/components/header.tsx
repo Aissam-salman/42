@@ -21,7 +21,6 @@ const Header = ({ isLogin, user, className }: HeaderProps) => {
   const isUserHomePage = pathname === '/user-home'
   const isAuthFormPage = pathname === '/login' || pathname === '/signup'
   const isGuestRulesPage = isRulesPage && !(isLogin === 'connected' && user)
-  const showHomeLink = isGamePage || isRulesPage
   const logout = useUserStore((state) => state.logout)
 
   const onLogout = () => {
@@ -37,7 +36,10 @@ const Header = ({ isLogin, user, className }: HeaderProps) => {
         className
       )}
     >
-      <Link className="text-yellow-custom text-xl font-bold" to="/">
+      <Link
+        className="text-yellow-custom text-xl font-bold"
+        to={isLogin === 'connected' && user ? '/user-home' : ''}
+      >
         AURA
       </Link>
       {/*mobile*/}
@@ -60,17 +62,23 @@ const Header = ({ isLogin, user, className }: HeaderProps) => {
                     </NavLink>
                   </Menu.Item>
                 )}
-                {!isLandingPage && !isUserHomePage && !isAuthFormPage && !isGuestRulesPage && (
+                {!isLandingPage &&
+                  !isUserHomePage &&
+                  !isAuthFormPage &&
+                  !isGuestRulesPage &&
+                  isLogin === 'connected' &&
+                  user &&
+                  !isGamePage && (
                   <Menu.Item className={''}>
                     <NavLink
-                      to={showHomeLink ? '/user-home' : '/game'}
+                      to="/game"
                       className="text-white text-xl hover:cursor-pointer uppercase hover:underline"
                     >
-                      {showHomeLink ? 'Accueil' : 'Jouer'}
+                      Jouer
                     </NavLink>
                   </Menu.Item>
                 )}
-                {!isLandingPage && !isGuestRulesPage && (
+                {!isLandingPage && !isRulesPage && !isGuestRulesPage && (
                   <Menu.Item className={''}>
                     <NavLink to="/rules" className="hover:cursor-pointer hover:underline">
                       Regles du jeu
@@ -111,7 +119,7 @@ const Header = ({ isLogin, user, className }: HeaderProps) => {
                     <Menu.Popup className={'p-5'}>
                       <Menu.Item className={''}>
                         <NavLink to="/account" className="hover:cursor-pointer hover:underline">
-                          profile
+                          profil
                         </NavLink>
                       </Menu.Item>
                       <Menu.Item className={''} onClick={onLogout}>
@@ -129,23 +137,29 @@ const Header = ({ isLogin, user, className }: HeaderProps) => {
 
       <div className="hidden sm:flex sm:items-center sm:gap-4">
         <div className="flex items-center gap-6">
-          {isLandingPage && isLogin === 'connected' && user && (
+          {/* {isLandingPage && isLogin === 'connected' && user && (
             <NavLink
               to="/user-home"
               className="text-white text-xl hover:cursor-pointer uppercase hover:underline"
             >
               Accueil
             </NavLink>
-          )}
-          {!isLandingPage && !isUserHomePage && !isAuthFormPage && !isGuestRulesPage && (
+          )} */}
+          {!isLandingPage &&
+            !isUserHomePage &&
+            !isAuthFormPage &&
+            !isGuestRulesPage &&
+            isLogin === 'connected' &&
+            user &&
+            !isGamePage && (
             <NavLink
-              to={showHomeLink ? '/user-home' : '/game'}
+              to="/game"
               className="text-white text-xl hover:cursor-pointer uppercase hover:underline"
             >
-              {showHomeLink ? 'Accueil' : 'Jouer'}
+              Jouer
             </NavLink>
           )}
-          {!isLandingPage && !isGuestRulesPage && (
+          {!isLandingPage && !isRulesPage && !isGuestRulesPage && (
             <NavLink
               to="/rules"
               className="text-white text-xl hover:cursor-pointer uppercase hover:underline"
