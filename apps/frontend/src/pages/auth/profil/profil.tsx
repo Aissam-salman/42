@@ -5,6 +5,7 @@ import { useState, type ChangeEvent, type SubmitEvent, type MouseEvent } from 'r
 import { Input } from '@components/ui/input'
 import { Button } from '@components/ui/button'
 import { updateAvatar, updateUser } from '@/lib/api'
+import { assetUrl } from '@lib/client'
 import { Pen } from 'lucide-react'
 import { Link, unstable_useRouterState as useRouterState } from 'react-router'
 
@@ -21,7 +22,9 @@ const schemaZodUser = z.object({
 const Profil = () => {
   const user = useUserStore((state) => state.user)
   const setUser = useUserStore((state) => state.setUser)
-  const [avatarSrc, setAvatarSrc] = useState<string | null>(user!.avatarUrl)
+  const [avatarSrc, setAvatarSrc] = useState<string | null>(
+    user!.avatarUrl ? assetUrl(user!.avatarUrl) : null
+  )
   const [errorAvatar, setErrorAvatar] = useState<string | undefined>(undefined)
   const [countDelete, setCountDelete] = useState<number>(0)
   const [classBtn, setClassBtn] = useState<string>('')
@@ -80,7 +83,7 @@ const Profil = () => {
       const [res, error] = await updateAvatar(file)
 
       if (error) {
-        setAvatarSrc(user.avatarUrl)
+        setAvatarSrc(user.avatarUrl ? assetUrl(user.avatarUrl) : null)
         if (error.isValidationError()) {
           const message: string = error.response.errors[0]?.message
           setErrorAvatar(message)

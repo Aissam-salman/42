@@ -9,7 +9,6 @@ import type {
   MatchState,
   PlayerId,
   ScoreResult,
-  SuitId,
 } from '@api-starter-kit/engine'
 import type { createPrivateGame } from './games-api'
 
@@ -54,12 +53,15 @@ export interface HudProps {
   /** Le joueur dont le chrono tourne ; null entre deux tours. */
   activePlayerId: PlayerId | null
   remainingMs: number
+  /** Noms affichés au-dessus des barres ; « Joueur 1 / 2 » par défaut (partie locale). */
+  names?: readonly [string, string]
 }
 
 export interface PlayerScoreBarProps {
   match: MatchState
   playerId: PlayerId
   isActive: boolean
+  name: string
 }
 
 // ─── Main et cartes (hand-with-actions.tsx, card.tsx, card-face.tsx) ───
@@ -81,17 +83,20 @@ export interface CardFaceProps {
   card: Card
 }
 
-export interface CardIllustrationProps {
+export interface CardArtProps {
   card: Card
   color: string
 }
 
-export interface SuitSymbolProps {
-  suit: SuitId
-  color: string
+export interface FitTextProps {
   x: number
   y: number
-  scale: number
+  text: string
+  size: number
+  /** Largeur moyenne d'un caractère, en fraction de la taille. */
+  charWidth: number
+  maxWidth: number
+  fill: string
 }
 
 /** Un point du dessin SVG d'une carte : [x, y]. */
@@ -134,4 +139,19 @@ export interface WaitingRoomProps {
 
 export interface LocalMatchProps {
   onQuit: () => void
+}
+
+// ─── Partie en ligne (online-match.tsx) ───
+
+export interface OnlineMatchProps {
+  gameId: number
+}
+
+// ─── Scène de jeu (game-stage.tsx) ───
+
+export interface GameStageProps {
+  /** L'arène 3D, posée en fond derrière le plateau. */
+  arena: ReactNode
+  /** Reçoit le bouton « Plein écran » (null quand il n'a pas lieu d'être) pour le ranger où il faut. */
+  children: (fullscreenButton: ReactNode) => ReactNode
 }

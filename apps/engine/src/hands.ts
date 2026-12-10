@@ -10,11 +10,12 @@ function rankGroups(cards: Card[]): Card[][] {
   return [...groups.values()].sort((a, b) => b.length - a.length || b[0].rank - a[0].rank)
 }
 
-/** Paire, brelan, carré : au moins `count` cartes de même rang. */
-function sameRank(count: number): HandDetector {
+/** Motif de rangs : `rankPattern(3, 2)` = un groupe d'au moins 3, puis un autre d'au moins 2. */
+function rankPattern(...sizes: number[]): HandDetector {
   return (cards) => {
-    const [largest] = rankGroups(cards)
-    return largest?.length >= count ? largest.slice(0, count) : null
+    const groups = rankGroups(cards)
+    if (sizes.some((size, i) => (groups[i]?.length ?? 0) < size)) return null
+    return sizes.flatMap((size, i) => groups[i].slice(0, size))
   }
 }
 
@@ -31,21 +32,14 @@ function isStraight(cards: Card[]): boolean {
 
 const HAND_DETECTORS: Record<HandId, HandDetector> = {
   straight_flush: (cards) => (isFlush(cards) && isStraight(cards) ? cards : null),
-  four: sameRank(4),
-  full_house: (cards) => {
-    const [three, pair] = rankGroups(cards)
-    return three?.length === 3 && pair?.length >= 2 ? [...three, ...pair] : null
-  },
+  four: rankPattern(4),
+  full_house: rankPattern(3, 2),
   flush: (cards) => (isFlush(cards) ? cards : null),
   straight: (cards) => (isStraight(cards) ? cards : null),
-  three: sameRank(3),
-  two_pair: (cards) => {
-    const [first, second] = rankGroups(cards)
-    return first?.length >= 2 && second?.length >= 2
-      ? [...first.slice(0, 2), ...second.slice(0, 2)]
-      : null
-  },
-  pair: sameRank(2),
+  three: rankPattern(3),
+  two_pair: rankPattern(2, 2),
+  pair: rankPattern(2),
+
   high_card: (cards) => {
     const [highest] = cards.toSorted((a, b) => b.rank - a.rank)
     return highest ? [highest] : null

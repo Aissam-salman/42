@@ -9,11 +9,15 @@
 import { createDeck, seededRandom, shuffle, sortHand } from './deck.ts'
 import { GAME } from './rules.ts'
 import { scoreHand } from './score.ts'
-import type { Card, MatchAction, MatchState, PlayerId, PlayerState } from './types.ts'
+import type { Card, MatchAction, MatchState, PlayerId, PlayerState, SortBy } from './types.ts'
 
-/** Ajoute à la main les `count` cartes du dessus de la pioche, ou ce qu'il en reste. */
-function draw(hand: Card[], drawPile: Card[], count: number) {
-  return { hand: [...hand, ...drawPile.slice(0, count)], drawPile: drawPile.slice(count) }
+/**
+ * Ajoute à la main les `count` cartes du dessus de la pioche, ou ce qu'il en reste,
+ * puis retrie la main si le joueur a choisi un tri.
+ */
+function draw(hand: Card[], drawPile: Card[], count: number, sortBy: SortBy | null = null) {
+  const drawn = [...hand, ...drawPile.slice(0, count)]
+  return { hand: sortBy ? sortHand(drawn, sortBy) : drawn, drawPile: drawPile.slice(count) }
 }
 
 /** Un paquet mélangé par joueur pour tout le match : même seed → mêmes cartes. */
@@ -26,6 +30,7 @@ function newPlayer(seed: number, id: PlayerId): PlayerState {
     playedCards: null,
     timedOut: false,
     roundScores: [],
+    sortBy: null,
   }
 }
 
@@ -37,7 +42,7 @@ export function newMatch(seed: number): MatchState {
 function startNextRound(player: PlayerState): PlayerState {
   return {
     ...player,
-    ...draw(player.hand, player.drawPile, GAME.handSize - player.hand.length),
+    ...draw(player.hand, player.drawPile, GAME.handSize - player.hand.length, player.sortBy),
     playedCards: null,
     timedOut: false,
   }
@@ -84,6 +89,16 @@ export function canDiscard(player: PlayerState): boolean {
   return count > 0 && discardsLeft(player) > 0 && player.drawPile.length >= count
 }
 
+/** Des cartes toutes dans la main, sans doublon, et pas plus que la sélection maximale. */
+export function isValidSelection(player: PlayerState, cardIds: readonly string[]): boolean {
+  const inHand = new Set(player.hand.map((card) => card.id))
+  return (
+    cardIds.length <= GAME.maxSelected &&
+    new Set(cardIds).size === cardIds.length &&
+    cardIds.every((id) => inHand.has(id))
+  )
+}
+
 export function canPlay(player: PlayerState): boolean {
   return player.selectedIds.length > 0
 }
@@ -127,6 +142,16 @@ export function matchReducer(match: MatchState, action: MatchAction): MatchState
 
   const player = match.players[action.player]
   if (player.playedCards !== null) return match // ce joueur a déjà posé cette manche
+
+  // En ligne : l'action apporte ses cartes. On les sélectionne, puis on rejoue l'action sans elles.
+  if (
+    (action.type === 'discard' || action.type === 'play' || action.type === 'timeout') &&
+    action.cardIds
+  ) {
+    if (!isValidSelection(player, action.cardIds)) return match
+    const selected = updatePlayer(match, action.player, { selectedIds: [...action.cardIds] })
+    return matchReducer(selected, { type: action.type, player: action.player })
+  }
   const update = (changes: Partial<PlayerState>) => updatePlayer(match, action.player, changes)
 
   switch (action.type) {
@@ -139,11 +164,11 @@ export function matchReducer(match: MatchState, action: MatchAction): MatchState
       return isFull ? match : update({ selectedIds: [...selectedIds, action.cardId] })
     }
     case 'sortHand':
-      return update({ hand: sortHand(player.hand, action.by) })
+      return update({ hand: sortHand(player.hand, action.by), sortBy: action.by })
     case 'discard': {
       if (!canDiscard(player)) return match
       return update({
-        ...draw(unselectedCards(player), player.drawPile, player.selectedIds.length),
+        ...draw(unselectedCards(player), player.drawPile, player.selectedIds.length, player.sortBy),
         selectedIds: [],
         discardsUsed: player.discardsUsed + 1,
       })

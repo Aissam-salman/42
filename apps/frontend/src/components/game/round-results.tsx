@@ -60,7 +60,7 @@ export function RoundSummary({ match }: MatchViewProps) {
   const roundWinner = leadingPlayer(roundScores)
   return (
     <div className="flex flex-col gap-1.5">
-      <div className="font-display text-2xl tracking-wide text-primary uppercase">
+      <div className="font-display text-2xl tracking-wide text-primary uppercase short:text-xl">
         Manche {round + 1} ·{' '}
         {roundWinner === null ? 'égalité' : `${PLAYER_NAMES[roundWinner]} la remporte`}
       </div>
@@ -71,7 +71,7 @@ export function RoundSummary({ match }: MatchViewProps) {
         return (
           <div
             key={id}
-            className={`grid grid-cols-[auto_minmax(0,1fr)_auto] items-baseline gap-2.5 border-l-4 bg-white/5 px-2.5 py-1.5 ${PLAYER_STYLES[id].border}`}
+            className={`grid grid-cols-[auto_minmax(0,1fr)_auto] items-baseline gap-2.5 border-l-4 bg-white/5 px-2.5 py-1.5 short:py-0.5 ${PLAYER_STYLES[id].border}`}
           >
             <span className="font-display text-xl uppercase">{PLAYER_NAMES[id]}</span>
             <span className="truncate text-sm text-muted-foreground">

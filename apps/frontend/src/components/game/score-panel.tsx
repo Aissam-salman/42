@@ -2,8 +2,6 @@ import { formatPoints } from './format'
 import { HAND_LABELS, shortCardName } from './labels'
 import type { ScorePanelProps } from './models'
 
-const TERM_CLASS = 'rounded-md border-3 border-white px-3 font-sans text-xl font-black tabular-nums'
-
 /** Le calcul de la main posée : base de la main + points des cartes = score, puis le détail carte par carte. */
 export function ScorePanel({ result }: ScorePanelProps) {
   const handLabel = result.hand ? HAND_LABELS[result.hand] : '—'
@@ -11,15 +9,15 @@ export function ScorePanel({ result }: ScorePanelProps) {
   return (
     <section className="min-w-0" aria-label="Calcul du score">
       <header className="flex flex-col gap-2">
-        <span className="font-display text-3xl leading-none text-primary uppercase">
+        <span className="font-display text-3xl leading-none text-primary uppercase short:text-2xl">
           {handLabel}
         </span>
-        <div className="flex flex-wrap items-center gap-2.5 font-display text-3xl">
-          <span className={`${TERM_CLASS} bg-blue-custom`}>{formatPoints(result.base)}</span>
+        <div className="flex flex-wrap items-center gap-2.5 font-display text-3xl short:text-2xl">
+          <span className="score-term bg-blue-custom">{formatPoints(result.base)}</span>
           <span>+</span>
-          <span className={`${TERM_CLASS} bg-red-custom`}>{formatPoints(result.cardPoints)}</span>
+          <span className="score-term bg-red-custom">{formatPoints(result.cardPoints)}</span>
           <span>=</span>
-          <span className="text-5xl leading-none text-primary tabular-nums [text-shadow:0_3px_0_#000]">
+          <span className="text-5xl leading-none text-primary short:text-4xl tabular-nums [text-shadow:0_3px_0_#000]">
             {formatPoints(result.score)}
           </span>
         </div>
@@ -27,7 +25,7 @@ export function ScorePanel({ result }: ScorePanelProps) {
 
       {result.steps.length > 0 ? (
         // Le détail prend trop de place sur téléphone : on ne garde que la formule.
-        <ol className="mt-3.5 flex max-h-48 flex-col gap-0.5 overflow-y-auto text-sm max-md:hidden">
+        <ol className="mt-3.5 flex max-h-48 flex-col gap-0.5 overflow-y-auto text-sm max-md:hidden short:hidden">
           {result.steps.map((step) => (
             <li
               key={step.card.id}

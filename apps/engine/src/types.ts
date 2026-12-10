@@ -42,6 +42,7 @@ export interface ScoreResult {
 // ─── Match à 2 joueurs (utilisés par match.ts) ───
 
 export type PlayerId = 0 | 1
+export type SortBy = 'rank' | 'suit'
 export const PLAYER_IDS: readonly PlayerId[] = [0, 1]
 
 export interface PlayerState {
@@ -58,6 +59,8 @@ export interface PlayerState {
   timedOut: boolean
   /** Score de chaque manche jouée (index = manche). */
   roundScores: number[]
+  /** Dernier tri choisi ; réappliqué quand de nouvelles cartes arrivent en main (défausse, manche suivante). */
+  sortBy: SortBy | null
 }
 
 export interface MatchState {
@@ -71,5 +74,9 @@ export type MatchAction =
   | { type: 'newMatch'; seed: number }
   | { type: 'nextRound' }
   | { type: 'toggleCard'; player: PlayerId; cardId: string }
-  | { type: 'sortHand'; player: PlayerId; by: 'rank' | 'suit' }
-  | { type: 'discard' | 'play' | 'timeout'; player: PlayerId }
+  | { type: 'sortHand'; player: PlayerId; by: SortBy }
+  /**
+   * `cardIds` (online): the cards to use, instead of the selection kept in the state.
+   * The server never sees the selection, so every action it relays carries its cards.
+   */
+  | { type: 'discard' | 'play' | 'timeout'; player: PlayerId; cardIds?: string[] }

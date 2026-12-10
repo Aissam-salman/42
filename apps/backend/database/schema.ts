@@ -82,7 +82,7 @@ export class FriendSchema extends BaseModel {
 }
 
 export class GameSchema extends BaseModel {
-  static $columns = ['createdAt', 'currentTurnUserId', 'finishedAt', 'hostId', 'id', 'inviteCode', 'inviteExpiresAt', 'isPrivate', 'maxPlayers', 'minPlayers', 'startedAt', 'stateVersion', 'status', 'updatedAt', 'winnerId'] as const
+  static $columns = ['createdAt', 'currentTurnUserId', 'finishedAt', 'hostId', 'id', 'inviteCode', 'inviteExpiresAt', 'isPrivate', 'maxPlayers', 'minPlayers', 'seed', 'startedAt', 'stateVersion', 'status', 'updatedAt', 'winnerId'] as const
   $columns = GameSchema.$columns
   @column.dateTime({ autoCreate: true })
   declare createdAt: DateTime | null
@@ -104,6 +104,8 @@ export class GameSchema extends BaseModel {
   declare maxPlayers: number
   @column()
   declare minPlayers: number
+  @column()
+  declare seed: number | null
   @column.dateTime()
   declare startedAt: DateTime | null
   @column()

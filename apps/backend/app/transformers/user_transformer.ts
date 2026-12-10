@@ -1,6 +1,6 @@
 import type User from '#models/user'
 import { BaseTransformer } from '@adonisjs/core/transformers'
-import env from '#start/env'
+import { DEFAULT_AVATAR_URL } from '#services/avatar_storage'
 
 export default class UserTransformer extends BaseTransformer<User> {
   toObject() {
@@ -15,13 +15,8 @@ export default class UserTransformer extends BaseTransformer<User> {
       'isTwoFactorEnabled',
     ])
 
-    const appUrl = env.get('APP_URL') as string
-
-    if (data.avatarUrl) {
-      data.avatarUrl = `${appUrl}${data.avatarUrl}`
-    } else {
-      data.avatarUrl = `${appUrl}/uploads/avatars/default-avatar.png`
-    }
+    // A path, not a full URL: the client knows which origin serves the backend
+    data.avatarUrl = data.avatarUrl ?? DEFAULT_AVATAR_URL
     return data
   }
 }

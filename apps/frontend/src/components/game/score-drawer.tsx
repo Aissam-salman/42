@@ -1,7 +1,6 @@
 import { useEffect, useState } from 'react'
 import type { MatchViewProps } from './models'
 import { RoundScoresTable } from './round-results'
-import { PANEL_CLASS } from './styles'
 
 const PANEL_ID = 'score-drawer-panel'
 
@@ -35,7 +34,7 @@ export function ScoreDrawer({ match }: MatchViewProps) {
         aria-label="Tableau des scores"
         hidden={!isOpen}
         ref={placeUnderHeader}
-        className={`${PANEL_CLASS} fixed left-7 z-40 mt-3 w-[min(36rem,calc(100vw-2.5rem))] border-white p-3.5`}
+        className="panel fixed left-1/2 -translate-x-1/2 z-40 mt-30 w-[min(36rem,calc(100vw-2.5rem))] border-white p-3.5"
       >
         <RoundScoresTable match={match} />
       </section>

@@ -1,6 +1,6 @@
 import { BaseTransformer } from '@adonisjs/core/transformers'
 import type GamesUser from '#models/games_user'
-import env from '#start/env'
+import { DEFAULT_AVATAR_URL } from '#services/avatar_storage'
 
 export default class GamesUserTransformer extends BaseTransformer<GamesUser> {
   toObject() {
@@ -17,7 +17,6 @@ export default class GamesUserTransformer extends BaseTransformer<GamesUser> {
     ])
 
     const user = this.resource.user
-    const appUrl = env.get('APP_URL') as string
 
     return {
       ...base,
@@ -26,9 +25,7 @@ export default class GamesUserTransformer extends BaseTransformer<GamesUser> {
             id: user.id,
             nickname: user.nickname,
             initials: user.initials,
-            avatarUrl: user.avatarUrl
-              ? `${appUrl}${user.avatarUrl}`
-              : `${appUrl}/uploads/avatars/default-avatar.png`,
+            avatarUrl: user.avatarUrl ?? DEFAULT_AVATAR_URL,
           }
         : undefined,
     }

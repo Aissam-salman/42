@@ -3,6 +3,7 @@ import { GAME } from './rules.ts'
 import { getWinner, isMatchOver, isRoundOver, matchReducer, newMatch, totalScore } from './match.ts'
 import type { MatchState, PlayerId } from './match.ts'
 import { scoreHand } from './score.ts'
+import { sortHand } from './deck.ts'
 
 function selectFirstCards(match: MatchState, player: PlayerId, count: number): MatchState {
   for (const card of match.players[player].hand.slice(0, count)) {
@@ -42,6 +43,15 @@ describe('match', () => {
     for (let i = 0; i < 3; i++) match = discardOneCard(match, 0) // la 6e est refusée
     expect(match.players[0].discardsUsed).toBe(5)
     expect(match.players[1].discardsUsed).toBe(0)
+  })
+
+  it('le tri choisi est gardé après une défausse et à la manche suivante', () => {
+    let match = matchReducer(newMatch(3), { type: 'sortHand', player: 0, by: 'suit' })
+    match = discardOneCard(match, 0)
+    expect(match.players[0].hand).toEqual(sortHand(match.players[0].hand, 'suit'))
+    match = matchReducer(match, { type: 'sortHand', player: 0, by: 'rank' })
+    match = matchReducer(bothPlayOneCard(match), { type: 'nextRound' })
+    expect(match.players[0].hand).toEqual(sortHand(match.players[0].hand, 'rank'))
   })
 
   it('manche suivante : on garde les cartes non posées et on complète la main', () => {
@@ -118,5 +128,49 @@ describe('match', () => {
     const [first, second] = match.players.map(totalScore)
     expect(match.players[0].roundScores).toHaveLength(5)
     expect(getWinner(match)).toBe(first === second ? null : first > second ? 0 : 1)
+  })
+
+  describe('actions avec cardIds (en ligne)', () => {
+    it('play avec cardIds pose ces cartes, sans sélection préalable', () => {
+      const match = newMatch(7)
+      const ids = match.players[0].hand.slice(0, 2).map((card) => card.id)
+      const next = matchReducer(match, { type: 'play', player: 0, cardIds: ids })
+      expect(next.players[0].playedCards?.map((card) => card.id)).toEqual(ids)
+      expect(next.players[0].hand).toHaveLength(GAME.handSize - 2)
+    })
+
+    it('discard avec cardIds remplace ces cartes et compte une défausse', () => {
+      const match = newMatch(7)
+      const id = match.players[1].hand[0].id
+      const next = matchReducer(match, { type: 'discard', player: 1, cardIds: [id] })
+      expect(next.players[1].hand.some((card) => card.id === id)).toBe(false)
+      expect(next.players[1].hand).toHaveLength(GAME.handSize)
+      expect(next.players[1].discardsUsed).toBe(1)
+    })
+
+    it('refuse une carte absente de la main, un doublon ou trop de cartes', () => {
+      const match = newMatch(7)
+      const hand = match.players[0].hand.map((card) => card.id)
+      const foreign = match.players[1].hand[0].id
+      expect(matchReducer(match, { type: 'play', player: 0, cardIds: [foreign] })).toBe(match)
+      expect(matchReducer(match, { type: 'play', player: 0, cardIds: [hand[0], hand[0]] })).toBe(
+        match
+      )
+      expect(
+        matchReducer(match, {
+          type: 'play',
+          player: 0,
+          cardIds: hand.slice(0, GAME.maxSelected + 1),
+        })
+      ).toBe(match)
+    })
+
+    it('timeout avec cardIds pose ces cartes en marquant le temps écoulé', () => {
+      const match = newMatch(7)
+      const ids = [match.players[0].hand[0].id]
+      const next = matchReducer(match, { type: 'timeout', player: 0, cardIds: ids })
+      expect(next.players[0].playedCards).toHaveLength(1)
+      expect(next.players[0].timedOut).toBe(true)
+    })
   })
 })

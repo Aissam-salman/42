@@ -41,7 +41,6 @@ function Home() {
         >
           Regles du jeu
         </Button>
-        {/* <Link to="/ws">WebSocket mini chat</Link> */}
       </section>
       <footer className="w-full">
         <div className="flex items-center justify-center gap-6">
