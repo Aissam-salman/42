@@ -6,9 +6,6 @@ import User from '#models/user'
 import GamesUser from '#models/games_user'
 import { PLAYER_STATUS } from '../app/constants/game.ts'
 
-// const MAX_USERS = 4
-// let nextId = 1
-
 // like routes.ts but for realtime (websocket)
 app.ready(() => {
   realtime.boot()
@@ -88,18 +85,17 @@ app.ready(() => {
       if (!msg || msg.length > 1000) {
         return ack({ ok: false, error: 'Msg is empty or too long' })
       }
-
-      const isSocketInGoodRoom = socket.rooms.has(gameRoom(gameId))
-      if (!isSocketInGoodRoom) {
-        return ack({ ok: false, error: 'Invalid room' })
+      // Only players who joined this game's room (game:subscribe checks membership)
+      if (!socket.rooms.has(gameRoom(gameId))) {
+        return ack({ ok: false, error: 'You are not in this game' })
       }
+      // Chat is open during the match only, not in the waiting room or once it ends
       if (!matchService.isGameStarted(gameId)) {
         return ack({ ok: false, error: 'Game not started' })
       }
       if (matchService.isGameFinished(gameId)) {
         return ack({ ok: false, error: 'Game ending' })
       }
-
       io.to(gameRoom(gameId)).emit('message:new', userId, socket.data.nickname, msg, Date.now())
       ack({ ok: true })
     })

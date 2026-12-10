@@ -1,18 +1,14 @@
 /*
  * Contract ws
   client -> server
- * event        |  data          |  resp or dest
- * room:join    | ( room, name ) | ack ( ok, users ) or ( ok: false, error )
- * message:send | ( text )       | ack ( ok )
- * room:leave   | ()             | none
+ * event            |  data              |  resp or dest
+ * message:send     | ( gameId, text )   | ack ( ok )  chat during a running match, 1000 chars max
  * game:subscribe   | ( gameId )         | ack ( ok )  join the socket room of a game you are a member of
  * game:unsubscribe | ( gameId )         | none
  * game:action      | ( gameId, action ) | ack ( ok )  discard / play / timeout with the card ids
  * game:sync        | ( gameId )         | ack ( seed, players, actions, version, roundEndsAt )
   server -> client
- * message:new  | ( id, name, text, at ) | room with sender
- * room:user-joined | ( name ) | room without sender
- * room:user-left  | ( name ) | room whitout sender
+ * message:new        | ( userId, name, text, at )  | game room, sender included
  * lobby:updated      | ( gameId )                  | game room: refetch GET /games/:id
  * lobby:closed       | ( gameId )                  | game room: the lobby was deleted
  * game:started       | ( gameId )                  | game room: open /game/:id
@@ -22,17 +18,10 @@
  * */
 
  // PLAYLOADS
-export interface SuccessJoinState {
-  ok: true;
-  users: string[];
-}
-
 export interface ErrorState {
   ok: false;
   error: string;
 }
-
-export type JoinState = SuccessJoinState | ErrorState
 
 export type SendState = { ok: true } | ErrorState
 
