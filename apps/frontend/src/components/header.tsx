@@ -5,6 +5,7 @@ import AvatarMenu from '@components/avatar-menu'
 import { MenuIcon } from 'lucide-react'
 import { Menu } from '@base-ui/react/menu'
 import { cx } from 'class-variance-authority'
+import { useUserStore } from '@stores/auth-store'
 
 interface HeaderProps {
   isLogin: string
