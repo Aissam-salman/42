@@ -29,6 +29,7 @@ import { RoundSummary } from './round-results'
 import { ScoreDrawer } from './score-drawer'
 import { ScorePanel } from './score-panel'
 import { PANEL_CLASS, SMALL_BUTTON_CLASS } from './styles'
+import ChatIn from './chat-in'
 
 const Arena3D = lazy(() => import('@components/arena/arena-3d'))
 
@@ -291,6 +292,7 @@ export function OnlineMatch({ gameId }: OnlineMatchProps) {
                 )}
               </section>
             )}
+            <ChatIn gameId={gameId}/>
 
             <section className="mx-auto mt-auto flex w-full max-w-5xl flex-col items-center gap-3 pb-4 short:gap-1.5 short:pb-1">
               {actionError && (

@@ -16,12 +16,17 @@ const buttonVariants = cva(
         alternative:
           'bg-primary uppercase sm:text-xl font-bold text-dark-custom shadow_custom hover:bg-primary/80',
         destructive: 'bg-red-500/40 text-red-500 xl:text-xl',
+        // Same look as the in-game buttons (SMALL_BUTTON_CLASS). The white frame is an inset shadow:
+        // a border-white would clash with the base border-transparent (no tailwind-merge here).
+        game: 'bg-dark-custom/75 font-display text-lg tracking-wider text-white uppercase shadow-[inset_0_0_0_2px_#fff,3px_3px_0_#000] hover:-translate-y-px hover:bg-dark-custom',
       },
       size: {
         default: 'h-8 px-2.5 has-data-[icon=inline-end]:pr-2 has-data-[icon=inline-start]:pl-2',
         lg: 'h-12 px-5 text-lg has-data-[icon=inline-end]:pr-2 has-data-[icon=inline-start]:pl-2',
         xxl: 'text-3xl h-22 gap-5.5 px-12.5 has-data-[icon=inline-end]:pr-2 has-data-[icon=inline-start]:pl-2',
         home: 'py-[10px] px-[34px]',
+        // Square button holding only an icon: give it an aria-label
+        icon: 'size-10 p-0 [&_svg:not([class*=\'size-\'])]:size-5',
       },
     },
     defaultVariants: {
