@@ -15,6 +15,8 @@
   --color-dark-custom: oklch(0.1776 0 0);
   --radius-custom: 6px;
   --breakpoint-xs: 25rem;
+  /* Hard black shadow under game texts: `text-shadow-hard` */
+  --text-shadow-hard: 0 2px 0 #000;
 }
 
 /* Semantic tokens used by ui components */
@@ -46,6 +48,32 @@
   --color-border: var(--border);
   --color-input: var(--input);
   --color-ring: var(--ring);
+}
+
+/*
+ * Shared styles: one class here, built with @apply. No className string constants in TS.
+ * In the components layer, so a utility on the element still wins (e.g. a border color).
+ */
+@layer components {
+  /* Game panel: no border color, each use adds its own */
+  .panel {
+    @apply rounded-[14px] border-4 bg-dark-custom/85 shadow-[8px_8px_0_#000] backdrop-blur-[3px];
+  }
+
+  /* Item of a Base UI menu */
+  .menu-item {
+    @apply flex cursor-pointer items-center px-4 py-2 text-lg uppercase outline-none select-none data-highlighted:bg-white/10 data-highlighted:text-yellow-custom;
+  }
+
+  /* Button that reads as a plain text link */
+  .text-link {
+    @apply cursor-pointer text-white underline-offset-4 hover:underline;
+  }
+
+  /* One term of the score sum (base + cards) */
+  .score-term {
+    @apply rounded-md border-3 border-white px-3 font-sans text-xl font-black tabular-nums;
+  }
 }
 
 @layer base {

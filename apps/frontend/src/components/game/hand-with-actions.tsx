@@ -1,9 +1,7 @@
 import { GAME, canDiscard, canPlay, discardsLeft } from '@api-starter-kit/engine'
 import { Button } from '@components/ui/button'
-import { BigButton } from './big-button'
 import { Card } from './card'
 import { PLAYER_NAMES } from './players'
-import { SMALL_BUTTON_CLASS } from './styles'
 import type { HandWithActionsProps } from './models'
 
 export function HandWithActions({ match, playerId, dispatch, onPlay }: HandWithActionsProps) {
@@ -36,14 +34,14 @@ export function HandWithActions({ match, playerId, dispatch, onPlay }: HandWithA
 
       <div className="flex flex-wrap items-center justify-center gap-2.5 short:gap-1.5">
         {sortButtons.map(({ by, label }) => (
-          <button
+          <Button
+            variant="game"
+            size="game"
             key={by}
-            type="button"
-            className={SMALL_BUTTON_CLASS}
             onClick={() => dispatch({ type: 'sortHand', player: playerId, by })}
           >
             {label}
-          </button>
+          </Button>
         ))}
         <span className="w-6 max-sm:hidden short:w-2" />
         <span
@@ -62,9 +60,9 @@ export function HandWithActions({ match, playerId, dispatch, onPlay }: HandWithA
         >
           Défausser{selectedCount > 0 ? ` (${selectedCount})` : ''}
         </Button>
-        <BigButton disabled={!canPlay(player)} onClick={onPlay}>
+        <Button variant="alternative" size="big" disabled={!canPlay(player)} onClick={onPlay}>
           Poser{selectedCount > 0 ? ` (${selectedCount})` : ''}
-        </BigButton>
+        </Button>
       </div>
     </>
   )

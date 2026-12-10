@@ -18,7 +18,6 @@ import type {
 import { arenaInputs } from '@components/arena/arena-inputs'
 import { socket } from '@lib/socket'
 import { useUserStore } from '@stores/auth-store'
-import { BigButton } from './big-button'
 import { GameStage } from './game-stage'
 import { forfeitGame, getGame, reconnectGame, serverMessage } from './games-api'
 import { HandWithActions } from './hand-with-actions'
@@ -28,8 +27,8 @@ import { PLAYER_NAMES, PLAYER_STYLES } from './players'
 import { RoundSummary } from './round-results'
 import { ScoreDrawer } from './score-drawer'
 import { ScorePanel } from './score-panel'
-import { PANEL_CLASS, SMALL_BUTTON_CLASS } from './styles'
 import ChatIn from './chat-in'
+import { Button } from '@components/ui/button'
 
 const Arena3D = lazy(() => import('@components/arena/arena-3d'))
 
@@ -196,9 +195,9 @@ export function OnlineMatch({ gameId }: OnlineMatchProps) {
           {error || 'Connexion à la partie…'}
         </p>
         {error && (
-          <BigButton onClick={() => navigate('/game')} autoFocus>
+          <Button variant="alternative" size="big" onClick={() => navigate('/game')} autoFocus>
             Retour au menu
-          </BigButton>
+          </Button>
         )}
       </main>
     )
@@ -243,25 +242,17 @@ export function OnlineMatch({ gameId }: OnlineMatchProps) {
               {fullscreenButton}
               {confirmForfeit ? (
                 <span className="flex gap-2">
-                  <button type="button" className={SMALL_BUTTON_CLASS} onClick={forfeit}>
+                  <Button variant="game" size="game" onClick={forfeit}>
                     Confirmer l'abandon
-                  </button>
-                  <button
-                    type="button"
-                    className={SMALL_BUTTON_CLASS}
-                    onClick={() => setConfirmForfeit(false)}
-                  >
+                  </Button>
+                  <Button variant="game" size="game" onClick={() => setConfirmForfeit(false)}>
                     Continuer
-                  </button>
+                  </Button>
                 </span>
               ) : (
-                <button
-                  type="button"
-                  className={SMALL_BUTTON_CLASS}
-                  onClick={() => setConfirmForfeit(true)}
-                >
+                <Button variant="game" size="game" onClick={() => setConfirmForfeit(true)}>
                   Abandonner
-                </button>
+                </Button>
               )}
             </span>
           </div>
@@ -282,9 +273,7 @@ export function OnlineMatch({ gameId }: OnlineMatchProps) {
             <ScoreDrawer match={view} />
 
             {(hasPlayed || roundOver) && (
-              <section
-                className={`${PANEL_CLASS} mx-auto w-full max-w-2xl border-white p-3.5 short:p-2`}
-              >
+              <section className="panel mx-auto w-full max-w-2xl border-white p-3.5 short:p-2">
                 {roundOver ? (
                   <RoundSummary match={match} />
                 ) : (
@@ -292,7 +281,7 @@ export function OnlineMatch({ gameId }: OnlineMatchProps) {
                 )}
               </section>
             )}
-            <ChatIn gameId={gameId}/>
+            <ChatIn gameId={gameId} />
 
             <section className="mx-auto mt-auto flex w-full max-w-5xl flex-col items-center gap-3 pb-4 short:gap-1.5 short:pb-1">
               {actionError && (
@@ -365,9 +354,7 @@ function FinishedBanner({ result, userId, onMenu }: FinishedBannerProps) {
           : 'Défaite'
   return (
     <main className="flex flex-1 flex-col items-center justify-center p-6 text-white">
-      <div
-        className={`${PANEL_CLASS} flex flex-col items-center gap-3 border-white px-8 py-6 text-center`}
-      >
+      <div className="panel flex flex-col items-center gap-3 border-white px-8 py-6 text-center">
         <h1 className="font-display text-5xl uppercase sm:text-6xl">{title}</h1>
         <p className="text-white/80">{FINISH_REASONS[result.reason]}</p>
         {myScore !== undefined && otherScore !== undefined && (
@@ -375,9 +362,9 @@ function FinishedBanner({ result, userId, onMenu }: FinishedBannerProps) {
             {myScore} – {otherScore}
           </p>
         )}
-        <BigButton onClick={onMenu} autoFocus>
+        <Button variant="alternative" size="big" onClick={onMenu} autoFocus>
           Retour au menu
-        </BigButton>
+        </Button>
       </div>
     </main>
   )

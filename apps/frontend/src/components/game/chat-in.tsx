@@ -1,7 +1,6 @@
 import { useEffect, useState, type SubmitEvent } from 'react'
 import { socket } from '@lib/socket'
 import { useUserStore } from '@stores/auth-store'
-import { PANEL_CLASS, SMALL_BUTTON_CLASS, TEXT_SHADOW_CLASS } from './styles'
 import { MessageCircle, X } from 'lucide-react'
 import { Button } from '../ui/button'
 import { Popover } from '@base-ui/react/popover'
@@ -96,18 +95,14 @@ const ChatIn = ({ gameId }: ChatInProps) => {
           collisionPadding={8}
           className="z-40"
         >
-          <Popover.Popup
-            className={`${PANEL_CLASS} flex h-112 max-h-[var(--available-height)] w-80 max-w-[calc(100vw-2rem)] origin-[var(--transform-origin)] flex-col gap-3 border-blue-custom p-4 text-white transition-[opacity,scale] duration-150 data-[ending-style]:scale-95 data-[ending-style]:opacity-0 data-[starting-style]:scale-95 data-[starting-style]:opacity-0 motion-reduce:transition-none`}
-          >
+          <Popover.Popup className="panel flex h-112 max-h-[var(--available-height)] w-80 max-w-[calc(100vw-2rem)] origin-[var(--transform-origin)] flex-col gap-3 border-blue-custom p-4 text-white transition-[opacity,scale] duration-150 data-[ending-style]:scale-95 data-[ending-style]:opacity-0 data-[starting-style]:scale-95 data-[starting-style]:opacity-0 motion-reduce:transition-none">
             <Popover.Close
               aria-label="Fermer le chat"
               className="absolute top-3 right-3 cursor-pointer"
             >
               <X aria-hidden />
             </Popover.Close>
-            <h2
-              className={`font-display text-2xl tracking-wider text-blue-custom uppercase ${TEXT_SHADOW_CLASS}`}
-            >
+            <h2 className="font-display text-2xl tracking-wider text-blue-custom uppercase text-shadow-hard">
               Chat
             </h2>
             <ul className="flex min-h-0 flex-1 flex-col gap-2 overflow-y-auto pr-1">
@@ -164,9 +159,9 @@ const ChatIn = ({ gameId }: ChatInProps) => {
                 placeholder="Écris un message…"
                 className="min-w-0 grow rounded-md border-2 border-white bg-dark-custom/75 px-3 py-1 text-sm placeholder:text-white/40 focus:border-blue-custom focus:outline-none"
               />
-              <button type="submit" className={`${SMALL_BUTTON_CLASS} text-white`}>
+              <Button variant="game" size="game" type="submit">
                 Envoyer
-              </button>
+              </Button>
             </form>
           </Popover.Popup>
         </Popover.Positioner>
