@@ -5,7 +5,7 @@ import { arenaInputs } from '@components/arena/arena-inputs'
 import { GameStage } from './game-stage'
 import { MatchTable } from './match-table'
 import type { LocalMatchProps } from './models'
-import { SMALL_BUTTON_CLASS } from './styles'
+import { Button } from '@components/ui/button'
 
 const Arena3D = lazy(() => import('@components/arena/arena-3d'))
 
@@ -54,9 +54,9 @@ export function LocalMatch({ onQuit }: LocalMatchProps) {
         <main className="mx-auto flex w-full max-w-7xl flex-1 flex-col px-4 py-4 sm:px-6 lg:px-8 short:py-1">
           <div className="mb-2 flex justify-end gap-2 short:mb-0">
             {fullscreenButton}
-            <button type="button" className={`${SMALL_BUTTON_CLASS} text-white`} onClick={onQuit}>
+            <Button variant="game" size="game" onClick={onQuit}>
               Menu
-            </button>
+            </Button>
           </div>
           {/* Un nouveau seed = un nouveau match : la clé remonte la table et remet son état local
           (chrono, écran « Prêt ? ») à zéro. */}

@@ -1,18 +1,14 @@
 /*
  * Contract ws
   client -> server
- * event        |  data          |  resp or dest
- * room:join    | ( room, name ) | ack ( ok, users ) or ( ok: false, error )
- * message:send | ( text )       | ack ( ok )
- * room:leave   | ()             | none
+ * event            |  data              |  resp or dest
+ * message:send     | ( gameId, text )   | ack ( ok )  chat during a running match, 1000 chars max
  * game:subscribe   | ( gameId )         | ack ( ok )  join the socket room of a game you are a member of
  * game:unsubscribe | ( gameId )         | none
  * game:action      | ( gameId, action ) | ack ( ok )  discard / play / timeout with the card ids
  * game:sync        | ( gameId )         | ack ( seed, players, actions, version, roundEndsAt )
   server -> client
- * message:new  | ( id, name, text, at ) | room with sender
- * room:user-joined | ( name ) | room without sender
- * room:user-left  | ( name ) | room whitout sender
+ * message:new        | ( userId, name, text, at )  | game room, sender included
  * lobby:updated      | ( gameId )                  | game room: refetch GET /games/:id
  * lobby:closed       | ( gameId )                  | game room: the lobby was deleted
  * game:started       | ( gameId )                  | game room: open /game/:id
@@ -22,17 +18,10 @@
  * */
 
  // PLAYLOADS
-export interface SuccessJoinState {
-  ok: true;
-  users: string[];
-}
-
 export interface ErrorState {
   ok: false;
   error: string;
 }
-
-export type JoinState = SuccessJoinState | ErrorState
 
 export type SendState = { ok: true } | ErrorState
 
@@ -86,9 +75,7 @@ export type PlayerConnection = 'disconnected' | 'back'
 
 // server listens
 export interface ClientToServerEvents {
-  'room:join': ( room: string, name: string, ack: (res: JoinState)=> void) => void
-  'message:send': (text: string, ack: (res: SendState) => void) => void
-  'room:leave': () => void
+  'message:send': (gameId: number, text: string, ack: (res: SendState) => void) => void
   'game:subscribe': (gameId: number, ack: (res: SendState) => void) => void
   'game:unsubscribe': (gameId: number) => void
   'game:action': (gameId: number, action: ClientGameAction, ack: (res: SendState) => void) => void
@@ -97,9 +84,7 @@ export interface ClientToServerEvents {
 
 // server  emits
 export interface ServerToClientEvents {
-  'message:new': (id: number, name: string, text: string, at: number) => void
-  'room:user-joined': (name: string) => void
-  'room:user-left': (name: string) => void
+  'message:new': (userId: number, name: string, text: string, at: number) => void
   'lobby:updated': (gameId: number) => void
   'lobby:closed': (gameId: number) => void
   'game:started': (gameId: number) => void
@@ -119,6 +104,4 @@ export interface SocketData {
   // set by the auth middleware on connection (start/ws.ts)
   userId: number
   nickname: string
-  name?: string
-  room?: string
 }

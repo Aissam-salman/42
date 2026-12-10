@@ -11,8 +11,6 @@ import type { GameHomeProps, HomeView, LobbyGame } from '@components/game/models
 import { JoinForm } from './join-form'
 import { WaitingRoom } from './waiting-room'
 
-const LINK_CLASS = 'cursor-pointer text-white underline-offset-4 hover:underline'
-
 /**
  * L'écran d'accueil du jeu : créer une partie (on reçoit un code à partager) ou en rejoindre une
  * avec un code. Le lien d'invitation /game?code=XXXX ouvre directement « Rejoindre », code rempli.
@@ -116,7 +114,7 @@ export function GameHome({ onPlayLocal }: GameHomeProps) {
               {error}
             </p>
           )}
-          <button type="button" className={LINK_CLASS} onClick={onPlayLocal}>
+          <button type="button" className="text-link" onClick={onPlayLocal}>
             Partie locale (deux joueurs, même écran)
           </button>
         </section>

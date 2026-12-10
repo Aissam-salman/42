@@ -1,7 +1,6 @@
 import { GAME, PLAYER_IDS, discardsLeft, totalScore } from '@api-starter-kit/engine'
 import { formatClock, formatPoints } from './format'
 import { PLAYER_NAMES, PLAYER_STYLES } from './players'
-import { TEXT_SHADOW_CLASS } from './styles'
 import type { HudProps, PlayerScoreBarProps } from './models'
 
 /** Deux barres façon jeu de combat, chrono au centre. */
@@ -27,9 +26,7 @@ export function Hud({ match, activePlayerId, remainingMs, names = PLAYER_NAMES }
         />
       ))}
       <div className="col-start-2 row-start-1 flex min-w-[70px] flex-col items-center sm:min-w-[120px]">
-        <div
-          className={`font-display text-sm tracking-widest text-white/80 uppercase sm:text-lg short:text-sm ${TEXT_SHADOW_CLASS}`}
-        >
+        <div className="font-display text-sm tracking-widest text-white/80 uppercase sm:text-lg short:text-sm text-shadow-hard">
           Manche{' '}
           <b className="font-normal text-white tabular-nums">
             {Math.min(match.round + 1, rounds)}/{rounds}
@@ -59,7 +56,7 @@ function PlayerScoreBar({ match, playerId, isActive, name }: PlayerScoreBarProps
       className={`row-start-1 flex min-w-0 flex-col gap-1 ${isRightSide ? 'col-start-3 text-right' : 'col-start-1'}`}
     >
       <div
-        className={`flex items-baseline justify-between gap-2 font-display text-lg tracking-wider uppercase sm:text-2xl short:text-base ${TEXT_SHADOW_CLASS} ${isRightSide ? 'flex-row-reverse' : ''}`}
+        className={`flex items-baseline justify-between gap-2 font-display text-lg tracking-wider uppercase sm:text-2xl short:text-base text-shadow-hard ${isRightSide ? 'flex-row-reverse' : ''}`}
       >
         {/* Sur fond sombre : lisible par-dessus l'arène 3D et le dégradé */}
         <span
@@ -79,9 +76,7 @@ function PlayerScoreBar({ match, playerId, isActive, name }: PlayerScoreBarProps
           style={{ width: `${(totals[playerId] / Math.max(1, ...totals)) * 100}%` }}
         />
       </div>
-      <div
-        className={`font-display text-sm tracking-wider text-white/80 uppercase sm:text-base short:text-xs ${TEXT_SHADOW_CLASS}`}
-      >
+      <div className="font-display text-sm tracking-wider text-white/80 uppercase sm:text-base short:text-xs text-shadow-hard">
         Défausses{' '}
         <b className="font-normal text-white tabular-nums">
           {discardsLeft(match.players[playerId])}/{GAME.maxDiscards}

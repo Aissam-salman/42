@@ -1,6 +1,6 @@
 import { useEffect, useRef, useSyncExternalStore } from 'react'
 import type { GameStageProps } from './models'
-import { SMALL_BUTTON_CLASS } from './styles'
+import { Button } from '@components/ui/button'
 
 const TOUCH_QUERY = '(pointer: coarse)'
 const PORTRAIT_QUERY = '(orientation: portrait)'
@@ -74,9 +74,9 @@ export function GameStage({ arena, children }: GameStageProps) {
 
   const fullscreenButton =
     isTouch && canFullscreen && !isFullscreen && !isPortrait ? (
-      <button type="button" className={`${SMALL_BUTTON_CLASS} text-white`} onClick={enterLandscape}>
+      <Button variant="game" size="game" onClick={enterLandscape}>
         Plein écran
-      </button>
+      </Button>
     ) : null
 
   return (
@@ -124,13 +124,9 @@ export function GameStage({ arena, children }: GameStageProps) {
           </p>
           <p className="max-w-xs text-white/80">La partie se joue en mode paysage.</p>
           {canFullscreen && (
-            <button
-              type="button"
-              className={`${SMALL_BUTTON_CLASS} text-white`}
-              onClick={enterLandscape}
-            >
+            <Button variant="game" size="game" onClick={enterLandscape}>
               Plein écran paysage
-            </button>
+            </Button>
           )}
         </div>
       )}
