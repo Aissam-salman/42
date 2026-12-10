@@ -1,6 +1,5 @@
 import { useState } from 'react'
 import { GAME, getWinner, isMatchOver, scoreHand, totalScore } from '@api-starter-kit/engine'
-import { BigButton } from './big-button'
 import { formatPoints } from './format'
 import { HandWithActions } from './hand-with-actions'
 import { Hud } from './hud'
@@ -9,8 +8,8 @@ import { PLAYER_NAMES, PLAYER_STYLES } from './players'
 import { RoundSummary } from './round-results'
 import { ScoreDrawer } from './score-drawer'
 import { ScorePanel } from './score-panel'
-import { PANEL_CLASS } from './styles'
 import { useTurnTimer } from './use-turn-timer'
+import { Button } from '@components/ui/button'
 
 /**
  * Un seul écran pour deux joueurs : on joue à tour de rôle, avec un écran « Prêt ? » entre les deux
@@ -68,7 +67,7 @@ export function MatchTable({ match, dispatch, onNewMatch }: MatchTableProps) {
 
       {/* ─── Le tapis : le calcul de la main posée, ou le bilan de la manche ─── */}
       {(screen === 'showingPlay' || screen === 'roundSummary') && (
-        <section className={`${PANEL_CLASS} mx-auto w-full max-w-2xl border-white p-3.5 short:p-2`}>
+        <section className="panel mx-auto w-full max-w-2xl border-white p-3.5 short:p-2">
           {screen === 'roundSummary' ? (
             <RoundSummary match={match} />
           ) : (
@@ -98,25 +97,40 @@ export function MatchTable({ match, dispatch, onNewMatch }: MatchTableProps) {
                   {turnSeconds} secondes pour choisir, défausser et poser. L'autre joueur regarde
                   ailleurs !
                 </p>
-                <BigButton onClick={() => timer.start(nextPlayerId)} autoFocus>
+                <Button
+                  variant="alternative"
+                  size="big"
+                  onClick={() => timer.start(nextPlayerId)}
+                  autoFocus
+                >
                   C'est parti
-                </BigButton>
+                </Button>
               </Announcement>
             )}
 
             {screen === 'showingPlay' && (
-              <BigButton onClick={() => setRevealedPlayer(null)} autoFocus>
+              <Button
+                variant="alternative"
+                size="big"
+                onClick={() => setRevealedPlayer(null)}
+                autoFocus
+              >
                 {nextPlayerId === null
                   ? 'Bilan de la manche'
                   : `Au tour de ${PLAYER_NAMES[nextPlayerId]}`}
-              </BigButton>
+              </Button>
             )}
 
             {/* ///// BALISE ECHANGE INFOS JEU + game:action (nextRound) ///// */}
             {screen === 'roundSummary' && !isMatchOver(match) && (
-              <BigButton onClick={() => dispatch({ type: 'nextRound' })} autoFocus>
+              <Button
+                variant="alternative"
+                size="big"
+                onClick={() => dispatch({ type: 'nextRound' })}
+                autoFocus
+              >
                 Manche {match.round + 2}
-              </BigButton>
+              </Button>
             )}
 
             {/*
@@ -132,9 +146,9 @@ export function MatchTable({ match, dispatch, onNewMatch }: MatchTableProps) {
                 borderClass="border-white"
                 titleClass={winner === null ? '' : PLAYER_STYLES[winner].text}
               >
-                <BigButton onClick={onNewMatch} autoFocus>
+                <Button variant="alternative" size="big" onClick={onNewMatch} autoFocus>
                   Nouveau match
-                </BigButton>
+                </Button>
               </Announcement>
             )}
           </div>
@@ -148,7 +162,7 @@ export function MatchTable({ match, dispatch, onNewMatch }: MatchTableProps) {
 function Announcement({ title, borderClass, titleClass = '', children }: AnnouncementProps) {
   return (
     <div
-      className={`${PANEL_CLASS} ${borderClass} flex flex-col items-center gap-2.5 px-7 py-4.5 text-center short:gap-1.5 short:px-4 short:py-2`}
+      className={`panel ${borderClass} flex flex-col items-center gap-2.5 px-7 py-4.5 text-center short:gap-1.5 short:px-4 short:py-2`}
     >
       <div
         className={`font-display text-3xl leading-none uppercase sm:text-4xl short:text-2xl ${titleClass}`}

@@ -8,9 +8,6 @@ interface AvatarMenuProps {
   user: Data.User
 }
 
-const ITEM_CLASS =
-  'flex cursor-pointer items-center px-4 py-2 text-lg uppercase outline-none select-none data-highlighted:bg-white/10 data-highlighted:text-yellow-custom'
-
 /** Le menu du compte, ouvert au clic sur l'avatar : « Mon compte » et « Déconnexion ». */
 const AvatarMenu = ({ user }: AvatarMenuProps) => {
   const navigate = useNavigate()
@@ -28,7 +25,11 @@ const AvatarMenu = ({ user }: AvatarMenuProps) => {
         className="cursor-pointer rounded-full outline-none focus-visible:ring-2 focus-visible:ring-yellow-custom data-popup-open:ring-2 data-popup-open:ring-yellow-custom"
       >
         {user.avatarUrl ? (
-          <img src={assetUrl(user.avatarUrl)} alt="" className="h-10 w-10 rounded-full object-cover" />
+          <img
+            src={assetUrl(user.avatarUrl)}
+            alt=""
+            className="h-10 w-10 rounded-full object-cover"
+          />
         ) : (
           <span className="grid h-10 w-10 place-items-center rounded-full bg-white/15 font-bold text-white uppercase">
             {user.nickname.slice(0, 2)}
@@ -41,10 +42,10 @@ const AvatarMenu = ({ user }: AvatarMenuProps) => {
             <div className="truncate border-b border-white/15 px-4 pb-2 text-sm text-white/60">
               {user.nickname}
             </div>
-            <Menu.Item className={ITEM_CLASS} onClick={() => navigate('/account')}>
+            <Menu.Item className="menu-item" onClick={() => navigate('/account')}>
               Mon compte
             </Menu.Item>
-            <Menu.Item className={ITEM_CLASS} onClick={onLogout}>
+            <Menu.Item className="menu-item" onClick={onLogout}>
               Déconnexion
             </Menu.Item>
           </Menu.Popup>
