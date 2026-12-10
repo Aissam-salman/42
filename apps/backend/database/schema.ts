@@ -132,7 +132,7 @@ export class GamesCardSchema extends BaseModel {
 }
 
 export class GamesUserSchema extends BaseModel {
-  static $columns = ['createdAt', 'disconnectedAt', 'gameId', 'id', 'playerStatus', 'score', 'turnOrder', 'updatedAt', 'userId'] as const
+  static $columns = ['createdAt', 'disconnectedAt', 'gameId', 'id', 'playerStatus', 'result', 'score', 'turnOrder', 'updatedAt', 'userId'] as const
   $columns = GamesUserSchema.$columns
   @column.dateTime({ autoCreate: true })
   declare createdAt: DateTime
@@ -144,6 +144,8 @@ export class GamesUserSchema extends BaseModel {
   declare id: number
   @column()
   declare playerStatus: string
+  @column()
+  declare result: string | null
   @column()
   declare score: number | null
   @column()

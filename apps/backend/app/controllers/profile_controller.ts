@@ -3,6 +3,7 @@ import { avatarValidator, updateProfileValidator, updatePasswordValidator } from
 import type { HttpContext } from '@adonisjs/core/http'
 import app from '@adonisjs/core/services/app'
 import { AVATAR_DIR, AVATAR_URL_PREFIX } from '#services/avatar_storage'
+import { getUserStats } from '#services/user_stats_service'
 import { unlink } from 'node:fs/promises'
 import hash from '@adonisjs/core/services/hash'
 import User from '#models/user'
@@ -15,6 +16,15 @@ export default class ProfileController {
    */
   async show({ auth, serialize }: HttpContext) {
     return serialize(UserTransformer.transform(auth.getUserOrFail()))
+  }
+
+  /**
+   * @stats
+   * @summary Get the current user's match stats
+   * @responseBody 200 - {"data":{"matches":10,"wins":6,"losses":3,"draws":1}}
+   */
+  async stats({ auth, serialize }: HttpContext) {
+    return serialize(await getUserStats(auth.getUserOrFail().id))
   }
 
   /**
