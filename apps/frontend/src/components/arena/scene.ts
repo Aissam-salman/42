@@ -1,5 +1,5 @@
 import * as THREE from 'three'
-import { INK } from './config'
+import { INK ,YELLOW} from './config'
 import { disposeSceneResources } from './materials'
 import { createRing } from './ring'
 import { createLights, updateLights } from './lights'
@@ -8,7 +8,10 @@ import {
   type Player,
 } from './state'
 
-import { createFighters, updateFighters } from './fighter'
+import { createFighters, updateFighters, equipDancers, updateDancers } from './fighter'
+import { startDance, stopDancer } from './dancer'
+import type { DanceId } from './dances'
+import { createCrowd, updateCrowd } from './crowd'
 
 export interface Arena {
   resize(w: number, h: number): void
@@ -16,6 +19,7 @@ export interface Arena {
   setLevel(level: number): void
   setAura(player: Player, v: number): void
   burst(player: Player): void
+  dance(player: Player, id: DanceId): void
 }
 
 const MAX_DT = 0.05
@@ -34,18 +38,22 @@ export function createArena(canvas: HTMLCanvasElement, reducedMotion: boolean): 
 
   const scene = new THREE.Scene()
   scene.background = new THREE.Color(INK)
-  scene.fog = new THREE.Fog(INK, 24, 48)
+  scene.fog = new THREE.Fog(YELLOW, 24, 48)
 
-  const camera = new THREE.PerspectiveCamera(45, 1, 0.1, 100)
+  const camera = new THREE.PerspectiveCamera(45, 1, 0.6, 100)
+
   camera.position.set(0, 4.6, 10)
   camera.lookAt(0, 1.6, 0)
 
   const lights = createLights(scene)
   createRing(scene)
+  const crowd = createCrowd(scene)
   const fighters = createFighters(scene)
   const clock = new THREE.Clock()
   const state = createArenaState()
   const motion = createMotion(reducedMotion)
+  let disposed = false
+  equipDancers(fighters, () => disposed)
 
   let raf = 0
   function frame() {
@@ -54,7 +62,9 @@ export function createArena(canvas: HTMLCanvasElement, reducedMotion: boolean): 
     smoothState(state, dt)
     const t = clock.elapsedTime
     updateFighters(fighters, state, t, sinceBurst(state, t), motion)
+    updateDancers(fighters, dt)
     updateLights(lights, state.level, motion)
+    updateCrowd(crowd, t, state.level, motion)
     renderer.render(scene, camera)
   }
   frame()
@@ -63,6 +73,7 @@ export function createArena(canvas: HTMLCanvasElement, reducedMotion: boolean): 
     setLevel(l) { setTargetLevel(state, l) },
     setAura(p, a) { setAuraTarget(state, p, a) },
     burst(p) { recordBurst(state, p, clock.elapsedTime) },
+    dance(p, id) { startDance(fighters[p].dancer, id) },
     resize(w, h) {
       renderer.setSize(w, h, false)
       camera.aspect = w / h
@@ -70,6 +81,8 @@ export function createArena(canvas: HTMLCanvasElement, reducedMotion: boolean): 
     },
     dispose() {
       cancelAnimationFrame(raf)
+      disposed = true
+      for (const f of fighters) stopDancer(f.dancer)
       disposeSceneResources(scene)
       renderer.dispose()
     },

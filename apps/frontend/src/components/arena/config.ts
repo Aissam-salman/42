@@ -41,3 +41,14 @@ export const CROWD: readonly CrowdParams[] = [
 ]
 
 export const CROWD_SEED = 7
+
+export const MODEL_URL = `${import.meta.env.BASE_URL}models/volt.glb`
+export const CLIPS_URL = `${import.meta.env.BASE_URL}models/all_dances.glb`
+export const IDLE_CLIP = 'idle'
+export const DANCE_REPEAT = 2
+export const MODEL_SCALE = 1.2
+export const FADE = 0.25
+
+export const OUTLINE_COLOR = 0x16162f
+export const OUTLINE_WIDTH = 0.0022
+export const TOON_STEPS = [40, 68, 92] as const
