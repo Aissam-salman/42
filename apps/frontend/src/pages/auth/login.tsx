@@ -64,7 +64,7 @@ const Login = () => {
           return
         } else {
           loginStore(res.data.user, res.data.token)
-          navigate('/game')
+          navigate('/user-home')
           return
         }
       },
@@ -100,7 +100,7 @@ const Login = () => {
     setOpen(false)
     setCode('')
     setError2FA('')
-    navigate('/game')
+    navigate('/user-home')
     return
   }
 
@@ -230,7 +230,7 @@ const Login = () => {
           </form>
           <div className="text-white self-end xl:text-md">
             Pas de compte ?{' '}
-            <Link className="underline text-blue-800" to="/login">
+            <Link className="underline text-blue-800" to="/signup">
               S'inscrire
             </Link>
           </div>
@@ -240,9 +240,6 @@ const Login = () => {
         <div className="flex items-center justify-center uppercase gap-6 text-white font-medium lg:text-xl 2xl:text-2xl">
           <NavLink to="/cgu" className="hover:cursor-pointer hover:underline">
             CGU
-          </NavLink>
-          <NavLink to="/rules" className="hover:cursor-pointer hover:underline">
-            Langues
           </NavLink>
           <NavLink to="/rules" className="hover:cursor-pointer hover:underline">
             Contact

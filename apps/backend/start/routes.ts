@@ -41,6 +41,19 @@ router
       .prefix('auth')
       .as('auth')
       .use(throttle)
+      
+    
+    router
+      .group(() => {
+        router.get('friends', [controllers.Friends, 'index'])
+        router.post('friends', [controllers.Friends, 'store'])
+        router.get('friends/incoming', [controllers.Friends, 'incoming'])
+        router.patch('friends/:id', [controllers.Friends, 'update'])
+        router.delete('friends/:id', [controllers.Friends, 'destroy'])
+        router.get('friends/search', [controllers.Friends, 'search'])
+      })
+    .use(middleware.auth())
+
 
     //example route
     router.get('card', [controllers.Cards, 'show'])
