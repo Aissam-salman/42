@@ -175,6 +175,14 @@ class MatchService {
     realtime.toGame(gameId)?.emit('game:player-status', gameId, userId, 'back', null)
   }
 
+  isGameStarted(gameId: number): boolean {
+    return this.matches.has(gameId)
+  }
+
+  isGameFinished(gameId: number): boolean {
+    return this.matches.get(gameId)?.finishing ?? false
+  }
+
   // ---- internals ----
 
   /** Apply an action, log it and send it to the room. False if the engine refused it. */

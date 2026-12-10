@@ -2,7 +2,6 @@ import { useState, type FormEvent } from 'react'
 import { Button } from '@components/ui/button'
 import { joinGame, lobbyErrorMessage } from '@components/game/games-api'
 import type { JoinFormProps } from '@components/game/models'
-import { PANEL_CLASS, SMALL_BUTTON_CLASS } from '@components/game/styles'
 
 /** Rejoindre avec le code reçu (12 caractères hexadécimaux, la casse ne compte pas côté back). */
 export function JoinForm({ initialCode, onJoined, onBack }: JoinFormProps) {
@@ -22,7 +21,7 @@ export function JoinForm({ initialCode, onJoined, onBack }: JoinFormProps) {
   return (
     <form
       onSubmit={submit}
-      className={`${PANEL_CLASS} flex w-full max-w-md flex-col gap-4 border-white p-5 text-white`}
+      className="panel flex w-full max-w-md flex-col gap-4 border-white p-5 text-white"
     >
       <label htmlFor="invite-code" className="font-display text-3xl tracking-wide uppercase">
         Code de la partie
@@ -43,9 +42,9 @@ export function JoinForm({ initialCode, onJoined, onBack }: JoinFormProps) {
         </p>
       )}
       <div className="flex items-center justify-between gap-3">
-        <button type="button" className={SMALL_BUTTON_CLASS} onClick={onBack}>
+        <Button variant="game" size="game" onClick={onBack}>
           Retour
-        </button>
+        </Button>
         <Button
           type="submit"
           variant="alternative"

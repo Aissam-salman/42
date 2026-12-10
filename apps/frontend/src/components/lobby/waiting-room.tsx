@@ -5,7 +5,6 @@ import { useUserStore } from '@stores/auth-store'
 import { Button } from '@components/ui/button'
 import { getGame, leaveGame, serverMessage, setReady, startGame } from '@components/game/games-api'
 import type { WaitingRoomProps } from '@components/game/models'
-import { PANEL_CLASS, SMALL_BUTTON_CLASS } from '@components/game/styles'
 
 /**
  * La salle d'attente : le code à partager, les joueurs présents, « Prêt » pour l'invité et
@@ -89,9 +88,7 @@ export function WaitingRoom({ game: initialGame, onLeft }: WaitingRoomProps) {
   }
 
   return (
-    <section
-      className={`${PANEL_CLASS} flex w-full max-w-md flex-col items-center gap-4 border-white p-5 text-white`}
-    >
+    <section className="panel flex w-full max-w-md flex-col items-center gap-4 border-white p-5 text-white">
       {code ? (
         <>
           <p className="font-display text-2xl tracking-wide text-white/70 uppercase">
@@ -101,16 +98,16 @@ export function WaitingRoom({ game: initialGame, onLeft }: WaitingRoomProps) {
             {code}
           </p>
           <div className="flex flex-wrap justify-center gap-2">
-            <button type="button" className={SMALL_BUTTON_CLASS} onClick={() => copy('code', code)}>
+            <Button variant="game" size="game" onClick={() => copy('code', code)}>
               {copied === 'code' ? 'Code copié !' : 'Copier le code'}
-            </button>
-            <button
-              type="button"
-              className={SMALL_BUTTON_CLASS}
+            </Button>
+            <Button
+              variant="game"
+              size="game"
               onClick={() => copy('lien', `${window.location.origin}/game?code=${code}`)}
             >
               {copied === 'lien' ? 'Lien copié !' : "Copier le lien d'invitation"}
-            </button>
+            </Button>
           </div>
         </>
       ) : (
@@ -177,9 +174,9 @@ export function WaitingRoom({ game: initialGame, onLeft }: WaitingRoomProps) {
         </Button>
       )}
 
-      <button type="button" className={SMALL_BUTTON_CLASS} onClick={leave}>
+      <Button variant="game" size="game" onClick={leave}>
         Quitter
-      </button>
+      </Button>
     </section>
   )
 }
