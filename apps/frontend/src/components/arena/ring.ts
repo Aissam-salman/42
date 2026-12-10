@@ -2,8 +2,8 @@ import * as THREE from 'three'
 import { YELLOW } from './config'
 import { std } from './materials'
 
-const RING_HEIGHT = 0.3
-const TILT = THREE.MathUtils.degToRad(15)
+const RING_HEIGHT = 0.2
+const TILT = THREE.MathUtils.degToRad(0)
 
 function createFloor(): THREE.Mesh {
   const floor = new THREE.Mesh(new THREE.CircleGeometry(40, 64), std(0x161616, { roughness: 0.95 }))
@@ -29,7 +29,7 @@ function createStripe(): THREE.Mesh {
 
 function createRim(): THREE.Mesh {
   const rim = new THREE.Mesh(
-    new THREE.TorusGeometry(4.35, 0.06, 8, 96),
+    new THREE.TorusGeometry(4.35, 0.10, 8, 96),
     std(0xffffff, { emissive: 0xffffff, emissiveIntensity: 0.6 }),
   )
   rim.rotation.x = Math.PI / 2

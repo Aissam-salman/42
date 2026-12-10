@@ -3,6 +3,7 @@ import { seededRandom } from '@api-starter-kit/engine'
 import { INK, FIGHTERS, type FighterSpec, AURA_IDLE } from './config'
 import { AURA_FADE, std } from './materials'
 import type { Motion, ArenaState, Player } from './state'
+import { attachDancer, loadDancerModel, updateDancer, type Dancer } from './dancer'
 
 export interface Fighter {
   root: THREE.Group
@@ -13,6 +14,7 @@ export interface Fighter {
   particles: THREE.Points
   light: THREE.PointLight
   timeOffset: number
+  dancer?: Dancer
 }
 
 export type Fighters = readonly [Fighter, Fighter]
@@ -93,6 +95,20 @@ export function createFighters(scene: THREE.Scene): Fighters {
   return fighters
 }
 
+export function equipDancers(fighters: Fighters, isDisposed: () => boolean) {
+  loadDancerModel((src) => {
+    if (isDisposed()) return
+    for (const f of fighters) {
+      f.dancer = attachDancer(f.body, src, f.root === fighters[0].root ? FIGHTERS[0].color : FIGHTERS[1].color)
+      f.dancer.mixer.update(f.timeOffset)
+    }
+  })
+}
+
+export function updateDancers(fighters: Fighters, dt: number) {
+  for (const f of fighters) updateDancer(f.dancer, dt)
+}
+
 const PARTICLE_TOP = 3.6
 
 function animateSilhouette(f: Fighter, t: number, power: number, jump: number) {
@@ -133,11 +149,16 @@ function burstJump(state: ArenaState, since: number, motion: Motion): number {
 }
 
 export function updateFighters(fighters: Fighters, state: ArenaState, t: number, since: number, motion: Motion) {
-  const jump = burstJump(state, since, motion)
-  fighters.forEach((f, i) => {
+
+    const jump = burstJump(state, since, motion)
+    fighters.forEach((f, i) => {
     const player = i as Player
     const power = Math.max(AURA_IDLE, state.auraNow[player])
-    animateSilhouette(f, t + f.timeOffset, power, state.burstP === player ? jump : 0)
+
+    if (f.dancer)
+      f.body.position.y = 0
+    else
+      animateSilhouette(f, t + f.timeOffset, power, state.burstP === player ? jump : 0)
     animateShells(f.shells, t + f.timeOffset, power)
     animateParticles(f.particles, power, motion)
     f.light.intensity = power * 12
