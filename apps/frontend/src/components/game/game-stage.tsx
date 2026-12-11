@@ -1,6 +1,8 @@
-import { useEffect, useRef, useSyncExternalStore } from 'react'
+import { lazy, Suspense, useEffect, useRef, useSyncExternalStore } from 'react'
 import type { GameStageProps } from './models'
 import { Button } from '@components/ui/button'
+
+const Arena3D = lazy(() => import('@components/arena/arena-3d'))
 
 const TOUCH_QUERY = '(pointer: coarse)'
 const PORTRAIT_QUERY = '(orientation: portrait)'
@@ -88,7 +90,9 @@ export function GameStage({ arena, children }: GameStageProps) {
       className={`relative isolate flex flex-1 flex-col ${isImmersive ? 'h-dvh overflow-y-auto' : ''} ${isFullscreen ? 'background_home' : ''}`}
     >
       <div aria-hidden className="pointer-events-none absolute inset-0 -z-10 overflow-hidden">
-        {arena}
+        <Suspense fallback={null}>
+          <Arena3D className="h-full w-full" {...arena} />
+        </Suspense>
       </div>
 
       {children(fullscreenButton)}

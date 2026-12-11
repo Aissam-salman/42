@@ -14,11 +14,11 @@ const RANK_NAME: Record<Rank, string> = {
   11: 'Valet', 12: 'Dame', 13: 'Roi', 14: 'As',
 }
 
-export const SUITS: Record<SuitId, { name: string; symbol: string; color: string }> = {
-  coeur: { name: 'Cœur', symbol: '♥', color: '#E2264D' },
-  carreau: { name: 'Carreau', symbol: '♦', color: '#FFD23F' },
-  pique: { name: 'Pique', symbol: '♠', color: '#1B8FD6' },
-  trefle: { name: 'Trèfle', symbol: '♣', color: '#FFFFFF' },
+const SUITS: Record<SuitId, { name: string; symbol: string }> = {
+  coeur: { name: 'Cœur', symbol: '♥' },
+  carreau: { name: 'Carreau', symbol: '♦' },
+  pique: { name: 'Pique', symbol: '♠' },
+  trefle: { name: 'Trèfle', symbol: '♣' },
 }
 
 export const HAND_LABELS: Record<HandId, string> = {
@@ -32,9 +32,6 @@ export const HAND_LABELS: Record<HandId, string> = {
   four: 'Carré',
   straight_flush: 'Quinte flush',
 }
-
-/** « A♥ ». */
-export const shortCardName = (card: Card) => `${RANK_LABEL[card.rank]}${SUITS[card.suit].symbol}`
 
 /** « Dame de Cœur ». */
 export const fullCardName = (card: Card) => `${RANK_NAME[card.rank]} de ${SUITS[card.suit].name}`

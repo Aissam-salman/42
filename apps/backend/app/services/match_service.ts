@@ -5,6 +5,7 @@ import {
   isRoundOver,
   matchReducer,
   newMatch,
+  roundShowMs,
   totalScore,
   type MatchState,
 } from '@api-starter-kit/engine'
@@ -24,8 +25,6 @@ import realtime from '#services/realtime'
 
 /** Extra time after the round deadline for a client `timeout` to arrive before the server forces it. */
 const ROUND_GRACE_MS = 2000
-/** Pause on the round summary before the next round starts. */
-const ROUND_PAUSE_MS = 6000
 
 type ActionResult = { ok: true } | { ok: false; error: string }
 
@@ -205,11 +204,11 @@ class MatchService {
     })
 
     if (roundOver) {
-      if (isMatchOver(next)) {
-        void this.finishByScore(live)
-      } else {
-        live.nextRoundTimer = setTimeout(() => this.nextRound(live), ROUND_PAUSE_MS)
-      }
+      // Pause on the round summary while both players dance in turn (see roundShowMs in the engine).
+      const afterShow = isMatchOver(next)
+        ? () => void this.finishByScore(live)
+        : () => this.nextRound(live)
+      live.nextRoundTimer = setTimeout(afterShow, roundShowMs(next))
     }
     return true
   }

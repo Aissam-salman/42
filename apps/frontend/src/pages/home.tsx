@@ -1,5 +1,6 @@
 import card1 from '@assets/card_home1.png'
 import card2 from '@assets/card_home2.png'
+import { CardFace } from '@/components/game/card-face'
 import { Button } from '@components/ui/button'
 import { NavLink, useNavigate } from 'react-router'
 
@@ -10,6 +11,12 @@ function Home() {
       <section className="flex flex-col items-center gap-4 mb-8">
         <div className="h-2 sm:h-20 xl:h-4"></div>
         <div className="flex flex-row align-middle items-center justify-between">
+
+          {/* Afficher les cartes directement a partir des formats sans export PNG */}
+          <div className="aspect-[3/5] h-40 xs:h-56 sm:h-72 md:h-96 xl:h-110">
+            <CardFace card={{ id: 'home-1', suit: 'coeur', rank: 14 }} />
+          </div>
+
           <img
             className="h-40 xs:h-56 sm:h-72 md:h-96 xl:h-110"
             src={card1.toString()}
