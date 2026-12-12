@@ -2,7 +2,12 @@ import type { HttpContext } from '@adonisjs/core/http'
 import db from '@adonisjs/lucid/services/db'
 import User from '#models/user'
 import FriendTransformer from '#transformers/friend_transformer'
-import { friendRequestValidator, updateFriendRequestValidator, friendIdParamValidator, searchFriendValidator } from '#validators/friend'
+import {
+  friendRequestValidator,
+  updateFriendRequestValidator,
+  friendIdParamValidator,
+  searchFriendValidator,
+} from '#validators/friend'
 import FriendRequestTransformer from '#transformers/friend_request_transformer'
 
 export default class FriendsController {
@@ -19,7 +24,9 @@ export default class FriendsController {
         query.where('user_id', user.id).orWhere('friend_id', user.id)
       })
       .where('status', 'accepted')
-    const friendIds = friends.map((friend) => friend.user_id === user.id ? friend.friend_id : friend.user_id)
+    const friendIds = friends.map((friend) =>
+      friend.user_id === user.id ? friend.friend_id : friend.user_id
+    )
     const users = await User.query().whereIn('id', friendIds)
     return serialize({
       friends: FriendTransformer.transform(users),
@@ -34,12 +41,12 @@ export default class FriendsController {
    */
   async store({ auth, request, response }: HttpContext) {
     const user = auth.getUserOrFail()
-    
+
     const { friendId } = await request.validateUsing(friendRequestValidator)
     if (friendId === user.id) {
       return response.badRequest({ message: 'You cannot send a friend request to yourself.' })
     }
-    
+
     const friend = await User.find(friendId)
     if (!friend) {
       return response.notFound({ message: 'User not found.' })
@@ -56,7 +63,9 @@ export default class FriendsController {
       .first()
 
     if (existingFriendship) {
-      return response.conflict({ message: 'Friend request already exists or you are already friends.' })
+      return response.conflict({
+        message: 'Friend request already exists or you are already friends.',
+      })
     }
 
     await db.table('friends').insert({
@@ -67,7 +76,6 @@ export default class FriendsController {
 
     return response.created({ message: 'Friend request sent.' })
   }
-
 
   /**
    * Access authenticated connected user and return all incoming friend requests of the user
@@ -87,12 +95,12 @@ export default class FriendsController {
     const users = await User.query().whereIn('id', senderIds)
 
     const friendRequests = requests.map((request) => ({
-    id: request.id,
-    user: users.find((sender) => sender.id === request.user_id)!,
+      id: request.id,
+      user: users.find((sender) => sender.id === request.user_id)!,
     }))
 
     return serialize({
-     requests: FriendRequestTransformer.transform(friendRequests),
+      requests: FriendRequestTransformer.transform(friendRequests),
     })
   }
 
@@ -108,7 +116,7 @@ export default class FriendsController {
     const { action } = await request.validateUsing(updateFriendRequestValidator)
 
     const friendship = await db
-      .from ('friends')
+      .from('friends')
       .where('id', params.id)
       .where('friend_id', user.id)
       .where('status', 'pending')
@@ -123,10 +131,7 @@ export default class FriendsController {
       return response.ok({ message: 'Friend request rejected.' })
     }
 
-    await db
-      .from('friends')
-      .where('id', params.id)
-      .update({ status: 'accepted' })
+    await db.from('friends').where('id', params.id).update({ status: 'accepted' })
 
     return response.ok({ message: 'Friend request accepted.' })
   }
@@ -145,22 +150,24 @@ export default class FriendsController {
       .from('friends')
       .where((query) => {
         query
-          .where({user_id: user.id, friend_id: id})
-          .orWhere({user_id: id, friend_id: user.id})
+          .where({ user_id: user.id, friend_id: id })
+          .orWhere({ user_id: id, friend_id: user.id })
       })
       .first()
 
-      if (!friendship) {
-        return response.notFound({ message: 'Friendship not found.' })
-      }
+    if (!friendship) {
+      return response.notFound({ message: 'Friendship not found.' })
+    }
 
-      if (friendship.status === 'pending' && Number(friendship.user_id) !== Number(user.id)) {
-        return response.forbidden({ message: 'You cannot cancel a friend request sent by another user.' })
-      }
+    if (friendship.status === 'pending' && Number(friendship.user_id) !== Number(user.id)) {
+      return response.forbidden({
+        message: 'You cannot cancel a friend request sent by another user.',
+      })
+    }
 
-      await db.from('friends').where('id', friendship.id).delete()
+    await db.from('friends').where('id', friendship.id).delete()
 
-      return response.ok({ message: 'Friendship deleted.' })
+    return response.ok({ message: 'Friendship deleted.' })
   }
 
   /**
@@ -173,9 +180,7 @@ export default class FriendsController {
     const user = auth.getUserOrFail()
     const { nickname } = await request.validateUsing(searchFriendValidator)
 
-    const users = await User.query()
-      .whereILike('nickname', `%${nickname}%`)
-      .whereNot('id', user.id)
+    const users = await User.query().whereILike('nickname', `%${nickname}%`).whereNot('id', user.id)
 
     return serialize({
       users: FriendTransformer.transform(users),
