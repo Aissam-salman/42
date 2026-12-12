@@ -12,6 +12,7 @@ import Cgu from '@/pages/cgu'
 import Contact from '@/pages/contact'
 import Security from '@/pages/auth/profil/security'
 import Friends from '@/pages/friends'
+import Score from '@/pages/score'
 import UserHomePage from '@/pages/user-home'
 
 export const routes = [
@@ -68,6 +69,10 @@ export const routes = [
           {
             path: '/friends',
             element: <Friends />,
+          },
+          {
+            path: '/score',
+            element: <Score />,
           },
         ]
       }

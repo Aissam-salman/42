@@ -9,6 +9,10 @@ export async function getCurrentUserWithToken() {
   return await client.api.account.profile.show({}).safe()
 }
 
+export async function getUserStats() {
+  return await client.api.account.profile.stats({}).safe()
+}
+
 export async function register(newUser: createUser) {
   const data = {
     body: {
