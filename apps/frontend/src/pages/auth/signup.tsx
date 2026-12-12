@@ -3,6 +3,7 @@ import { useForm } from '@tanstack/react-form'
 import { type SubmitEvent } from 'react'
 import { FieldInfo, Input } from '@components/ui/input'
 import { Button } from '@components/ui/button'
+import { Surface } from '@components/ui/surface'
 import { register } from '@lib/api'
 import { useUserStore } from '@stores/auth-store'
 import { NavLink, useNavigate } from 'react-router'
@@ -67,7 +68,7 @@ const Signup = () => {
         }
         if (res.data.user && res.data.token) {
           login(res.data.user, res.data.token)
-          navigate('/game')
+          navigate('/user-home')
           return undefined
         }
       },
@@ -91,11 +92,11 @@ const Signup = () => {
             C'est gratuit, test.
           </p>
         </div>
-        <section className="mb-5 flex flex-col justify-center items-center gap-3 stroke-1 rr p-3 xl:p-5 bg-white/20 md:w-1/2">
+        <Surface className="mb-5 flex flex-col items-center justify-center gap-3 md:w-1/2">
           <h2 className="text-xl uppercase text-yellow-custom self-start lg:text-3xl">
             S'inscrire
           </h2>
-          <form onSubmit={onSubmit}>
+          <form onSubmit={onSubmit} autoComplete="off">
             <div className="w-full max-w-md mb-2">
               <form.Field
                 name="nickname"
@@ -117,6 +118,7 @@ const Signup = () => {
                     field={field}
                     label={field.name}
                     placeholder={'you@exemple.fr'}
+                    autoComplete="off"
                     onChange={(e) => field.handleChange(e.target.value)}
                   />
                 )}
@@ -131,6 +133,7 @@ const Signup = () => {
                     field={field}
                     label={'Mot de passe'}
                     placeholder={'************'}
+                    autoComplete="new-password"
                     onChange={(e) => field.handleChange(e.target.value)}
                   />
                 )}
@@ -145,6 +148,7 @@ const Signup = () => {
                     field={field}
                     label={'confirmation mot de passe'}
                     placeholder={'************'}
+                    autoComplete="new-password"
                     onChange={(e) => field.handleChange(e.target.value)}
                   />
                 )}
@@ -198,15 +202,12 @@ const Signup = () => {
               Connexion
             </Link>
           </div>
-        </section>
+        </Surface>
       </main>
       <footer className="w-full">
         <div className="flex items-center justify-center uppercase gap-6 text-white font-medium lg:text-xl 2xl:text-2xl">
           <NavLink to="/cgu" className="hover:cursor-pointer hover:underline">
             CGU
-          </NavLink>
-          <NavLink to="/rules" className="hover:cursor-pointer hover:underline">
-            Langues
           </NavLink>
           <NavLink to="/rules" className="hover:cursor-pointer hover:underline">
             Contact

@@ -13,10 +13,13 @@ services:
   pgadmin:
     image: dpage/pgadmin4
     ports:
-      - "8880:80"
+      - "8880:5050"
     environment:
       PGADMIN_DEFAULT_EMAIL: user@domain.com
       PGADMIN_DEFAULT_PASSWORD: SuperSecret
+      PGADMIN_SETUP_EMAIL: user@domain.com
+      PGADMIN_SETUP_PASSWORD: SuperSecret
+      PGADMIN_LISTEN_PORT: "5050"
       PGADMIN_DISABLE_POSTFIX: "1"
       PGADMIN_CONFIG_MAIL_SERVER: "'mail.example.com'"
       PGADMIN_CONFIG_MAIL_PORT: "587"

@@ -84,18 +84,20 @@ export class FamilySchema extends BaseModel {
 }
 
 export class FriendSchema extends BaseModel {
-  static $columns = ['createdAt', 'friendId', 'id', 'updatedAt', 'userId'] as const
+  static $columns = ['createdAt', 'friendId', 'id', 'status', 'updatedAt', 'userId'] as const
   $columns = FriendSchema.$columns
   @column.dateTime({ autoCreate: true })
   declare createdAt: DateTime | null
   @column()
-  declare friendId: number | null
+  declare friendId: number
   @column({ isPrimary: true })
   declare id: number
+  @column()
+  declare status: string
   @column.dateTime({ autoCreate: true, autoUpdate: true })
   declare updatedAt: DateTime | null
   @column()
-  declare userId: number | null
+  declare userId: number
 }
 
 export class GameSchema extends BaseModel {
@@ -174,6 +176,7 @@ export class GamesUserSchema extends BaseModel {
     'gameId',
     'id',
     'playerStatus',
+    'result',
     'score',
     'turnOrder',
     'updatedAt',
@@ -191,28 +194,13 @@ export class GamesUserSchema extends BaseModel {
   @column()
   declare playerStatus: string
   @column()
+  declare result: string | null
+  @column()
   declare score: number | null
   @column()
   declare turnOrder: number | null
   @column.dateTime({ autoCreate: true, autoUpdate: true })
   declare updatedAt: DateTime
-  @column()
-  declare userId: number | null
-}
-
-export class MessageSchema extends BaseModel {
-  static $columns = ['content', 'createdAt', 'id', 'roomId', 'updatedAt', 'userId'] as const
-  $columns = MessageSchema.$columns
-  @column()
-  declare content: string
-  @column.dateTime({ autoCreate: true })
-  declare createdAt: DateTime | null
-  @column({ isPrimary: true })
-  declare id: number
-  @column()
-  declare roomId: number | null
-  @column.dateTime({ autoCreate: true, autoUpdate: true })
-  declare updatedAt: DateTime | null
   @column()
   declare userId: number | null
 }
@@ -226,19 +214,6 @@ export class RateLimitSchema extends BaseModel {
   declare key: string
   @column()
   declare points: number
-}
-
-export class RoomSchema extends BaseModel {
-  static $columns = ['createdAt', 'gameId', 'id', 'updatedAt'] as const
-  $columns = RoomSchema.$columns
-  @column.dateTime({ autoCreate: true })
-  declare createdAt: DateTime | null
-  @column()
-  declare gameId: number | null
-  @column({ isPrimary: true })
-  declare id: number
-  @column.dateTime({ autoCreate: true, autoUpdate: true })
-  declare updatedAt: DateTime | null
 }
 
 export class UserSchema extends BaseModel {
