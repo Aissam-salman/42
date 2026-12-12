@@ -84,18 +84,20 @@ export class FamilySchema extends BaseModel {
 }
 
 export class FriendSchema extends BaseModel {
-  static $columns = ['createdAt', 'friendId', 'id', 'updatedAt', 'userId'] as const
+  static $columns = ['createdAt', 'friendId', 'id', 'status', 'updatedAt', 'userId'] as const
   $columns = FriendSchema.$columns
   @column.dateTime({ autoCreate: true })
   declare createdAt: DateTime | null
   @column()
-  declare friendId: number | null
+  declare friendId: number
   @column({ isPrimary: true })
   declare id: number
+  @column()
+  declare status: string
   @column.dateTime({ autoCreate: true, autoUpdate: true })
   declare updatedAt: DateTime | null
   @column()
-  declare userId: number | null
+  declare userId: number
 }
 
 export class GameSchema extends BaseModel {

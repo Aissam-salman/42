@@ -67,7 +67,7 @@ const Signup = () => {
         }
         if (res.data.user && res.data.token) {
           login(res.data.user, res.data.token)
-          navigate('/game')
+          navigate('/user-home')
           return undefined
         }
       },
@@ -95,7 +95,7 @@ const Signup = () => {
           <h2 className="text-xl uppercase text-yellow-custom self-start lg:text-3xl">
             S'inscrire
           </h2>
-          <form onSubmit={onSubmit}>
+          <form onSubmit={onSubmit} autoComplete="off">
             <div className="w-full max-w-md mb-2">
               <form.Field
                 name="nickname"
@@ -117,6 +117,7 @@ const Signup = () => {
                     field={field}
                     label={field.name}
                     placeholder={'you@exemple.fr'}
+                    autoComplete="off"
                     onChange={(e) => field.handleChange(e.target.value)}
                   />
                 )}
@@ -131,6 +132,7 @@ const Signup = () => {
                     field={field}
                     label={'Mot de passe'}
                     placeholder={'************'}
+                    autoComplete="new-password"
                     onChange={(e) => field.handleChange(e.target.value)}
                   />
                 )}
@@ -145,6 +147,7 @@ const Signup = () => {
                     field={field}
                     label={'confirmation mot de passe'}
                     placeholder={'************'}
+                    autoComplete="new-password"
                     onChange={(e) => field.handleChange(e.target.value)}
                   />
                 )}
@@ -204,9 +207,6 @@ const Signup = () => {
         <div className="flex items-center justify-center uppercase gap-6 text-white font-medium lg:text-xl 2xl:text-2xl">
           <NavLink to="/cgu" className="hover:cursor-pointer hover:underline">
             CGU
-          </NavLink>
-          <NavLink to="/rules" className="hover:cursor-pointer hover:underline">
-            Langues
           </NavLink>
           <NavLink to="/rules" className="hover:cursor-pointer hover:underline">
             Contact
