@@ -63,7 +63,7 @@ const Privacy = () => {
             >
               cnil.fr
             </a>
-            . (u a bitch)
+            . (u a b****)
           </li>
         </ul>
       </LegalSection>
