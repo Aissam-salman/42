@@ -144,9 +144,11 @@ export default class FriendsController {
    * @param params
    * @param response
    */
-  async destroy({ auth, params, response }: HttpContext) {
+  async destroy({ auth, request, response }: HttpContext) {
     const user = auth.getUserOrFail()
-    const { id } = await friendIdParamValidator.validate(params)
+    const {
+      params: { id },
+    } = await request.validateUsing(friendIdParamValidator)
 
     const friendship = await db
       .from('friends')

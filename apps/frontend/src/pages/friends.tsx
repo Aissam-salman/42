@@ -109,13 +109,25 @@ function FriendCard({
     <article className="relative flex aspect-[148/141] w-full max-w-[296px] flex-col items-center rounded-xl bg-cyan-100/25 px-3 pt-3 shadow-[0_6px_16px_rgba(0,0,0,0.10)] sm:rounded-[20px] sm:px-4 sm:pt-4">
 
       {/* Avatar */}
-      <Avatar
-        src={person.avatarUrl}
-        name={person.nickname}
-        initials={initials}
-        size="xl"
-        className="border border-dashed border-white/60 sm:border-2"
-      />
+      <div className="relative shrink-0">
+        <Avatar
+          src={person.avatarUrl}
+          name={person.nickname}
+          initials={initials}
+          size="xl"
+          className="border border-dashed border-white/60 sm:border-2"
+        />
+        {!pending && (
+          <span
+            role="img"
+            aria-label={online ? 'En ligne' : 'Hors ligne'}
+            title={online ? 'En ligne' : 'Hors ligne'}
+            className={`absolute right-1 bottom-1 size-4 rounded-full border-2 border-white sm:right-2 sm:bottom-2 sm:size-5 lg:right-3 lg:bottom-3 lg:size-6 ${
+              online ? 'bg-emerald-400' : 'bg-zinc-400'
+            }`}
+          />
+        )}
+      </div>
 
       {/* Nickname */}
       <h2 className="mt-2 max-w-full truncate text-center font-display text-base uppercase leading-tight text-white sm:mt-3 sm:text-xl lg:mt-4 lg:text-[28px]">
