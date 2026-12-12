@@ -13,7 +13,7 @@ export default class extends BaseSchema {
     ALTER COLUMN friend_id SET NOT NULL
   `)
 
-  this.schema.raw(`
+    this.schema.raw(`
     ALTER TABLE friends
     ADD CONSTRAINT friends_no_self_friend
     CHECK (user_id <> friend_id)
@@ -26,7 +26,7 @@ export default class extends BaseSchema {
     DROP CONSTRAINT IF EXISTS friends_no_self_friend
   `)
 
-  this.schema.raw(`
+    this.schema.raw(`
     ALTER TABLE friends
     ALTER COLUMN user_id DROP NOT NULL,
     ALTER COLUMN friend_id DROP NOT NULL
