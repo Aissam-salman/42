@@ -13,5 +13,5 @@ export const friendIdParamValidator = vine.create({
 })
 
 export const searchFriendValidator = vine.create({
-  nickname: vine.string().trim().minLength(1)
+  nickname: vine.string().trim().minLength(1),
 })

@@ -59,7 +59,7 @@ function friendErrorMessage(status: number | undefined, fallback: string) {
 }
 
 async function fetchFriendLists(): Promise<
-  { friends: FriendUser[]; requests: IncomingRequest[] } | { error: string }
+  { friends: FriendUser[]; onlineIds: number[]; requests: IncomingRequest[] } | { error: string }
 > {
   const [friendsResponse, friendsError] = await getFriends()
 
@@ -81,6 +81,7 @@ async function fetchFriendLists(): Promise<
 
   return {
     friends: friendsResponse.data.friends,
+    onlineIds: friendsResponse.data.onlineIds,
     requests: rawRequests,
   }
 }
@@ -89,12 +90,14 @@ async function fetchFriendLists(): Promise<
 function FriendCard({
   person,
   pending,
+  online,
   disabled,
   onAccept,
   onRemove,
 }: {
   person: FriendUser
   pending: boolean
+  online?: boolean
   disabled: boolean
   onAccept?: () => void
   onRemove: () => void
@@ -157,6 +160,7 @@ function FriendCard({
 }
 export default function Friends() {
   const [friends, setFriends] = useState<FriendUser[]>([])
+  const [onlineIds, setOnlineIds] = useState<Set<number>>(() => new Set())
   const [requests, setRequests] = useState<IncomingRequest[]>([])
   const [isLoading, setIsLoading] = useState(true)
   const [nickname, setNickname] = useState('')
@@ -172,6 +176,7 @@ export default function Friends() {
       setError(result.error)
     } else {
       setFriends(result.friends)
+      setOnlineIds(new Set(result.onlineIds))
       setRequests(result.requests)
     }
 
@@ -188,6 +193,7 @@ export default function Friends() {
         setError(result.error)
       } else {
         setFriends(result.friends)
+        setOnlineIds(new Set(result.onlineIds))
         setRequests(result.requests)
       }
 
@@ -368,6 +374,7 @@ export default function Friends() {
                 key={`friend-${person.id}`}
                 person={person}
                 pending={false}
+                online={onlineIds.has(person.id)}
                 disabled={busyAction === `remove-${person.id}`}
                 onRemove={() => void removeCard(person)}
               />
