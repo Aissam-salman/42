@@ -1,4 +1,4 @@
-*This project has been created as part of the 42 curriculum by althorel, tibras, TODO_login_leo, alamjada.*
+*This project has been created as part of the 42 curriculum by althorel, tibras, lclement, alamjada.*
 
 # Aura (ft_transcendence)
 
@@ -48,7 +48,7 @@ cp apps/backend/.env.example apps/backend/.env
 docker compose up -d --build
 ```
 
-Then open TODO_URL (HTTPS through Caddy). TODO: check the exact URL and that the self-signed certificate warning, if any, is explained here.
+`.env.example` sets `URL=localhost`: open https://localhost. Caddy serves HTTPS with a certificate from its own local authority, so the browser shows a warning the first time: accept it to continue.
 
 ### Run in development
 
@@ -62,20 +62,20 @@ Backend on `:3333`, frontend on `:5173`. See [Developer documentation](#develope
 
 | Member | Login | Role(s) | Responsibilities |
 | --- | --- | --- | --- |
-| Alice | althorel | Product Owner, Project Manager, Developer | writes the backlog (user stories, priorities), organizes meetings, tracks progress. TODO: complete |
-| Aissam | TODO | Tech Lead, Developer | architecture and stack choices, code reviews, CI/CD and deployment. TODO: complete |
-| Léo | TODO | Developer | TODO |
-| Tim | TODO | Developer | TODO |
+| Alice | althorel | Product Owner, Project Manager, Developer | backlog and user stories on Miro, weekly meetings, module decisions, Figma mockups, friends system |
+| Aissam | alamjada | Tech Lead, Developer | base architecture, Docker and CI/CD, frontend authentication, 2FA, WebSockets and chat, PR merges and conflict resolution, documentation |
+| Léo | lclement | Developer (backend) | authentication and account backend, lobby and game lifecycle API, legal pages |
+| Tim | tibras | Developer (game) | game design and rules, game engine, card design, game interface, 3D arena and animated characters |
 
 ## Project Management
 
 - **Backlog**: user stories on a shared Miro board, each with acceptance criteria, business rules and a MoSCoW priority (MUST / SHOULD / COULD). Examples: US01 account creation, US07 two-factor authentication, US08 join a game, US10 in-game chat, US11 game flow.
 - **Module planning**: a Miro table listing each chosen module, its points and how it will be validated.
 - **Architecture**: diagrams drawn on Miro before coding (see [Architecture](#architecture)).
-- **Work organization**: TODO (how tasks were split, meeting rhythm).
-- **Git workflow**: one `feature/*` branch per task, PR to `test` with CI and review, then PR `test` → `prod`, which deploys automatically. `main` receives the final version.
-- **Tools**: Miro (backlog, diagrams, module planning), GitHub (PRs, reviews, Actions). TODO: others?
-- **Communication**: TODO (Discord? Slack?).
+- **Work organization**: the PO wrote the backlog; each member then picked a user story and built it end to end (backend and frontend when needed), so everyone worked across the stack. One meeting per week, led by the PO/PM, to review progress, pick the next stories and decide which modules to take.
+- **Git workflow**: one `feature/*` branch per user story, to keep history clean and readable. Every branch goes through a PR to `test` (CI + review), then `test` goes to `prod` through a PR, which deploys automatically. `main` receives the final version.
+- **Tools**: Miro (all project documents: backlog, user stories, diagrams, module planning), Figma (mockups), GitHub (PRs, reviews, Actions).
+- **Communication**: Discord for day-to-day communication.
 
 ## Architecture
 
@@ -97,16 +97,16 @@ Backend on `:3333`, frontend on `:5173`. See [Developer documentation](#develope
 | Monorepo | npm workspaces + Turborepo |
 
 Justification of the main choices:
-- **React**: TODO.
-- **AdonisJS**: TODO (batteries included: auth, ORM, validation, migrations).
-- **PostgreSQL**: TODO (relational data: users, games, players; strong constraints; good AdonisJS support).
-- **socket.io**: TODO (rooms per game, reconnection, acknowledgements).
+- **React**: already mastered by part of the team, easy to pick up for the others, abundant documentation and a rich ecosystem (React Router, Zustand, Base UI, Three.js bindings...).
+- **AdonisJS**: same philosophy as Laravel (clear MVC structure, conventions, good documentation) but in TypeScript, the same language as the frontend: coming from C/C++, most of the team only had one language to learn. It is batteries-included: API token auth, hashing, rate limiting, sessions, route middleware, validation (VineJS), ORM and migrations (Lucid) are first-party packages maintained together. With Express, each of these would be a separate dependency to pick, wire and keep compatible.
+- **PostgreSQL**: our data is relational (users, games, players, friends), and foreign keys, unique pairs and cascades keep it consistent, including when several users act at the same time. It is robust, proven and fully supported by Lucid. SQLite would have been enough for our load, but PostgreSQL runs as its own container and matches a real production setup.
+- **socket.io**: built-in rooms (one room per game, so a message or a game update only reaches its players) and automatic reconnection, which native WebSockets would have required us to write ourselves.
 - **Shared engine**: the same rules run on the server (authoritative) and in the browser (local match), so they cannot drift apart.
 - **Tuyau**: request and response types come from the backend controllers, so a breaking API change fails the frontend build instead of failing at runtime.
 
 ## Database Schema
 
-TODO: add a diagram (image or Mermaid). Current tables, from `apps/backend/database/migrations`:
+Tables and relations, from `apps/backend/database/migrations`:
 
 ```mermaid
 erDiagram
@@ -117,9 +117,6 @@ erDiagram
   games ||--o{ games_cards : uses
   cards ||--o{ games_cards : in
   families ||--o{ cards : groups
-  games ||--o{ rooms : has
-  rooms ||--o{ messages : contains
-  users ||--o{ messages : writes
 ```
 
 | Table | Key fields |
@@ -129,7 +126,6 @@ erDiagram
 | `games` | `id`, `status`, `host_id` → users, `is_private`, `min_players`, `max_players`, `invite_code`, `invite_expires_at`, `current_turn_user_id`, `winner_id`, `state_version`, `seed`, `started_at`, `finished_at` |
 | `games_users` | `game_id` → games, `user_id` → users (unique pair), `score`, `turn_order`, `player_status`, `disconnected_at` |
 | `families`, `cards`, `games_cards` | card catalog and cards used in a game |
-| `rooms`, `messages` | TODO: unused (in-game chat is not stored)? remove them or explain |
 | `friends` | `user_id`, `friend_id` → users (unique pair), friend requests and friendships |
 | `rate_limits` | `key`, `points`, `expire` (login rate limiting) |
 
@@ -137,18 +133,18 @@ erDiagram
 
 | Feature | Description | Member(s) |
 | --- | --- | --- |
-| Sign up / log in | email + password, hashed passwords, token auth, frontend and backend validation | TODO |
-| 2FA | TOTP setup with QR code, enable/disable, code check at login | TODO |
-| Profile | avatar upload, nickname and password change, account deletion | TODO |
-| Lobby | create a private game, join by code or link, waiting room, matchmaking | TODO |
-| Online match | server-authoritative game over socket.io, timer, reconnection, forfeit | TODO |
-| Local match | two players on one screen | TODO |
-| Game engine | deck, seeded shuffle, hand detection, scoring | TODO |
-| Friends | search by nickname, send/accept/refuse requests, list, remove, online status | TODO |
+| Sign up / log in | email + password, hashed passwords, token auth, frontend and backend validation | Léo (backend), Aissam (frontend) |
+| 2FA | TOTP setup with QR code, enable/disable, code check at login | Léo (backend), Aissam (frontend, login flow) |
+| Profile | avatar upload, nickname and password change, account deletion | Léo (backend), Aissam (frontend) |
+| Lobby | create a private game, join by code or link, waiting room, matchmaking | Léo (backend), Tim (frontend) |
+| Online match | server-authoritative game over socket.io, timer, reconnection, forfeit | Aissam (WebSocket game), Léo (lifecycle API), Tim (interface) |
+| Local match | two players on one screen | Tim |
+| Game engine | deck, seeded shuffle, hand detection, scoring | Tim |
+| Friends | search by nickname, send/accept/refuse requests, list, remove, online status | Alice, Léo (online status) |
 | In-game chat | real-time messages between the two players, unread badge, 1000 chars max | Aissam |
-| 3D arena | Three.js arena with crowd and dancers | TODO |
-| Legal pages | Terms of Service (`/cgu`), TODO: Privacy Policy page (mandatory) | TODO |
-| CI/CD | lint, typecheck, build on each PR; automatic deploy on `prod` | TODO |
+| 3D arena | Three.js arena with crowd and dancers | Tim |
+| Legal pages | Terms of Service (`/cgu`), TODO: Privacy Policy page (mandatory) | Léo |
+| CI/CD | lint, typecheck, build on each PR; automatic deploy on `prod` | Aissam |
 
 ## Modules
 
@@ -156,87 +152,147 @@ Each module must work fully during the evaluation, or it counts 0. Minimum 14 po
 
 | Module | Type | Points | How it is validated | Member(s) |
 | --- | --- | --- | --- | --- |
-| Web: framework for frontend and backend | Major | 2 | React (frontend) + AdonisJS (backend) | TODO |
-| Web: real-time features with WebSockets | Major | 2 | socket.io: game moves and chat | TODO |
-| Web: allow users to interact with other users | Major | 2 | in-game chat, profile, friends (search, request, accept/refuse, list, remove) | TODO |
-| Web: ORM for the database | Minor | 1 | Lucid, integrated with AdonisJS | TODO |
+| Web: framework for frontend and backend | Major | 2 | React (frontend) + AdonisJS (backend) | Aissam (setup), all |
+| Web: real-time features with WebSockets | Major | 2 | socket.io: game moves and chat | Aissam |
+| Web: allow users to interact with other users | Major | 2 | in-game chat, profile, friends (search, request, accept/refuse, list, remove) | Alice (friends), Aissam (chat), Léo (profile) |
+| Web: ORM for the database | Minor | 1 | Lucid, integrated with AdonisJS | Alice (models), Léo |
 | Web: custom-made design system | Minor | 1 | TODO: at least 10 reusable components, color palette, typography, icons | TODO |
 | Accessibility: support for additional browsers | Minor | 1 | Chrome, Safari and Firefox. TODO: list browser-specific limitations | TODO |
-| User Management: standard user management | Major | 2 | profile page and update, avatar with a default one, friends with online status | TODO |
-| User Management: 2FA | Minor | 1 | TOTP with QR code | TODO |
-| Gaming: complete web-based game | Major | 2 | Aura, 1v1 card game with clear rules and win condition | TODO |
-| Gaming: remote players | Major | 2 | two computers, server-authoritative match, reconnection | TODO |
-| Module of choice: CI/CD | Major | 2 | GitHub Actions + automatic deploy (justification below) | TODO |
-| **Total** | | **18** | | |
+| User Management: standard user management | Major | 2 | profile page and update, avatar with a default one, friends with online status | Léo, Aissam, Alice |
+| User Management: 2FA | Minor | 1 | TOTP with QR code | Léo, Aissam |
+| Gaming: complete web-based game | Major | 2 | Aura, 1v1 card game with clear rules and win condition | Tim |
+| Gaming: remote players | Major | 2 | two computers, server-authoritative match, reconnection | Aissam, Léo, Tim |
+| Gaming: advanced 3D graphics | Major | 2 | Three.js arena: animated characters reacting to the game, instanced crowd, toon shading with outlines, shadows | Tim |
+| Module of choice: CI/CD | Major | 2 | GitHub Actions + automatic deploy (justification below) | Aissam |
+| **Total** | | **20** | | |
 
-TODO: CI/CD is not in the subject's list, so it can only count as a "Module of choice" with the justification below. Check with the team whether the 3D arena (Three.js, "advanced 3D graphics", Major) should be claimed too.
+CI/CD is not in the subject's list: it is claimed as a "Module of choice" with the justification below.
+
+The minimum is 14 points and the bonus is capped at 5, so 19 points count at most: 20 points leave one point of margin.
 
 For each module, explain below how it was implemented and why it was chosen.
 
 ### Framework for frontend and backend
-- Why: TODO.
+- Why: the reasons are detailed in [Technical Stack](#technical-stack): React was already known and has a rich ecosystem; AdonisJS brings a Laravel-like, batteries-included backend in the same language as the frontend.
 - How: React 19 SPA built by Vite, served by Caddy; AdonisJS API under `/api/v1`.
 
 ### Real-time features (WebSockets)
-- Why: TODO.
+- Why: Aura is a card duel: each player must see the other's moves, the timer and the chat instantly, without refreshing the page.
 - How: socket.io server in `apps/backend/start/ws.ts`, authenticated with the user token. One room per game (`game:<id>`). Typed contract in `apps/types/ws_contract.ts`. Disconnections are detected and the player can reconnect.
 
 ### Remote players
-- Why: TODO.
-- How: the server holds the match state (`match_service.ts`) and runs the shared engine; clients only send actions and render the state they receive. TODO: latency and reconnection details.
+- Why: the point of Aura is an aura duel between two players, each on their own computer, so the game had to be playable remotely and in real time.
+- How: the server holds the match state (`match_service.ts`) and runs the shared engine; clients only send actions and render the state they receive, so latency cannot desync the players. When a player disconnects, the match waits for them for 60 seconds (grace period): they can come back from another tab or after a reload and get the current state. If they do not, the game ends and the other player wins.
 
 ### 2FA
-- How: TOTP secret generated by the backend, QR code shown in the account security page, code required at login when enabled.
+- Why: a password alone is a single point of failure; 2FA (US07 in our backlog, MUST) protects accounts even if a password leaks.
+- How: TOTP (`otplib`) secret generated by the backend, QR code shown in the account security page, code required at login when enabled.
 
 ### Module of choice: CI/CD (Major)
-- Why we chose it: TODO.
-- Technical challenges: build and push Docker images to GHCR, deploy over SSH with a key restricted to one script, zero manual steps, keep `test` and `prod` in sync.
-- Value for the project: every PR is linted, typechecked and built on Node 24 and 26 before merge; merging into `prod` deploys to the Azure VM in minutes.
-- Why it deserves Major status: TODO (complexity comparable to other Majors: pipeline, container registry, secrets, remote deployment).
-- How: see [CI/CD](#cicd).
+- **Why we chose it**: to deploy to production automatically and test the application in real conditions (HTTPS, real domain, Docker images, several remote users) all along the project, not only at the end.
+- **Technical challenges**:
+  - protect access to the VM: GitHub Actions connects over SSH as a dedicated user whose key can only run the deploy script (least privilege);
+  - keep errors out of production: every PR to `test` and `prod` is linted, typechecked and built on Node 24 and 26, and the deploy only runs if that build passes;
+  - keep secrets safe: credentials live in GitHub repository secrets and in `.env` files on the VM, never in the repository;
+  - containerize the whole application (Caddy + built frontend, backend, PostgreSQL) and publish the images to GHCR.
+- **Value for the project**: merging into `prod` deploys to the Azure VM in minutes with no manual step; every member tests their feature in production conditions; a red check blocks a broken merge.
+- **Why it deserves Major status**: it took about one week of full-time work and covers a whole chain: project and framework initialization, Dockerfiles and Compose for dev and prod, the GitHub Actions workflow, a container registry, secrets management, VM configuration (users, SSH keys, deploy script, Compose files) and automatic deployment on the `prod` branch. Its scope matches the other Major DevOps modules of the subject.
+- **How**: see [CI/CD](#cicd).
 
-### TODO: one subsection per remaining module (interact, ORM, design system, browsers, user management, game)
+### Advanced 3D graphics (Major)
+- Why: TODO(tibras).
+- How: a Three.js scene behind the game (`components/arena`): ring, stands, crowd and dancers, and the players' characters. Characters are GLTF models animated with `AnimationMixer` and react to the game (combos trigger their animations). The crowd uses `InstancedMesh` to stay smooth, and the look comes from toon materials with outlines, a shader tweak (`onBeforeCompile`) and shadows. TODO(tibras): complete.
+
+### Complete web-based game
+- Why: Aura is the heart of the project: an original 1v1 card game where players score with poker hands over 5 rounds.
+- How: the rules live in `apps/engine` (pure TypeScript, tested with Vitest): seeded deck, hand detection and scoring. The same engine runs on the server for online matches and in the browser for local matches. Clear win condition: highest total after 5 rounds. Rules are on the `/rules` page.
+
+### Allow users to interact with other users
+- Why: a duel game is social: players want to find their friends, see their profile and talk during a match.
+- How: in-game chat over socket.io (game members only, checked on the server); profile page; friends system (search by nickname, send / accept / refuse requests, friends list, remove).
+
+### Standard user management
+- Why: every player needs an account they control (US01, US04 in our backlog).
+- How: profile update (nickname, password), avatar upload with a default avatar, friends with their online status, profile page.
+
+### ORM for the database
+- Why: Lucid is AdonisJS's own ORM: models, relations, migrations and query builder come with the framework.
+- How: every table has a Lucid model and a migration in `apps/backend/database/migrations`; relations (`hasMany`, `belongsTo`, many-to-many through `games_users`) are declared on the models.
+
+### Custom-made design system
+- Why: TODO.
+- How: TODO: list the 10+ reusable components in `components/ui` after the refactor, with the color palette (`red-custom`, `blue-custom`, `yellow-custom`, `dark-custom`), typography (Inter, Bebas Neue, Cinzel) and icons (lucide-react).
+
+### Support for additional browsers
+- Why: players use different browsers; the game must work for all of them.
+- How: tested on Chrome, Firefox and Safari. TODO: browser-specific limitations, if any.
 
 ## Individual Contributions
 
 ### Alice (althorel)
-- TODO: features, modules, components.
-- Challenges: TODO.
+- Product Owner / Project Manager: backlog and user stories (acceptance criteria, business rules, MoSCoW priorities) on Miro, weekly meetings, decisions on which modules to take.
+- Design: Figma mockups of the whole project.
+- Database: first version of all models and migrations.
+- Friends system, backend and frontend: migration, validator, transformers, controller, API routes and pages.
+- Challenges: TODO(althorel): to be written by Alice. Example of what is expected: "keeping the backlog in line with what was really built; we ... ".
 
-### Tim (TODO)
-- TODO.
-- Challenges: TODO.
+### Tim (tibras)
+- Game design: the concept of Aura, its rules and the rules page.
+- Game engine (`apps/engine`): deck, hand detection, scoring, the single source of truth for checking hands, with its tests.
+- Card design: tarot-style cards rendered in SVG.
+- Game interface: game home screen (create / join by code), hand selection, score drawer, local match, socket placeholders for the online game.
+- 3D arena (Three.js): scene, ring, crowd and dancers, animated characters reacting to the game.
+- Challenges: TODO(tibras): to be written by Tim. Example of what is expected: "keeping the 3D scene smooth with a large crowd; I used ... ".
 
-### Leo (TODO)
-- TODO.
-- Challenges: TODO.
+### Léo (lclement)
+- Authentication backend: sign up and log in, nickname instead of full name, password change, 2FA register and login.
+- Profile backend: profile update, default avatar.
+- Lobby API: core lobby endpoints, concurrency-safe matchmaking and invite-code join, `games` table changes for lobby, games and turns.
+- Game lifecycle API: ready, start, reconnect and forfeit endpoints, with Swagger (JSDoc) annotations.
+- Users: win/loss/draw stats, online status.
+- Legal content: Terms of Service and Privacy Policy, Terms of Service page (`/cgu`).
+- Challenges: TODO(lclement): to be written by Léo. Example of what is expected: "two players joining the same game at the same time could exceed its capacity; I made joins concurrency-safe by ...".
 
-### Aissam (TODO)
-- In-game chat (socket events, server-side checks, chat popover with unread badge).
-- Frontend refactor: one way to style game buttons and panels (`Button` variants, CSS classes).
-- TODO: the rest (online game, 2FA, CI/CD, deployment...?).
-- Challenges: TODO.
+### Aissam (alamjada)
+- Base architecture: monorepo setup (AdonisJS + React), Docker and Docker Compose (dev and prod), Caddy, Makefile.
+- CI/CD: GitHub Actions pipeline (lint, typecheck, build), image publishing to GHCR and automatic deployment to the Azure VM.
+- Frontend authentication: home page, sign up, log in, profile and security pages, auth store.
+- 2FA: activation and deactivation, QR code, 2FA login flow, rate-limit handling.
+- WebSockets: socket.io setup, in-game chat (server-side checks, chat popover with unread badge).
+- Online game: contributed to the 1v1 online game over WebSockets.
+- Code quality: Swagger docs for API routes, kebab-case file names enforced by ESLint, frontend refactor (one way to style buttons and panels), documentation (README, git workflow, CI/CD).
+- Team: merged PRs and resolved conflicts, implemented missing modules.
+- Challenges: TODO(alamjada): to be written by Aissam. Example of what is expected: "the 2FA flow had to handle ...; I ...".
 
 ## Resources
 
-- [React](https://react.dev/) · [Vite](https://vite.dev/) · [React Router](https://reactrouter.com/) · [Zustand](https://zustand.docs.pmnd.rs/) · [Tailwind CSS](https://tailwindcss.com/docs) · [Base UI](https://base-ui.com/)
+- [React](https://react.dev/) · [Vite](https://vite.dev/) · [React Router](https://reactrouter.com/) · [Zustand](https://zustand.docs.pmnd.rs/) · [Tailwind CSS](https://tailwindcss.com/docs) · [Base UI](https://base-ui.com/react/overview/quick-start) · [shadcn/ui](https://ui.shadcn.com/) (inspiration for our UI components)
 - [AdonisJS](https://docs.adonisjs.com/) · [Lucid ORM](https://lucid.adonisjs.com/) · [VineJS](https://vinejs.dev/) · [Tuyau](https://tuyau.julr.dev/)
 - [socket.io](https://socket.io/docs/v4/) · [Three.js](https://threejs.org/docs/)
 - [PostgreSQL](https://www.postgresql.org/docs/) · [Docker Compose](https://docs.docker.com/compose/) · [Caddy](https://caddyserver.com/docs/) · [GitHub Actions](https://docs.github.com/actions)
 - [RFC 6238 (TOTP)](https://datatracker.ietf.org/doc/html/rfc6238) · [OWASP Authentication Cheat Sheet](https://cheatsheetseries.owasp.org/cheatsheets/Authentication_Cheat_Sheet.html)
-- TODO: articles or tutorials the team used.
 
 ### Use of AI
 
-TODO: be honest and specific, per member if needed. For example:
-- Which tool(s): TODO (Claude Code, ChatGPT, Copilot...).
-- For what: TODO (explaining concepts, code review, debugging, CI/CD setup, documentation...).
-- Which parts of the project: TODO.
-- What was written by hand and understood: TODO (every member must be able to explain their code).
+**Aissam (alamjada)**: Claude Code.
+- Documentation: writing and updating the README, the API conventions and the CI/CD docs.
+- Debugging: understanding TypeScript errors and why a check fails, tracking down bugs.
+- CI/CD: help setting up the GitHub Actions workflow and the deployment.
+- Long, repetitive tasks: refactors across many files (e.g. one way to style buttons and panels), adding tests.
+- Review: testing some features and looking for security flaws.
+
+**Alice (althorel)**: TODO(althorel).
+
+**Léo (lclement)**: TODO(lclement).
+
+**Tim (tibras)**: TODO(tibras).
+
+AI output was always reviewed before being committed, and every member can explain the code of their part. TODO: each member checks this sentence is true for them.
 
 ## Known limitations
 
-- TODO (e.g. `compose.yaml` on the VM is not synced by the deploy).
+- `compose.yaml` on the VM is not synced by the deploy: when it changes, it must be copied by hand. The deploy job could copy it over SSH before `docker compose up`; not done yet.
+- The 3D arena needs WebGL: without it, the game runs without the 3D scene.
 
 ---
 
