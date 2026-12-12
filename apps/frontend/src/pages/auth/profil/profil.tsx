@@ -119,9 +119,8 @@ const Profil = () => {
       setCountDelete(countDelete + 1)
       return
     }
-    // TODO: call DELETE /account, then logout() to clear the stored token and redirect home
+    // On purpose: the button runs away and never deletes. Deletion is on request (see /privacy)
     setClassBtn('hidden')
-    console.log('nooooo delete in this appp')
     return
   }
 
