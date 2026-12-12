@@ -143,7 +143,7 @@ erDiagram
 | Friends | search by nickname, send/accept/refuse requests, list, remove, online status | Alice, Léo (online status) |
 | In-game chat | real-time messages between the two players, unread badge, 1000 chars max | Aissam |
 | 3D arena | Three.js arena with crowd and dancers | Tim |
-| Legal pages | Terms of Service (`/cgu`), TODO: Privacy Policy page (mandatory) | Léo |
+| Legal pages | Terms of Service (`/cgu`), Privacy Policy (`/privacy`) and Contact (`/contact`), linked from the footer of every public page | Léo (texts), Aissam (pages) |
 | CI/CD | lint, typecheck, build on each PR; automatic deploy on `prod` | Aissam |
 
 ## Modules
@@ -493,12 +493,12 @@ Workflow: `.github/workflows/main.yml`
 - concurrency : one run per branch, newer runs cancel older ones, except on `prod` where deploys queue
 - `deploy` :
   1. login to GHCR, build and push the `caddy` and `backend` images
-  2. SSH to the VM as a dedicated user whose key can only run the deploy script
+  2. SSH to the VM as a dedicated user whose key can only run the deploy script: the key has a forced `command=` in `authorized_keys`, the user has a locked password, no `sudo` and no `docker` group, and sudoers only allows that one script, without arguments
   3. the script pulls the images, runs `docker compose up -d --no-build --wait` and prunes old images
 
 Repo secrets : `TOKEN_WRITE_PACKAGE`, `SSH_PRIVATE_KEY`, `SSH_USER`, `VPS_ADDRESS`, `KNOWN_HOSTS`.
 
-Known limitation : `compose.yaml` on the VM is not synced by the deploy. Copy it by hand when it changes (see `last_option_plus_cicd_upgrade.md`).
+Known limitation : `compose.yaml` on the VM is not synced by the deploy. Copy it by hand when it changes.
 
 When a check is red : open the **Actions** tab, click the failed step, and reproduce locally with the matching `npm run` script.
 
