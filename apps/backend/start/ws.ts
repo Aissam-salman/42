@@ -36,7 +36,6 @@ app.ready(() => {
 
   //listen
   io.on('connection', (socket) => {
-    console.log('connected', socket.id, 'user', socket.data.userId)
     const { userId } = socket.data
     // every tab of a user: lets us know when their last one closes
     void socket.join(userRoom(userId))
