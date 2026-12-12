@@ -11,6 +11,7 @@
   },
   "dependencies": {
     "@api-starter-kit/backend": "*",
+    "@api-starter-kit/engine": "*",
     "@api-starter-kit/types": "*",
     "@base-ui/react": "^1.9.0",
     "@tailwindcss/vite": "^4.3.5",
@@ -23,6 +24,7 @@
     "react-router": "^8.5.1",
     "socket.io-client": "^4.8.4",
     "tailwindcss": "^4.3.5",
+    "three": "^0.170.0",
     "zustand": "^5.1.0"
   },
   "devDependencies": {
@@ -30,6 +32,7 @@
     "@types/node": "^24.19.2",
     "@types/react": "^19.3.0",
     "@types/react-dom": "^19.3.0",
+    "@types/three": "^0.170.0",
     "@vitejs/plugin-react": "^6.1.2",
     "eslint": "^10.14.0",
     "eslint-plugin-react-hooks": "^7.1.1",

@@ -19,6 +19,15 @@ class Realtime {
   io: RealtimeServer | undefined
   private booted = false
 
+  /** Emitter for everyone in a game room; undefined before boot. */
+  toGame(gameId: number) {
+    return this.io?.to(gameRoom(gameId))
+  }
+
+  isOnline(userId: number): boolean {
+    return this.io?.sockets.adapter.rooms.has(userRoom(userId)) ?? false
+  }
+
   boot() {
     if (this.booted) {
       return
@@ -31,3 +40,13 @@ class Realtime {
 }
 
 export default new Realtime()
+
+/** Socket room of a game: lobby and match events go there. */
+export function gameRoom(gameId: number) {
+  return `game:${gameId}`
+}
+
+/** Socket room of a user: all their tabs, to know if they are still online. */
+export function userRoom(userId: number) {
+  return `user:${userId}`
+}

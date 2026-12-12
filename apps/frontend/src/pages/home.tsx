@@ -41,7 +41,6 @@ function Home() {
         >
           Regles du jeu
         </Button>
-        {/* <Link to="/ws">WebSocket mini chat</Link> */}
       </section>
       <footer className="w-full">
         <div className="flex items-center justify-center gap-6">
@@ -52,13 +51,7 @@ function Home() {
             CGU
           </NavLink>
           <NavLink
-            to="/rules"
-            className="text-white text-xl font-medium hover:cursor-pointer uppercase hover:underline"
-          >
-            Langues
-          </NavLink>
-          <NavLink
-            to="/rules"
+            to="/contact"
             className="text-white text-xl font-medium hover:cursor-pointer uppercase hover:underline"
           >
             Contact

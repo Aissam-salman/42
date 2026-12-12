@@ -25,6 +25,15 @@ export default defineConfig([
     rules: {
       // macOS ignores case but Linux CI does not: enforce kebab-case file names
       'unicorn/filename-case': ['error', { case: 'kebabCase' }],
+      // Shared styles live in index.css (@apply in @layer components), buttons in ui/button.tsx
+      'no-restricted-syntax': [
+        'error',
+        {
+          selector: 'VariableDeclarator[id.name=/_CLASS(ES)?$/]',
+          message:
+            'No className constants in TS: add a class in src/index.css (@layer components + @apply) or a variant in components/ui/button.tsx.',
+        },
+      ],
     },
   },
 ])

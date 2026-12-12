@@ -1,16 +1,22 @@
-@import url('https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Inter:ital,opsz,wght@0,14..32,100..900;1,14..32,100..900&display=swap');
+@import url('https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Cinzel:wght@700;900&family=Inter:ital,opsz,wght@0,14..32,100..900;1,14..32,100..900&display=swap');
 @import 'tailwindcss';
+
+/* Écran bas (téléphone en paysage) : le jeu passe en mode compact pour tenir sans défiler. */
+@custom-variant short (@media (max-height: 500px));
 
 @theme {
   /* Fonts: `font-sans` (default body) and `font-display` (titles) */
   --font-sans: 'Inter', ui-sans-serif, system-ui, sans-serif;
   --font-display: 'Bebas Neue', ui-sans-serif, system-ui, sans-serif;
+  --font-tarot: 'Cinzel', Georgia, serif; /* numéral et titre des cartes */
   --color-red-custom: oklch(72.5% 0.208 345.2);
   --color-blue-custom: oklch(79.5% 0.126 224.3);
   --color-yellow-custom: oklch(96.2% 0.208 108.9);
   --color-dark-custom: oklch(0.1776 0 0);
   --radius-custom: 6px;
   --breakpoint-xs: 25rem;
+  /* Hard black shadow under game texts: `text-shadow-hard` */
+  --text-shadow-hard: 0 2px 0 #000;
 }
 
 /* Semantic tokens used by ui components */
@@ -42,6 +48,40 @@
   --color-border: var(--border);
   --color-input: var(--input);
   --color-ring: var(--ring);
+}
+
+/*
+ * Shared styles: one class here, built with @apply. No className string constants in TS.
+ * In the components layer, so a utility on the element still wins (e.g. a border color).
+ */
+@layer components {
+  /* Game panel: no border color, each use adds its own */
+  .panel {
+    @apply rounded-[14px] border-4 bg-dark-custom/85 shadow-[8px_8px_0_#000] backdrop-blur-[3px];
+  }
+
+  /* Translucent white block of the account and auth pages */
+  .surface {
+    /* Same corners as .rr, which is plain CSS and cannot be applied */
+    border-radius: 8px;
+    corner-shape: squircle;
+    @apply bg-white/20 p-3 xl:p-5;
+  }
+
+  /* Item of a Base UI menu */
+  .menu-item {
+    @apply flex cursor-pointer items-center px-4 py-2 text-lg uppercase outline-none select-none data-highlighted:bg-white/10 data-highlighted:text-yellow-custom;
+  }
+
+  /* Button that reads as a plain text link */
+  .text-link {
+    @apply cursor-pointer text-white underline-offset-4 hover:underline;
+  }
+
+  /* One term of the score sum (base + cards) */
+  .score-term {
+    @apply rounded-md border-3 border-white px-3 font-sans text-xl font-black tabular-nums;
+  }
 }
 
 @layer base {
