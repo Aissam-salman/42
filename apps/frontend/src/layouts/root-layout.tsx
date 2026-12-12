@@ -7,13 +7,11 @@ import Header from '@components/header'
 
 const RootLayout = () => {
   const user: Data.User | null = useUserStore((state) => state.user)
-  const setUser = useUserStore((state) => state.setUser)
   const isLogin = useUserStore((state) => state.status)
-  const logout = useUserStore((state) => state.logout)
-  const setStatus = useUserStore((state) => state.setStatus)
-  const token = useUserStore((state) => state.token)
 
+  // Once at startup: check the stored token. Read the store directly, the effect must not rerun
   useEffect(() => {
+    const { token, setUser, setStatus, logout } = useUserStore.getState()
     async function loadUser() {
       if (token) {
         const [res, error] = await getCurrentUserWithToken()
