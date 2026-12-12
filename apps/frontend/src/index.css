@@ -60,6 +60,14 @@
     @apply rounded-[14px] border-4 bg-dark-custom/85 shadow-[8px_8px_0_#000] backdrop-blur-[3px];
   }
 
+  /* Translucent white block of the account and auth pages */
+  .surface {
+    /* Same corners as .rr, which is plain CSS and cannot be applied */
+    border-radius: 8px;
+    corner-shape: squircle;
+    @apply bg-white/20 p-3 xl:p-5;
+  }
+
   /* Item of a Base UI menu */
   .menu-item {
     @apply flex cursor-pointer items-center px-4 py-2 text-lg uppercase outline-none select-none data-highlighted:bg-white/10 data-highlighted:text-yellow-custom;

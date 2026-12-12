@@ -4,6 +4,8 @@ import { useUserStore } from '@stores/auth-store'
 import { MessageCircle, X } from 'lucide-react'
 import { Button } from '../ui/button'
 import { Popover } from '@base-ui/react/popover'
+import { Badge } from '../ui/badge'
+import { Alert } from '../ui/alert'
 
 interface ChatInProps {
   gameId: number
@@ -76,12 +78,9 @@ const ChatIn = ({ gameId }: ChatInProps) => {
           >
             <MessageCircle aria-hidden />
             {unread > 0 && (
-              <span
-                aria-hidden
-                className="absolute -top-2 -right-2 grid h-5 min-w-5 place-items-center rounded-full bg-red-custom px-1 text-xs font-bold text-dark-custom shadow-[2px_2px_0_#000]"
-              >
+              <Badge aria-hidden className="absolute -top-2 -right-2">
                 {unread > 9 ? '9+' : unread}
-              </span>
+              </Badge>
             )}
           </Button>
         }
@@ -141,11 +140,7 @@ const ChatIn = ({ gameId }: ChatInProps) => {
                 )
               })}
             </ul>
-            {error && (
-              <p role="alert" className="text-sm font-bold text-red-custom">
-                {error}
-              </p>
-            )}
+            {error && <Alert className="text-sm">{error}</Alert>}
             <form onSubmit={handleSend} className="flex gap-2">
               <label htmlFor="msg" className="sr-only">
                 Message

@@ -10,6 +10,9 @@ import {
   sendFriendRequest,
   updateFriendRequest,
 } from '@lib/api'
+import { Avatar } from '@components/ui/avatar'
+import { Alert } from '@components/ui/alert'
+import { Loading } from '@components/ui/loading'
 
 type FriendUser = {
   id: number
@@ -103,19 +106,13 @@ function FriendCard({
     <article className="relative flex aspect-[148/141] w-full max-w-[296px] flex-col items-center rounded-xl bg-cyan-100/25 px-3 pt-3 shadow-[0_6px_16px_rgba(0,0,0,0.10)] sm:rounded-[20px] sm:px-4 sm:pt-4">
 
       {/* Avatar */}
-      <div className="grid size-32 shrink-0 place-items-center overflow-hidden rounded-full border border-dashed border-white/60 min-[420px]:size-24 sm:size-32 sm:border-2 lg:size-[172px]">
-        {person.avatarUrl ? (
-          <img
-            src={person.avatarUrl}
-            alt=""
-            className="size-full rounded-full object-cover"
-          />
-        ) : (
-          <span className="text-xl font-semibold text-white min-[420px]:text-base sm:text-xl lg:text-2xl">
-            {initials}
-          </span>
-        )}
-      </div>
+      <Avatar
+        src={person.avatarUrl}
+        name={person.nickname}
+        initials={initials}
+        size="xl"
+        className="border border-dashed border-white/60 sm:border-2"
+      />
 
       {/* Nickname */}
       <h2 className="mt-2 max-w-full truncate text-center font-display text-base uppercase leading-tight text-white sm:mt-3 sm:text-xl lg:mt-4 lg:text-[28px]">
@@ -348,22 +345,20 @@ export default function Friends() {
 
         {/* Messages */}
         {error && (
-          <p role="alert" className="mb-3 text-center font-medium text-red-950">
+          <Alert tone="error-contrast" className="mb-3 text-center">
             {error}
-          </p>
+          </Alert>
         )}
 
         {success && (
-          <p role="status" className="mb-3 text-center font-medium text-white">
+          <Alert tone="info" className="mb-3 text-center">
             {success}
-          </p>
+          </Alert>
         )}
 
         {/* Grille des amis et demandes */}
         {isLoading ? (
-          <p className="py-12 text-center text-white">
-            Chargement…
-          </p>
+          <Loading className="py-12 text-white" />
         ) : (
           <div className="grid w-full max-w-[1256px] grid-cols-1 justify-items-start gap-4 min-[420px]:grid-cols-2 sm:grid-cols-3 lg:grid-cols-4">
 

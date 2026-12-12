@@ -4,6 +4,8 @@ import { useForm } from '@tanstack/react-form'
 import { useState, type ChangeEvent, type SubmitEvent, type MouseEvent } from 'react'
 import { Input } from '@components/ui/input'
 import { Button } from '@components/ui/button'
+import { Surface } from '@components/ui/surface'
+import { Avatar } from '@components/ui/avatar'
 import { updateAvatar, updateUser } from '@/lib/api'
 import { assetUrl } from '@lib/client'
 import { Pen } from 'lucide-react'
@@ -126,7 +128,7 @@ const Profil = () => {
   return (
     <>
       <main className="background_home flex flex-col gap-2 items-center p-3 xl:p-10 2xl:p-32 sm:flex-row sm:justify-center">
-        <aside className="flex flex-col self-start stroke-1 rr p-3 xl:p-5 bg-white/20 md:w-1/4 w-full">
+        <Surface as="aside" className="flex w-full flex-col self-start md:w-1/4">
           <Link
             to="/account"
             className={
@@ -143,15 +145,16 @@ const Profil = () => {
           >
             Securite
           </Link>
-        </aside>
-        <section className="mb-5 flex flex-col justify-center items-center gap-3 stroke-1 rr p-3 xl:p-5 bg-white/20 md:w-1/2">
+        </Surface>
+        <Surface className="mb-5 flex flex-col items-center justify-center gap-3 md:w-1/2">
           <h2 className="text-3xl uppercase text-yellow-custom lg:text-5xl">Profil</h2>
           {user.avatarUrl && (
             <label
               htmlFor="avatar"
               className="group relative rounded-full has-focus-visible:ring-4 has-focus-visible:ring-yellow-custom"
             >
-              <img src={avatarSrc ?? undefined} alt="avatar" className="w-24 h-24 rounded-full" />
+              <Avatar src={avatarSrc} name={user.nickname} size="lg" />
+              <span className="sr-only">Changer d'avatar</span>
               <div className="absolute flex justify-center items-center w-full h-full rounded-full inset-0 opacity-0 group-hover:opacity-100 group-hover:bg-dark-custom/50 text-yellow-custom transition-opacity group-hover:backdrop-blur-md group-hover:cursor-pointer">
                 <Pen className="text-yellow-custom" />
               </div>
@@ -234,7 +237,7 @@ const Profil = () => {
           <Button variant="destructive" size="lg" className={classBtn} onClick={deleteAccount}>
             Supprimer mon compte
           </Button>
-        </section>
+        </Surface>
       </main>
     </>
   )

@@ -29,6 +29,8 @@ import { ScoreDrawer } from './score-drawer'
 import { ScorePanel } from './score-panel'
 import ChatIn from './chat-in'
 import { Button } from '@components/ui/button'
+import { Alert } from '@components/ui/alert'
+import { Panel } from '@components/ui/panel'
 
 const Arena3D = lazy(() => import('@components/arena/arena-3d'))
 
@@ -273,22 +275,18 @@ export function OnlineMatch({ gameId }: OnlineMatchProps) {
             <ScoreDrawer match={view} />
 
             {(hasPlayed || roundOver) && (
-              <section className="panel mx-auto w-full max-w-2xl border-white p-3.5 short:p-2">
+              <Panel as="section" className="mx-auto w-full max-w-2xl border-white p-3.5 short:p-2">
                 {roundOver ? (
                   <RoundSummary match={match} />
                 ) : (
                   <ScorePanel result={scoreHand(myPlayedCards)} />
                 )}
-              </section>
+              </Panel>
             )}
             <ChatIn gameId={gameId} />
 
             <section className="mx-auto mt-auto flex w-full max-w-5xl flex-col items-center gap-3 pb-4 short:gap-1.5 short:pb-1">
-              {actionError && (
-                <p role="alert" className="font-bold text-red-custom">
-                  {actionError}
-                </p>
-              )}
+              {actionError && <Alert>{actionError}</Alert>}
               {!hasPlayed ? (
                 <HandWithActions
                   match={view}
@@ -354,7 +352,7 @@ function FinishedBanner({ result, userId, onMenu }: FinishedBannerProps) {
           : 'Défaite'
   return (
     <main className="flex flex-1 flex-col items-center justify-center p-6 text-white">
-      <div className="panel flex flex-col items-center gap-3 border-white px-8 py-6 text-center">
+      <Panel className="flex flex-col items-center gap-3 border-white px-8 py-6 text-center">
         <h1 className="font-display text-5xl uppercase sm:text-6xl">{title}</h1>
         <p className="text-white/80">{FINISH_REASONS[result.reason]}</p>
         {myScore !== undefined && otherScore !== undefined && (
@@ -365,7 +363,7 @@ function FinishedBanner({ result, userId, onMenu }: FinishedBannerProps) {
         <Button variant="alternative" size="big" onClick={onMenu} autoFocus>
           Retour au menu
         </Button>
-      </div>
+      </Panel>
     </main>
   )
 }

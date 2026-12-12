@@ -5,7 +5,6 @@ import AvatarMenu from '@components/avatar-menu'
 import { MenuIcon } from 'lucide-react'
 import { Menu } from '@base-ui/react/menu'
 import { cx } from 'class-variance-authority'
-import { useUserStore } from '@stores/auth-store'
 
 interface HeaderProps {
   isLogin: string
@@ -22,13 +21,6 @@ const Header = ({ isLogin, user, className }: HeaderProps) => {
   const isUserHomePage = pathname === '/user-home'
   const isAuthFormPage = pathname === '/login' || pathname === '/signup'
   const isGuestRulesPage = isRulesPage && !(isLogin === 'connected' && user)
-  const logout = useUserStore((state) => state.logout)
-
-  const onLogout = () => {
-    navigate('/', { flushSync: true })
-    logout()
-    return
-  }
 
   return (
     <header
@@ -105,35 +97,7 @@ const Header = ({ isLogin, user, className }: HeaderProps) => {
             </Menu.Positioner>
           </Menu.Portal>
         </Menu.Root>
-        {isLogin === 'connected' && user ? (
-          <div className="flex gap-1 item-center justify-center">
-            {user.avatarUrl && (
-              <Menu.Root>
-                <Menu.Trigger className={''}>
-                  <img src={user.avatarUrl} alt="avatar" className="w-10 h-10 rounded-full" />
-                </Menu.Trigger>
-                <Menu.Portal>
-                  <Menu.Positioner
-                    className={'bg-dark-custom text-white text-xl uppercase'}
-                    sideOffset={8}
-                    align="start"
-                  >
-                    <Menu.Popup className={'p-5'}>
-                      <Menu.Item className={''}>
-                        <NavLink to="/account" className="hover:cursor-pointer hover:underline">
-                          profil
-                        </NavLink>
-                      </Menu.Item>
-                      <Menu.Item className={''} onClick={onLogout}>
-                          logout
-                      </Menu.Item>
-                    </Menu.Popup>
-                  </Menu.Positioner>
-                </Menu.Portal>
-              </Menu.Root>
-            )}
-          </div>
-        ) : null}
+        {isLogin === 'connected' && user ? <AvatarMenu user={user} /> : null}
       </div>
       {/*tablet, laptop*/}
 
