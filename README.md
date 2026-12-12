@@ -156,7 +156,7 @@ Each module must work fully during the evaluation, or it counts 0. Minimum 14 po
 | Web: real-time features with WebSockets | Major | 2 | socket.io: game moves and chat | Aissam |
 | Web: allow users to interact with other users | Major | 2 | in-game chat, profile, friends (search, request, accept/refuse, list, remove) | Alice (friends), Aissam (chat), Léo (profile) |
 | Web: ORM for the database | Minor | 1 | Lucid, integrated with AdonisJS | Alice (models), Léo |
-| Web: custom-made design system | Minor | 1 | TODO: at least 10 reusable components, color palette, typography, icons | TODO |
+| Web: custom-made design system | Minor | 1 | 12 reusable components in `components/ui`, color palette, typography, icons (see [Design system](#design-system)) | Alice (Figma mockups), Aissam (components) |
 | Accessibility: support for additional browsers | Minor | 1 | Chrome, Safari and Firefox. TODO: list browser-specific limitations | TODO |
 | User Management: standard user management | Major | 2 | profile page and update, avatar with a default one, friends with online status | Léo, Aissam, Alice |
 | User Management: 2FA | Minor | 1 | TOTP with QR code | Léo, Aissam |
@@ -220,12 +220,48 @@ For each module, explain below how it was implemented and why it was chosen.
 - How: every table has a Lucid model and a migration in `apps/backend/database/migrations`; relations (`hasMany`, `belongsTo`, many-to-many through `games_users`) are declared on the models.
 
 ### Custom-made design system
-- Why: TODO.
-- How: TODO: list the 10+ reusable components in `components/ui` after the refactor, with the color palette (`red-custom`, `blue-custom`, `yellow-custom`, `dark-custom`), typography (Inter, Bebas Neue, Cinzel) and icons (lucide-react).
+- Why: the same buttons, panels, dialogs and messages appeared on many pages and drifted apart. One set of components keeps the look of Aura consistent and makes each new page faster to build.
+- How: see [Design system](#design-system).
 
 ### Support for additional browsers
 - Why: players use different browsers; the game must work for all of them.
 - How: tested on Chrome, Firefox and Safari. TODO: browser-specific limitations, if any.
+
+## Design system
+
+Built from the Figma mockups, on Tailwind CSS 4 tokens (`src/index.css`) and Base UI for accessible behavior (focus, keyboard, ARIA).
+
+**Color palette**
+
+| Token | Value | Use |
+| --- | --- | --- |
+| `red-custom` | `oklch(72.5% 0.208 345.2)` | errors, opponent, badges |
+| `blue-custom` | `oklch(79.5% 0.126 224.3)` | the player, chat |
+| `yellow-custom` | `oklch(96.2% 0.208 108.9)` | titles, focus rings, highlights |
+| `dark-custom` | `oklch(0.1776 0 0)` | panels and backgrounds |
+
+**Typography**: Inter (`font-sans`, text), Bebas Neue (`font-display`, titles and buttons), Cinzel (`font-tarot`, card numerals and titles).
+
+**Icons**: lucide-react.
+
+**Components** (`apps/frontend/src/components/ui`)
+
+| Component | Role |
+| --- | --- |
+| `Button` | every button, with variants (`default`, `alternative`, `game`, `link`...) and sizes (`game`, `big`, `icon`...) |
+| `Input` | labelled form field with validation messages (TanStack Form) |
+| `Alert` | inline message, announced to screen readers; tones `error`, `error-contrast`, `error-on-color`, `info` |
+| `Avatar` | round user picture with initials fallback; sizes `sm` to `xl` |
+| `Badge` | small counter pill (unread chat messages) |
+| `Panel` | dark game panel (lobby, score, end of match) |
+| `Surface` | translucent block of the auth and account pages |
+| `Dialog` | modal with title, description and close button (Base UI) |
+| `OtpInput` | one box per character for 2FA codes, auto-submit (Base UI) |
+| `Switch` | on / off toggle (Base UI) |
+| `Separator` | divider between sections (Base UI) |
+| `Loading` | spinner with a status message |
+
+Shared styles live as classes in `src/index.css` (`@layer components`: `.panel`, `.surface`, `.menu-item`, `.text-link`...). An ESLint rule forbids className constants in TypeScript, so a style has one source.
 
 ## Individual Contributions
 
