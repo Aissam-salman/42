@@ -200,8 +200,8 @@ For each module, explain below how it was implemented and why it was chosen.
 - **How**: see [CI/CD](#cicd).
 
 ### Advanced 3D graphics (Major)
-- Why: TODO(tibras).
-- How: a Three.js scene behind the game (`components/arena`): ring, stands, crowd and dancers, and the players' characters. Characters are GLTF models animated with `AnimationMixer` and react to the game (combos trigger their animations). The crowd uses `InstancedMesh` to stay smooth, and the look comes from toon materials with outlines, a shader tweak (`onBeforeCompile`) and shadows. TODO(tibras): complete.
+- Why: Aura is an aura duel, so we wanted players to feel it: an arena with a crowd and animated characters that react to every combo turns a card game into a show.
+- How: a Three.js scene behind the game (`components/arena`): ring, stands, crowd and dancers, and the players' characters. Characters are GLTF models animated with `AnimationMixer` and react to the game (combos trigger their animations). The crowd uses `InstancedMesh` to stay smooth, and the look comes from toon materials with outlines, a shader tweak (`onBeforeCompile`) and shadows.
 
 ### Complete web-based game
 - Why: Aura is the heart of the project: an original 1v1 card game where players score with poker hands over 5 rounds.
