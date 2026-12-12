@@ -205,23 +205,6 @@ export class GamesUserSchema extends BaseModel {
   declare userId: number | null
 }
 
-export class MessageSchema extends BaseModel {
-  static $columns = ['content', 'createdAt', 'id', 'roomId', 'updatedAt', 'userId'] as const
-  $columns = MessageSchema.$columns
-  @column()
-  declare content: string
-  @column.dateTime({ autoCreate: true })
-  declare createdAt: DateTime | null
-  @column({ isPrimary: true })
-  declare id: number
-  @column()
-  declare roomId: number | null
-  @column.dateTime({ autoCreate: true, autoUpdate: true })
-  declare updatedAt: DateTime | null
-  @column()
-  declare userId: number | null
-}
-
 export class RateLimitSchema extends BaseModel {
   static $columns = ['expire', 'key', 'points'] as const
   $columns = RateLimitSchema.$columns
@@ -231,19 +214,6 @@ export class RateLimitSchema extends BaseModel {
   declare key: string
   @column()
   declare points: number
-}
-
-export class RoomSchema extends BaseModel {
-  static $columns = ['createdAt', 'gameId', 'id', 'updatedAt'] as const
-  $columns = RoomSchema.$columns
-  @column.dateTime({ autoCreate: true })
-  declare createdAt: DateTime | null
-  @column()
-  declare gameId: number | null
-  @column({ isPrimary: true })
-  declare id: number
-  @column.dateTime({ autoCreate: true, autoUpdate: true })
-  declare updatedAt: DateTime | null
 }
 
 export class UserSchema extends BaseModel {

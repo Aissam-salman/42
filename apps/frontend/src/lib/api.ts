@@ -81,7 +81,7 @@ export async function enableTwoFA(code: string) {
 
 export async function verifyTwoFA(code: string, tempToken: string) {
   return await client.api.auth.accessTokens
-    .verify2Fa({
+    .verifyTwoFa({
       body: {
         code,
       },

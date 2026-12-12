@@ -10,6 +10,7 @@ import { ScoreDrawer } from './score-drawer'
 import { ScorePanel } from './score-panel'
 import { useTurnTimer } from './use-turn-timer'
 import { Button } from '@components/ui/button'
+import { Panel } from '@components/ui/panel'
 
 /**
  * Un seul écran pour deux joueurs : on joue à tour de rôle, avec un écran « Prêt ? » entre les deux
@@ -67,13 +68,13 @@ export function MatchTable({ match, dispatch, onNewMatch }: MatchTableProps) {
 
       {/* ─── Le tapis : le calcul de la main posée, ou le bilan de la manche ─── */}
       {(screen === 'showingPlay' || screen === 'roundSummary') && (
-        <section className="panel mx-auto w-full max-w-2xl border-white p-3.5 short:p-2">
+        <Panel as="section" className="mx-auto w-full max-w-2xl border-white p-3.5 short:p-2">
           {screen === 'roundSummary' ? (
             <RoundSummary match={match} />
           ) : (
             <ScorePanel result={result} />
           )}
-        </section>
+        </Panel>
       )}
 
       {/* ─── En bas : la main du joueur actif, ou l'écran entre deux tours ─── */}
@@ -161,8 +162,8 @@ export function MatchTable({ match, dispatch, onNewMatch }: MatchTableProps) {
 /** Panneau centré entre deux tours : un titre, puis un texte ou un bouton. */
 function Announcement({ title, borderClass, titleClass = '', children }: AnnouncementProps) {
   return (
-    <div
-      className={`panel ${borderClass} flex flex-col items-center gap-2.5 px-7 py-4.5 text-center short:gap-1.5 short:px-4 short:py-2`}
+    <Panel
+      className={`${borderClass} flex flex-col items-center gap-2.5 px-7 py-4.5 text-center short:gap-1.5 short:px-4 short:py-2`}
     >
       <div
         className={`font-display text-3xl leading-none uppercase sm:text-4xl short:text-2xl ${titleClass}`}
@@ -170,6 +171,6 @@ function Announcement({ title, borderClass, titleClass = '', children }: Announc
         {title}
       </div>
       {children}
-    </div>
+    </Panel>
   )
 }

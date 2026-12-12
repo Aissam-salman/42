@@ -10,6 +10,7 @@ import {
 import type { GameHomeProps, HomeView, LobbyGame } from '@components/game/models'
 import { JoinForm } from './join-form'
 import { WaitingRoom } from './waiting-room'
+import { Alert } from '@components/ui/alert'
 
 /**
  * L'écran d'accueil du jeu : créer une partie (on reçoit un code à partager) ou en rejoindre une
@@ -109,11 +110,7 @@ export function GameHome({ onPlayLocal }: GameHomeProps) {
           {activeGame?.status === 'IN_PROGRESS' && (
             <p className="text-center text-white">Une partie en ligne est en cours pour toi.</p>
           )}
-          {error && (
-            <p role="alert" className="text-center font-bold text-white">
-              {error}
-            </p>
-          )}
+          {error && <Alert tone="error-on-color" className="text-center">{error}</Alert>}
           <button type="button" className="text-link" onClick={onPlayLocal}>
             Partie locale (deux joueurs, même écran)
           </button>

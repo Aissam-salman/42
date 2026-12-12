@@ -9,6 +9,7 @@ import Signup from '@/pages/auth/signup'
 import Rules from '@/pages/rules'
 import Profil from '@/pages/auth/profil/profil'
 import Cgu from '@/pages/cgu'
+import Privacy from '@/pages/privacy'
 import Contact from '@/pages/contact'
 import Security from '@/pages/auth/profil/security'
 import Friends from '@/pages/friends'
@@ -39,6 +40,10 @@ export const routes = [
       {
         path: '/cgu',
         element: <Cgu />,
+      },
+      {
+        path: '/privacy',
+        element: <Privacy />,
       },
       {
         path: '/contact',

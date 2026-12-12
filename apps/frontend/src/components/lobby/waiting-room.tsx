@@ -5,6 +5,9 @@ import { useUserStore } from '@stores/auth-store'
 import { Button } from '@components/ui/button'
 import { getGame, leaveGame, serverMessage, setReady, startGame } from '@components/game/games-api'
 import type { WaitingRoomProps } from '@components/game/models'
+import { Alert } from '@components/ui/alert'
+import { Panel } from '@components/ui/panel'
+import { Avatar } from '@components/ui/avatar'
 
 /**
  * La salle d'attente : le code à partager, les joueurs présents, « Prêt » pour l'invité et
@@ -88,7 +91,7 @@ export function WaitingRoom({ game: initialGame, onLeft }: WaitingRoomProps) {
   }
 
   return (
-    <section className="panel flex w-full max-w-md flex-col items-center gap-4 border-white p-5 text-white">
+    <Panel as="section" className="flex w-full max-w-md flex-col items-center gap-4 border-white p-5 text-white">
       {code ? (
         <>
           <p className="font-display text-2xl tracking-wide text-white/70 uppercase">
@@ -120,9 +123,11 @@ export function WaitingRoom({ game: initialGame, onLeft }: WaitingRoomProps) {
             key={player.id}
             className="flex items-center gap-3 border-l-4 border-primary bg-white/5 px-3 py-2"
           >
-            <span className="grid size-9 place-items-center rounded-full bg-white/15 font-bold">
-              {player.user?.initials}
-            </span>
+            <Avatar
+              size="sm"
+              name={player.user?.nickname ?? ''}
+              initials={player.user?.initials}
+            />
             <span className="font-display text-2xl uppercase">{player.user?.nickname}</span>
             <span className="ml-auto text-sm font-bold uppercase">
               {player.userId === game.hostId
@@ -148,11 +153,7 @@ export function WaitingRoom({ game: initialGame, onLeft }: WaitingRoomProps) {
               : 'Clique sur « Prêt » quand tu es prêt'}
       </p>
 
-      {error && (
-        <p role="alert" className="text-center font-bold text-red-custom">
-          {error}
-        </p>
-      )}
+      {error && <Alert className="text-center">{error}</Alert>}
 
       {isHost ? (
         <Button
@@ -177,6 +178,6 @@ export function WaitingRoom({ game: initialGame, onLeft }: WaitingRoomProps) {
       <Button variant="game" size="game" onClick={leave}>
         Quitter
       </Button>
-    </section>
+    </Panel>
   )
 }

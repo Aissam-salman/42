@@ -3,10 +3,12 @@ import { useForm } from '@tanstack/react-form'
 import { type SubmitEvent } from 'react'
 import { FieldInfo, Input } from '@components/ui/input'
 import { Button } from '@components/ui/button'
+import { Surface } from '@components/ui/surface'
 import { register } from '@lib/api'
 import { useUserStore } from '@stores/auth-store'
-import { NavLink, useNavigate } from 'react-router'
+import { useNavigate } from 'react-router'
 import { Link } from 'react-router'
+import LegalFooter from '@components/legal-footer'
 
 export interface createUser {
   nickname: string
@@ -91,7 +93,7 @@ const Signup = () => {
             C'est gratuit, test.
           </p>
         </div>
-        <section className="mb-5 flex flex-col justify-center items-center gap-3 stroke-1 rr p-3 xl:p-5 bg-white/20 md:w-1/2">
+        <Surface className="mb-5 flex flex-col items-center justify-center gap-3 md:w-1/2">
           <h2 className="text-xl uppercase text-yellow-custom self-start lg:text-3xl">
             S'inscrire
           </h2>
@@ -201,18 +203,9 @@ const Signup = () => {
               Connexion
             </Link>
           </div>
-        </section>
+        </Surface>
       </main>
-      <footer className="w-full">
-        <div className="flex items-center justify-center uppercase gap-6 text-white font-medium lg:text-xl 2xl:text-2xl">
-          <NavLink to="/cgu" className="hover:cursor-pointer hover:underline">
-            CGU
-          </NavLink>
-          <NavLink to="/rules" className="hover:cursor-pointer hover:underline">
-            Contact
-          </NavLink>
-        </div>
-      </footer>
+      <LegalFooter />
     </>
   )
 }
