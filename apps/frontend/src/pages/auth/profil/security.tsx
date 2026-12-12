@@ -60,7 +60,6 @@ const Security = () => {
     validators: {
       onSubmit: schemaZodUser,
       onSubmitAsync: async ({ value }) => {
-        console.log('form', value)
         const [res, error] = await updatePassword(value)
         if (error) {
           if (error.isValidationError()) {
@@ -122,7 +121,7 @@ const Security = () => {
 
   const handleOTP = async (value: string) => {
     if (user.isTwoFactorEnabled) {
-      const [res, err] = await disableTwoFA(value)
+      const [, err] = await disableTwoFA(value)
       if (err) {
         setIsEnable2fa('activate')
         setCode('')
@@ -130,16 +129,14 @@ const Security = () => {
         return
       }
       setIsEnable2fa('disable')
-      console.log(res.data.message)
     } else {
-      const [res, err] = await enableTwoFA(value)
+      const [, err] = await enableTwoFA(value)
       if (err) {
         setIsEnable2fa('disable')
         setCode('')
         setError2FA(err.message)
         return
       }
-      console.log(res.data.message)
       setIsEnable2fa('activate')
     }
     const [resa, error] = await getCurrentUserWithToken()

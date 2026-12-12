@@ -13,7 +13,8 @@ export function loadDancerModel(onLoad: (src: DancerSource) => void): void {
   const loader = new GLTFLoader()
   Promise.all([loader.loadAsync(MODEL_URL), loader.loadAsync(CLIPS_URL)])
     .then(([body, clips]) => onLoad({ scene: body.scene, animations: clips.animations }))
-    .catch((err) => console.warn('[arena] avatar non chargé, on garde la silhouette', err))
+    // Model failed to load: keep the silhouette, without noise in the console
+    .catch(() => {})
 }
 
 function cloneModel(scene: THREE.Object3D, color: number): THREE.Object3D {

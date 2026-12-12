@@ -121,7 +121,6 @@ const Profil = () => {
     }
     // TODO: call DELETE /account, then logout() to clear the stored token and redirect home
     setClassBtn('hidden')
-    console.log('nooooo delete in this appp')
     return
   }
 
