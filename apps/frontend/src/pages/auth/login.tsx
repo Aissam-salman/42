@@ -4,12 +4,13 @@ import { useState, type SubmitEvent } from 'react'
 import { Input } from '@components/ui/input'
 import { Button } from '@components/ui/button'
 import { useUserStore } from '@stores/auth-store'
-import { NavLink, useNavigate } from 'react-router'
+import { useNavigate } from 'react-router'
 import { signin, verifyTwoFA } from '@lib/api'
 import { Link } from 'react-router'
 import { Dialog } from '@components/ui/dialog'
 import { OtpInput } from '@components/ui/otp-input'
 import { Surface } from '@components/ui/surface'
+import LegalFooter from '@components/legal-footer'
 
 const OTP_LENGTH = 6
 export interface loginUser {
@@ -199,16 +200,7 @@ const Login = () => {
           </div>
         </Surface>
       </main>
-      <footer className="w-full">
-        <div className="flex items-center justify-center uppercase gap-6 text-white font-medium lg:text-xl 2xl:text-2xl">
-          <NavLink to="/cgu" className="hover:cursor-pointer hover:underline">
-            CGU
-          </NavLink>
-          <NavLink to="/rules" className="hover:cursor-pointer hover:underline">
-            Contact
-          </NavLink>
-        </div>
-      </footer>
+      <LegalFooter />
     </>
   )
 }

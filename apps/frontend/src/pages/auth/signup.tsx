@@ -6,8 +6,9 @@ import { Button } from '@components/ui/button'
 import { Surface } from '@components/ui/surface'
 import { register } from '@lib/api'
 import { useUserStore } from '@stores/auth-store'
-import { NavLink, useNavigate } from 'react-router'
+import { useNavigate } from 'react-router'
 import { Link } from 'react-router'
+import LegalFooter from '@components/legal-footer'
 
 export interface createUser {
   nickname: string
@@ -204,16 +205,7 @@ const Signup = () => {
           </div>
         </Surface>
       </main>
-      <footer className="w-full">
-        <div className="flex items-center justify-center uppercase gap-6 text-white font-medium lg:text-xl 2xl:text-2xl">
-          <NavLink to="/cgu" className="hover:cursor-pointer hover:underline">
-            CGU
-          </NavLink>
-          <NavLink to="/rules" className="hover:cursor-pointer hover:underline">
-            Contact
-          </NavLink>
-        </div>
-      </footer>
+      <LegalFooter />
     </>
   )
 }
