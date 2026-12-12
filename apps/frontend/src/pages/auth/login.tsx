@@ -1,13 +1,15 @@
 import { z } from 'zod'
 import { useForm } from '@tanstack/react-form'
-import { useId, useState, type SubmitEvent } from 'react'
+import { useState, type SubmitEvent } from 'react'
 import { Input } from '@components/ui/input'
 import { Button } from '@components/ui/button'
 import { useUserStore } from '@stores/auth-store'
 import { NavLink, useNavigate } from 'react-router'
 import { signin, verifyTwoFA } from '@lib/api'
 import { Link } from 'react-router'
-import { Dialog, OTPField } from '@base-ui/react'
+import { Dialog } from '@components/ui/dialog'
+import { OtpInput } from '@components/ui/otp-input'
+import { Surface } from '@components/ui/surface'
 
 const OTP_LENGTH = 6
 export interface loginUser {
@@ -26,8 +28,6 @@ const schemaZodUser = z.object({
 })
 
 const Login = () => {
-  const id = useId()
-  const descriptionId = `${id}-description`
   const loginStore = useUserStore((state) => state.login)
   const tempToken = useUserStore((state) => state.tempToken)
   const setTempToken = useUserStore((state) => state.setTempToken)
@@ -119,60 +119,23 @@ const Login = () => {
   return (
     <>
       <main className="background_home flex flex-1 flex-col gap-2 items-center p-3 xl:p-10 2xl:p-32 sm:flex-row sm:justify-center">
-        <Dialog.Root open={open} onOpenChange={handleCancel}>
-          <Dialog.Portal>
-            <Dialog.Backdrop
-              className={'fixed min-h-dvh inset-0 bg-dark-custom opacity-20 transition-opacity'}
-            />
-            <Dialog.Popup
-              className={
-                'box-border flex flex-col gap-4 fixed top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[24rem] max-w-[calc(100vw - 3rem)] -mt-8 p-4 border border-dark-custom bg-white shadow-blue-custom transition-transform transition-opacity'
-              }
-            >
-              <div className={''}>
-                <Dialog.Title className={'uppercase'}>Double authentification</Dialog.Title>
-                <Dialog.Description>
-                  Entre le code de ton application d'authentification
-                </Dialog.Description>
-                <div className={'flex flex-col items-start gap-1 w-full max-w-80'}>
-                  <label htmlFor={id} className={'text-sm leading-5 font-bold text-dark-custom'}>
-                    Verification code
-                  </label>
-                  <OTPField.Root
-                    id={id}
-                    length={OTP_LENGTH}
-                    aria-describedby={descriptionId}
-                    className={'flex gap-2 w-full'}
-                    autoSubmit={true}
-                    onValueComplete={handleOTP}
-                    onValueChange={setCode}
-                    value={code}
-                  >
-                    {Array.from({ length: OTP_LENGTH }, (_, index) => (
-                      <OTPField.Input
-                        key={index}
-                        className={
-                          'box-border border border-dark-custom m-0 p-0 w-10 h-10 rounded-none text-center bg-white text-dark-custom focus:outline-2 focus:-outline-offset-1'
-                        }
-                        aria-label={
-                          index === 0 ? undefined : `Character ${index + 1} of ${OTP_LENGTH}`
-                        }
-                      />
-                    ))}
-                  </OTPField.Root>
-                  <p id={descriptionId} className="m-0 text-sm leading-5 text-dark-custom">
-                    Entre le code 6 chiffres fournit par ton application d'authentification.
-                  </p>
-                  {error2FA ? <div className="text-red-500">{error2FA}</div> : null}
-                </div>
-              </div>
-              <div className={'self-end'}>
-                <Dialog.Close onClick={handleCancel}>Annuler</Dialog.Close>
-              </div>
-            </Dialog.Popup>
-          </Dialog.Portal>
-        </Dialog.Root>
-        <section className="mb-5 flex flex-col justify-center items-center gap-3 stroke-1 rr p-3 xl:p-5 bg-white/20 md:w-1/2">
+        <Dialog
+          open={open}
+          onOpenChange={handleCancel}
+          title="Double authentification"
+          description="Entre le code de ton application d'authentification"
+        >
+          <OtpInput
+            length={OTP_LENGTH}
+            value={code}
+            onValueChange={setCode}
+            onValueComplete={handleOTP}
+            label="Verification code"
+            hint="Entre le code 6 chiffres fournit par ton application d'authentification."
+            error={error2FA}
+          />
+        </Dialog>
+        <Surface className="mb-5 flex flex-col items-center justify-center gap-3 md:w-1/2">
           <h2 className="text-xl uppercase text-yellow-custom lg:text-3xl">Connexion</h2>
           <form onSubmit={onSubmit}>
             <div className="w-full max-w-md mb-2">
@@ -234,7 +197,7 @@ const Login = () => {
               S'inscrire
             </Link>
           </div>
-        </section>
+        </Surface>
       </main>
       <footer className="w-full">
         <div className="flex items-center justify-center uppercase gap-6 text-white font-medium lg:text-xl 2xl:text-2xl">
