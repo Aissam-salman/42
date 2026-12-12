@@ -8,7 +8,18 @@ import { BaseModel, column } from '@adonisjs/lucid/orm'
 import { DateTime } from 'luxon'
 
 export class AuthAccessTokenSchema extends BaseModel {
-  static $columns = ['abilities', 'createdAt', 'expiresAt', 'hash', 'id', 'lastUsedAt', 'name', 'tokenableId', 'type', 'updatedAt'] as const
+  static $columns = [
+    'abilities',
+    'createdAt',
+    'expiresAt',
+    'hash',
+    'id',
+    'lastUsedAt',
+    'name',
+    'tokenableId',
+    'type',
+    'updatedAt',
+  ] as const
   $columns = AuthAccessTokenSchema.$columns
   @column()
   declare abilities: string
@@ -33,7 +44,15 @@ export class AuthAccessTokenSchema extends BaseModel {
 }
 
 export class CardSchema extends BaseModel {
-  static $columns = ['createdAt', 'familyId', 'id', 'imageUrl', 'name', 'updatedAt', 'value'] as const
+  static $columns = [
+    'createdAt',
+    'familyId',
+    'id',
+    'imageUrl',
+    'name',
+    'updatedAt',
+    'value',
+  ] as const
   $columns = CardSchema.$columns
   @column.dateTime({ autoCreate: true })
   declare createdAt: DateTime | null
@@ -82,7 +101,24 @@ export class FriendSchema extends BaseModel {
 }
 
 export class GameSchema extends BaseModel {
-  static $columns = ['createdAt', 'currentTurnUserId', 'finishedAt', 'hostId', 'id', 'inviteCode', 'inviteExpiresAt', 'isPrivate', 'maxPlayers', 'minPlayers', 'seed', 'startedAt', 'stateVersion', 'status', 'updatedAt', 'winnerId'] as const
+  static $columns = [
+    'createdAt',
+    'currentTurnUserId',
+    'finishedAt',
+    'hostId',
+    'id',
+    'inviteCode',
+    'inviteExpiresAt',
+    'isPrivate',
+    'maxPlayers',
+    'minPlayers',
+    'seed',
+    'startedAt',
+    'stateVersion',
+    'status',
+    'updatedAt',
+    'winnerId',
+  ] as const
   $columns = GameSchema.$columns
   @column.dateTime({ autoCreate: true })
   declare createdAt: DateTime | null
@@ -134,7 +170,18 @@ export class GamesCardSchema extends BaseModel {
 }
 
 export class GamesUserSchema extends BaseModel {
-  static $columns = ['createdAt', 'disconnectedAt', 'gameId', 'id', 'playerStatus', 'score', 'turnOrder', 'updatedAt', 'userId'] as const
+  static $columns = [
+    'createdAt',
+    'disconnectedAt',
+    'gameId',
+    'id',
+    'playerStatus',
+    'result',
+    'score',
+    'turnOrder',
+    'updatedAt',
+    'userId',
+  ] as const
   $columns = GamesUserSchema.$columns
   @column.dateTime({ autoCreate: true })
   declare createdAt: DateTime
@@ -146,6 +193,8 @@ export class GamesUserSchema extends BaseModel {
   declare id: number
   @column()
   declare playerStatus: string
+  @column()
+  declare result: string | null
   @column()
   declare score: number | null
   @column()
@@ -198,7 +247,17 @@ export class RoomSchema extends BaseModel {
 }
 
 export class UserSchema extends BaseModel {
-  static $columns = ['avatarUrl', 'createdAt', 'email', 'id', 'isTwoFactorEnabled', 'nickname', 'password', 'twoFactorSecret', 'updatedAt'] as const
+  static $columns = [
+    'avatarUrl',
+    'createdAt',
+    'email',
+    'id',
+    'isTwoFactorEnabled',
+    'nickname',
+    'password',
+    'twoFactorSecret',
+    'updatedAt',
+  ] as const
   $columns = UserSchema.$columns
   @column()
   declare avatarUrl: string | null

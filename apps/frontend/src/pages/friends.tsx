@@ -56,7 +56,7 @@ function friendErrorMessage(status: number | undefined, fallback: string) {
 }
 
 async function fetchFriendLists(): Promise<
-  { friends: FriendUser[]; requests: IncomingRequest[] } | { error: string }
+  { friends: FriendUser[]; onlineIds: number[]; requests: IncomingRequest[] } | { error: string }
 > {
   const [friendsResponse, friendsError] = await getFriends()
 
@@ -78,6 +78,7 @@ async function fetchFriendLists(): Promise<
 
   return {
     friends: friendsResponse.data.friends,
+    onlineIds: friendsResponse.data.onlineIds,
     requests: rawRequests,
   }
 }
@@ -86,12 +87,14 @@ async function fetchFriendLists(): Promise<
 function FriendCard({
   person,
   pending,
+  online,
   disabled,
   onAccept,
   onRemove,
 }: {
   person: FriendUser
   pending: boolean
+  online?: boolean
   disabled: boolean
   onAccept?: () => void
   onRemove: () => void
@@ -103,17 +106,28 @@ function FriendCard({
     <article className="relative flex aspect-[148/141] w-full max-w-[296px] flex-col items-center rounded-xl bg-cyan-100/25 px-3 pt-3 shadow-[0_6px_16px_rgba(0,0,0,0.10)] sm:rounded-[20px] sm:px-4 sm:pt-4">
 
       {/* Avatar */}
-      <div className="grid size-32 shrink-0 place-items-center overflow-hidden rounded-full border border-dashed border-white/60 min-[420px]:size-24 sm:size-32 sm:border-2 lg:size-[172px]">
-        {person.avatarUrl ? (
-          <img
-            src={person.avatarUrl}
-            alt=""
-            className="size-full rounded-full object-cover"
+      <div className="relative shrink-0">
+        <div className="grid size-32 place-items-center overflow-hidden rounded-full border border-dashed border-white/60 min-[420px]:size-24 sm:size-32 sm:border-2 lg:size-[172px]">
+          {person.avatarUrl ? (
+            <img
+              src={person.avatarUrl}
+              alt=""
+              className="size-full rounded-full object-cover"
+            />
+          ) : (
+            <span className="text-xl font-semibold text-white min-[420px]:text-base sm:text-xl lg:text-2xl">
+              {initials}
+            </span>
+          )}
+        </div>
+        {!pending && (
+          <span
+            aria-label={online ? 'En ligne' : 'Hors ligne'}
+            title={online ? 'En ligne' : 'Hors ligne'}
+            className={`absolute right-1 bottom-1 size-4 rounded-full border-2 border-white sm:right-2 sm:bottom-2 sm:size-5 lg:right-3 lg:bottom-3 lg:size-6 ${
+              online ? 'bg-emerald-400' : 'bg-zinc-400'
+            }`}
           />
-        ) : (
-          <span className="text-xl font-semibold text-white min-[420px]:text-base sm:text-xl lg:text-2xl">
-            {initials}
-          </span>
         )}
       </div>
 
@@ -160,6 +174,7 @@ function FriendCard({
 }
 export default function Friends() {
   const [friends, setFriends] = useState<FriendUser[]>([])
+  const [onlineIds, setOnlineIds] = useState<Set<number>>(() => new Set())
   const [requests, setRequests] = useState<IncomingRequest[]>([])
   const [isLoading, setIsLoading] = useState(true)
   const [nickname, setNickname] = useState('')
@@ -175,6 +190,7 @@ export default function Friends() {
       setError(result.error)
     } else {
       setFriends(result.friends)
+      setOnlineIds(new Set(result.onlineIds))
       setRequests(result.requests)
     }
 
@@ -191,6 +207,7 @@ export default function Friends() {
         setError(result.error)
       } else {
         setFriends(result.friends)
+        setOnlineIds(new Set(result.onlineIds))
         setRequests(result.requests)
       }
 
@@ -373,6 +390,7 @@ export default function Friends() {
                 key={`friend-${person.id}`}
                 person={person}
                 pending={false}
+                online={onlineIds.has(person.id)}
                 disabled={busyAction === `remove-${person.id}`}
                 onRemove={() => void removeCard(person)}
               />

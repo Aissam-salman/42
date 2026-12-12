@@ -24,6 +24,10 @@ class Realtime {
     return this.io?.to(gameRoom(gameId))
   }
 
+  isOnline(userId: number): boolean {
+    return this.io?.sockets.adapter.rooms.has(userRoom(userId)) ?? false
+  }
+
   boot() {
     if (this.booted) {
       return
