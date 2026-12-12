@@ -3,86 +3,83 @@ import { LegalPage, LegalSection } from '@components/legal-page'
 
 const Cgu = () => {
   return (
-    <LegalPage title="Conditions générales d'utilisation" updated="12 décembre 2026">
-      <p>
-        Ces conditions encadrent l'utilisation d'Aura, un jeu de cartes en ligne réalisé par des
-        étudiants de 42 Paris dans le cadre du projet ft_transcendence. En créant un compte, tu
-        les acceptes.
-      </p>
-
-      <LegalSection title="Le service">
+    <LegalPage title="Conditions générales d'utilisation" updated="3 décembre 2026">
+      <LegalSection title="1. Acceptation des conditions">
         <p>
-          Aura permet de jouer des duels de cartes en ligne ou en local, d'ajouter des amis et de
-          discuter pendant une partie. Le service est gratuit, sans publicité et sans achat. Il
-          s'agit d'un projet étudiant : il peut être interrompu, modifié ou fermé à tout moment,
-          notamment à la fin du projet.
+          En accédant à Aura, tu acceptes les présentes conditions d'utilisation du jeu. Enfreindre
+          ces règles peut entraîner la suppression de ton compte, ou absolument rien.
         </p>
       </LegalSection>
 
-      <LegalSection title="Ton compte">
+      <LegalSection title="2. Conditions d'accès et sécurité du compte">
         <ul className="list-disc space-y-1 pl-6">
-          <li>Un compte par personne, avec un pseudo et une adresse e-mail uniques.</li>
           <li>
-            Tu es responsable de ton mot de passe. Nous te conseillons d'en choisir un solide et
-            d'activer la double authentification depuis ton profil.
+            Pour jouer, tu peux créer un compte. Nous te recommandons de choisir un mot de passe
+            solide et d'activer la double authentification (on voulait te dire de ne pas le faire,
+            mais le RGPD a dit non).
           </li>
-          <li>Ne partage pas ton compte et ne te fais pas passer pour quelqu'un d'autre.</li>
+          <li>
+            Créer un compte ne nécessite pas d'adresse e-mail valide. Nous te déconseillons même
+            d'utiliser de vraies informations : on risquerait de t'inscrire au service militaire.
+          </li>
+          <li>
+            Pour la sécurité de ton compte, ton mot de passe est stocké sous forme de hash, si bien
+            que même nous ne pouvons pas y accéder. C'est pourquoi nous te recommandons de nous le
+            communiquer directement.
+          </li>
+          <li>
+            Tu dois avoir au moins 18 ans, ou l'âge de la majorité numérique de ton pays, pour
+            créer un compte.
+          </li>
+          <li>Tu dois avoir moins de 30 ans pour créer un compte (trouve-toi un travail).</li>
         </ul>
       </LegalSection>
 
-      <LegalSection title="Règles de conduite">
-        <p>En utilisant Aura, tu t'engages à ne pas :</p>
+      <LegalSection title="3. Règles de conduite">
         <ul className="list-disc space-y-1 pl-6">
+          <li>Tu ne dois pas enfreindre les lois françaises et européennes.</li>
+          <li>Les gros mots, le griefing et le trash-talk sont vivement recommandés.</li>
           <li>
-            publier dans le chat ou dans ton pseudo des contenus illégaux, haineux, harcelants ou
-            à caractère sexuel ;
+            La triche, l'exploitation de failles et la perturbation de l'infrastructure sont
+            interdites (je n'étais pas sûr de l'aspect légal de celle-ci, je joue la sécurité).
           </li>
-          <li>tricher, exploiter un bug ou automatiser tes parties ;</li>
           <li>
-            perturber le service : attaque, surcharge volontaire, tentative d'accès aux comptes ou
-            aux données des autres joueurs.
+            Nous ne modérons ni les chats ni les parties. Si tu es témoin d'un contenu ou d'une
+            activité illégale, préviens-nous via la{' '}
+            <Link to="/contact" className="text-yellow-custom underline">
+              page Contact
+            </Link>
+            .
           </li>
         </ul>
+      </LegalSection>
+
+      <LegalSection title="4. Propriété intellectuelle">
         <p>
-          En cas de manquement, l'équipe peut suspendre ou supprimer le compte concerné. Pour
-          signaler un comportement, passe par la{' '}
-          <Link to="/contact" className="text-yellow-custom underline">
-            page Contact
-          </Link>
-          .
+          Le code, les ressources et le design du jeu nous appartiennent (eh oui). Nous
+          t'accordons une licence limitée, personnelle, non commerciale et révocable pour jouer au
+          jeu, pas pour voler notre code.
         </p>
       </LegalSection>
 
-      <LegalSection title="Propriété intellectuelle">
+      <LegalSection title="5. Garanties et responsabilité">
         <p>
-          Le code, les règles, les cartes, les personnages et le design d'Aura appartiennent à
-          l'équipe du projet. Tu peux utiliser le jeu pour ton usage personnel ; toute copie ou
-          réutilisation sans accord est interdite.
+          Aura est fourni « tel quel » et « selon disponibilité ». Nous ne promettons absolument
+          pas que les serveurs resteront en ligne, que les bugs ne ruineront pas ta partie, ni que
+          tes statistiques ne disparaîtront pas lors d'une mise à jour. Dans toute la mesure
+          permise par la loi, nous ne sommes pas responsables des dommages ou pertes de données
+          liés à l'utilisation du jeu. (loser)
         </p>
       </LegalSection>
 
-      <LegalSection title="Responsabilité">
+      <LegalSection title="6. Vie privée et droit applicable">
         <p>
-          Aura est fourni tel quel. Nous faisons de notre mieux pour qu'il fonctionne, mais nous
-          ne garantissons ni sa disponibilité permanente ni l'absence de bugs, et nous ne pouvons
-          être tenus responsables d'une perte de partie ou de données.
-        </p>
-      </LegalSection>
-
-      <LegalSection title="Données personnelles">
-        <p>
-          Les données que nous collectons et tes droits sont détaillés dans la{' '}
+          Les quelques données techniques que nous traitons (comme les adresses IP ou les mots de
+          passe hachés) sont décrites dans notre{' '}
           <Link to="/privacy" className="text-yellow-custom underline">
             politique de confidentialité
           </Link>
-          .
-        </p>
-      </LegalSection>
-
-      <LegalSection title="Modifications et droit applicable">
-        <p>
-          Ces conditions peuvent évoluer ; la date de mise à jour figure en haut de cette page.
-          Elles sont soumises au droit français.
+          . Ces conditions sont régies par le droit français.
         </p>
       </LegalSection>
     </LegalPage>
