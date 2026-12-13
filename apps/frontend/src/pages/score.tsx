@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react'
 import { getUserStats } from '@lib/api'
 import { assetUrl } from '@lib/client'
+import { useUserStore } from '@stores/auth-store'
 
 type StatsData = NonNullable<Awaited<ReturnType<typeof getUserStats>>[0]>['data']
 type MatchResult = StatsData['history'][number]['result']
@@ -23,6 +24,7 @@ function formatDate(iso: string | null): string {
 }
 
 const Score = () => {
+  const user = useUserStore((state) => state.user)
   const [stats, setStats] = useState<StatsData | null>(null)
   const [error, setError] = useState('')
 
@@ -42,8 +44,10 @@ const Score = () => {
   }, [])
 
   return (
-    <main className="relative isolate flex flex-1 flex-col items-center gap-6 overflow-hidden p-6">
-      <div aria-hidden="true" className="background_split" />
+    <main className="relative isolate flex flex-1 flex-col items-center gap-6 overflow-y-auto p-6">
+      <div aria-hidden="true" className="pointer-events-none absolute inset-0 -z-10 overflow-hidden">
+        <div className="background_split" />
+      </div>
 
       <h1 className="text-center text-6xl text-white uppercase shadow_custom sm:text-8xl">
         Score
@@ -131,6 +135,69 @@ const Score = () => {
                         >
                           {style.label}
                         </span>
+                      </li>
+                    )
+                  })}
+                </ul>
+              )}
+            </div>
+
+            <div className="flex flex-col gap-3">
+              <h2 className="text-2xl tracking-wide text-yellow-custom uppercase">Classement</h2>
+
+              {stats.leaderboard.length === 0 ? (
+                <p className="py-4 text-center text-white/70">
+                  Aucun joueur classé pour le moment.
+                </p>
+              ) : (
+                <ul className="flex flex-col gap-2" aria-label="Classement">
+                  {stats.leaderboard.map((entry, index) => {
+                    const isSelf = entry.id === user?.id
+                    const hasGap = index > 0 && entry.rank > stats.leaderboard[index - 1].rank + 1
+                    return (
+                      <li key={entry.id} className="flex flex-col gap-2">
+                        {hasGap && (
+                          <span
+                            aria-hidden="true"
+                            className="text-center text-sm tracking-widest text-white/40"
+                          >
+                            ···
+                          </span>
+                        )}
+                        <div
+                          className={`flex items-center gap-3 border-l-4 px-4 py-3 ${
+                            isSelf
+                              ? 'border-yellow-custom bg-yellow-custom/15'
+                              : 'border-white/30 bg-white/5'
+                          }`}
+                        >
+                          <span className="w-8 shrink-0 font-display text-2xl text-yellow-custom tabular-nums">
+                            #{entry.rank}
+                          </span>
+                          {entry.avatarUrl ? (
+                            <img
+                              src={assetUrl(entry.avatarUrl)}
+                              alt=""
+                              className="size-10 shrink-0 rounded-full object-cover"
+                            />
+                          ) : (
+                            <span className="grid size-10 shrink-0 place-items-center rounded-full bg-white/15 font-bold uppercase">
+                              {entry.initials}
+                            </span>
+                          )}
+                          <div className="min-w-0 flex-1">
+                            <p className="truncate font-display text-2xl leading-tight uppercase">
+                              {entry.nickname}
+                              {isSelf ? ' (Vous)' : ''}
+                            </p>
+                            <p className="text-xs text-white/60">
+                              {entry.matches} {entry.matches > 1 ? 'parties' : 'partie'}
+                            </p>
+                          </div>
+                          <span className="shrink-0 font-display text-2xl tracking-wide text-yellow-custom uppercase tabular-nums">
+                            {entry.wins} {entry.wins > 1 ? 'victoires' : 'victoire'}
+                          </span>
+                        </div>
                       </li>
                     )
                   })}
