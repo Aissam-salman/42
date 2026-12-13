@@ -1,7 +1,10 @@
 import { useEffect, useState } from 'react'
+import { Check, Trophy } from 'lucide-react'
 import { getUserStats } from '@lib/api'
 import { assetUrl } from '@lib/client'
 import { useUserStore } from '@stores/auth-store'
+
+const MATCH_ACHIEVEMENTS = [1, 10, 50] as const
 
 type StatsData = NonNullable<Awaited<ReturnType<typeof getUserStats>>[0]>['data']
 type MatchResult = StatsData['history'][number]['result']
@@ -88,6 +91,32 @@ const Score = () => {
                 <p className="font-display text-lg tracking-wide text-white/70 uppercase">
                   Égalités
                 </p>
+              </div>
+            </div>
+
+            <div className="flex flex-col gap-3">
+              <h2 className="text-2xl tracking-wide text-yellow-custom uppercase">Succès</h2>
+              <div className="grid grid-cols-3 gap-3">
+                {MATCH_ACHIEVEMENTS.map((target) => {
+                  const done = stats.matches >= target
+                  const progress = Math.min(stats.matches, target)
+                  return (
+                    <div
+                      key={target}
+                      className={`flex flex-col items-center gap-1 rounded-lg border-2 p-3 text-center ${
+                        done
+                          ? 'border-yellow-custom bg-yellow-custom/15 text-yellow-custom'
+                          : 'border-white/15 bg-white/5 text-white/60'
+                      }`}
+                    >
+                      {done ? <Check className="size-5" /> : <Trophy className="size-5" />}
+                      <p className="font-display text-2xl leading-none tabular-nums">
+                        {done ? 'Validé' : `${progress} / ${target}`}
+                      </p>
+                      <p className="text-xs uppercase">{target} parties</p>
+                    </div>
+                  )
+                })}
               </div>
             </div>
 
