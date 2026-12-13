@@ -20,9 +20,9 @@ export default class ProfileController {
 
   /**
    * @stats
-   * @summary Get the current user's match stats and recent match history
-   * @description Returns total matches, wins, losses, draws, and the 3 most recent finished matches (newest first). Nullable: history[].startedAt, history[].finishedAt, history[].opponent.
-   * @responseBody 200 - {"data":{"matches":10,"wins":6,"losses":3,"draws":1,"history":[{"gameId":42,"startedAt":"2026-11-22T10:05:00.000Z","finishedAt":"2026-11-22T10:15:00.000Z","result":"WIN","opponent":{"id":2,"nickname":"trinity","initials":"TR","avatarUrl":"/uploads/avatars/default-avatar.png"}}]}}
+   * @summary Get the current user's match stats, recent history, and global leaderboard
+   * @description Returns total matches, wins, losses, draws, the 3 most recent finished matches (newest first), and the global top 3 leaderboard by wins (plus the current user if ranked outside top 3). Nullable: history[].startedAt, history[].finishedAt, history[].opponent.
+   * @responseBody 200 - {"data":{"matches":10,"wins":6,"losses":3,"draws":1,"history":[{"gameId":42,"startedAt":"2026-11-22T10:05:00.000Z","finishedAt":"2026-11-22T10:15:00.000Z","result":"WIN","opponent":{"id":2,"nickname":"trinity","initials":"TR","avatarUrl":"/uploads/avatars/default-avatar.png"}}],"leaderboard":[{"rank":1,"id":1,"nickname":"neo42","initials":"NE","avatarUrl":"/uploads/avatars/default-avatar.png","matches":10,"wins":6,"losses":3,"draws":1}]}}
    */
   async stats({ auth, serialize }: HttpContext) {
     return serialize(await getUserStats(auth.getUserOrFail().id))
