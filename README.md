@@ -64,7 +64,7 @@ Backend on `:3333`, frontend on `:5173`. See [Developer documentation](#develope
 | --- | --- | --- | --- |
 | Alice | althorel | Product Owner, Project Manager, Developer | backlog and user stories on Miro, weekly meetings, module decisions, Figma mockups, friends system |
 | Aissam | alamjada | Tech Lead, Developer | base architecture, Docker and CI/CD, frontend authentication, 2FA, WebSockets and chat, PR merges and conflict resolution, documentation |
-| Léo | lclement | Developer (backend) | authentication and account backend, lobby and game lifecycle API, legal pages |
+| Leo | lclement | Developer (backend) | authentication and account backend, lobby and game lifecycle API, legal pages |
 | Tim | tibras | Developer (game) | game design and rules, game engine, card design, game interface, 3D arena and animated characters |
 
 ## Project Management
@@ -133,17 +133,17 @@ erDiagram
 
 | Feature | Description | Member(s) |
 | --- | --- | --- |
-| Sign up / log in | email + password, hashed passwords, token auth, frontend and backend validation | Léo (backend), Aissam (frontend) |
-| 2FA | TOTP setup with QR code, enable/disable, code check at login | Léo (backend), Aissam (frontend, login flow) |
-| Profile | avatar upload, nickname and password change, account deletion | Léo (backend), Aissam (frontend) |
-| Lobby | create a private game, join by code or link, waiting room, matchmaking | Léo (backend), Tim (frontend) |
-| Online match | server-authoritative game over socket.io, timer, reconnection, forfeit | Aissam (WebSocket game), Léo (lifecycle API), Tim (interface) |
+| Sign up / log in | email + password, hashed passwords, token auth, frontend and backend validation | Leo (backend), Aissam (frontend) |
+| 2FA | TOTP setup with QR code, enable/disable, code check at login | Leo (backend), Aissam (frontend, login flow) |
+| Profile | avatar upload, nickname and password change, account deletion | Leo (backend), Aissam (frontend) |
+| Lobby | create a private game, join by code or link, waiting room, matchmaking | Leo (backend), Tim (frontend) |
+| Online match | server-authoritative game over socket.io, timer, reconnection, forfeit | Aissam (WebSocket game), Leo (lifecycle API), Tim (interface) |
 | Local match | two players on one screen | Tim |
 | Game engine | deck, seeded shuffle, hand detection, scoring | Tim |
-| Friends | search by nickname, send/accept/refuse requests, list, remove, online status | Alice, Léo (online status) |
+| Friends | search by nickname, send/accept/refuse requests, list, remove, online status | Alice, Leo (online status) |
 | In-game chat | real-time messages between the two players, unread badge, 1000 chars max | Aissam |
 | 3D arena | Three.js arena with crowd and dancers | Tim |
-| Legal pages | Terms of Service (`/cgu`), Privacy Policy (`/privacy`) and Contact (`/contact`), linked from the footer of every public page | Léo (texts), Aissam (pages) |
+| Legal pages | Terms of Service (`/cgu`), Privacy Policy (`/privacy`) and Contact (`/contact`), linked from the footer of every public page | Leo (texts), Aissam (pages) |
 | CI/CD | lint, typecheck, build on each PR; automatic deploy on `prod` | Aissam |
 
 ## Modules
@@ -154,14 +154,14 @@ Each module must work fully during the evaluation, or it counts 0. Minimum 14 po
 | --- | --- | --- | --- | --- |
 | Web: framework for frontend and backend | Major | 2 | React (frontend) + AdonisJS (backend) | Aissam (setup), all |
 | Web: real-time features with WebSockets | Major | 2 | socket.io: game moves and chat | Aissam |
-| Web: allow users to interact with other users | Major | 2 | in-game chat, profile, friends (search, request, accept/refuse, list, remove) | Alice (friends), Aissam (chat), Léo (profile) |
-| Web: ORM for the database | Minor | 1 | Lucid, integrated with AdonisJS | Alice (models), Léo |
+| Web: allow users to interact with other users | Major | 2 | in-game chat, profile, friends (search, request, accept/refuse, list, remove) | Alice (friends), Aissam (chat), Leo (profile) |
+| Web: ORM for the database | Minor | 1 | Lucid, integrated with AdonisJS | Alice (models), Leo |
 | Web: custom-made design system | Minor | 1 | 12 reusable components in `components/ui`, color palette, typography, icons (see [Design system](#design-system)) | Alice (Figma mockups), Aissam (components) |
 | Accessibility: support for additional browsers | Minor | 1 | Chrome, Safari and Firefox. TODO: list browser-specific limitations | TODO |
-| User Management: standard user management | Major | 2 | profile page and update, avatar with a default one, friends with online status | Léo, Aissam, Alice |
-| User Management: 2FA | Minor | 1 | TOTP with QR code | Léo, Aissam |
+| User Management: standard user management | Major | 2 | profile page and update, avatar with a default one, friends with online status | Leo, Aissam, Alice |
+| User Management: 2FA | Minor | 1 | TOTP with QR code | Leo, Aissam |
 | Gaming: complete web-based game | Major | 2 | Aura, 1v1 card game with clear rules and win condition | Tim |
-| Gaming: remote players | Major | 2 | two computers, server-authoritative match, reconnection | Aissam, Léo, Tim |
+| Gaming: remote players | Major | 2 | two computers, server-authoritative match, reconnection | Aissam, Leo, Tim |
 | Gaming: advanced 3D graphics | Major | 2 | Three.js arena: animated characters reacting to the game, instanced crowd, toon shading with outlines, shadows | Tim |
 | Module of choice: CI/CD | Major | 2 | GitHub Actions + automatic deploy (justification below) | Aissam |
 | **Total** | | **20** | | |
@@ -283,14 +283,17 @@ Shared styles live as classes in `src/index.css` (`@layer components`: `.panel`,
 - 3D arena (Three.js): scene, ring, crowd and dancers, animated characters reacting to the game.
 - Challenges: TODO(tibras): to be written by Tim. Example of what is expected: "keeping the 3D scene smooth with a large crowd; I used ... ".
 
-### Léo (lclement)
+### Leo (lclement)
 - Authentication backend: sign up and log in, nickname instead of full name, password change, 2FA register and login.
 - Profile backend: profile update, default avatar.
 - Lobby API: core lobby endpoints, concurrency-safe matchmaking and invite-code join, `games` table changes for lobby, games and turns.
 - Game lifecycle API: ready, start, reconnect and forfeit endpoints, with Swagger (JSDoc) annotations.
 - Users: win/loss/draw stats, online status.
 - Legal content: Terms of Service and Privacy Policy, Terms of Service page (`/cgu`).
-- Challenges: TODO(lclement): to be written by Léo. Example of what is expected: "two players joining the same game at the same time could exceed its capacity; I made joins concurrency-safe by ...".
+- Challenges:
+    - (2FA) Prevent users full access before completing TOTP verification.
+    - Lobby concurrency, prevent race conditions.
+    - Handle disconnects cases, reconnection, forfeit.
 
 ### Aissam (alamjada)
 - Base architecture: monorepo setup (AdonisJS + React), Docker and Docker Compose (dev and prod), Caddy, Makefile.
@@ -325,7 +328,10 @@ Shared styles live as classes in `src/index.css` (`@layer components`: `.panel`,
 - Design: using AI as a support tool to explore ideas, improve workflows and translate Figma mockups into frontend components.
 - Development: leveraging AI to understand unfamiliar technologies, explore implementation approaches, debug issues and accelerate frontend/backend development.
 
-**Léo (lclement)**: TODO(lclement).
+**Leo (lclement)**: Gemini
+- Documentation : write JSDoc route annotations
+- Codebase exploration : understanding code implementations to integrate new features
+- Review : check possible concurrency and missed edge cases
 
 **Tim (tibras)**: TODO(tibras).
 
