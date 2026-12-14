@@ -270,7 +270,10 @@ Shared styles live as classes in `src/index.css` (`@layer components`: `.panel`,
 - Design: Figma mockups of the whole project.
 - Database: first version of all models and migrations.
 - Friends system, backend and frontend: migration, validator, transformers, controller, API routes and pages.
-- Challenges: TODO(althorel): to be written by Alice. Example of what is expected: "keeping the backlog in line with what was really built; we ... ".
+- Challenges: 
+    - Keeping the backlog aligned with what was actually implemented, adapting priorities and user stories as technical constraints and team progress evolved.
+    - Understanding the different parts of the project, particularly database structure, backend logic and frontend integration, while learning new technologies along the way.
+    - Making architectural and scope decisions as a team, ensuring that the features selected were realistic within the available time.
 
 ### Tim (tibras)
 - Game design: the concept of Aura, its rules and the rules page.
@@ -317,7 +320,10 @@ Shared styles live as classes in `src/index.css` (`@layer components`: `.panel`,
 - Long, repetitive tasks: refactors across many files (e.g. one way to style buttons and panels), adding tests.
 - Review: testing some features and looking for security flaws.
 
-**Alice (althorel)**: TODO(althorel).
+**Alice (althorel)**: ChatGPT
+- Product management: keeping the backlog, user stories and priorities aligned with the actual development, using AI to help structure requirements and clarify technical decisions.
+- Design: using AI as a support tool to explore ideas, improve workflows and translate Figma mockups into frontend components.
+- Development: leveraging AI to understand unfamiliar technologies, explore implementation approaches, debug issues and accelerate frontend/backend development.
 
 **Léo (lclement)**: TODO(lclement).
 
