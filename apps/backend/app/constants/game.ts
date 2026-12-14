@@ -19,6 +19,14 @@ export const PLAYER_STATUS = {
 
 export type PlayerStatus = (typeof PLAYER_STATUS)[keyof typeof PLAYER_STATUS]
 
+export const PLAYER_RESULT = {
+  WIN: 'WIN',
+  LOSS: 'LOSS',
+  DRAW: 'DRAW',
+} as const
+
+export type PlayerResult = (typeof PLAYER_RESULT)[keyof typeof PLAYER_RESULT]
+
 export const LOBBY_LIMITS = {
   MIN_PLAYERS: 2,
   MAX_PLAYERS: 4,
