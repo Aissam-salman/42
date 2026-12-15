@@ -1,7 +1,9 @@
 import type { Data } from '@api-starter-kit/backend/data'
-import { Link, NavLink, useNavigate } from 'react-router'
+import { Link, NavLink, useLocation, useNavigate } from 'react-router'
 import { Button } from '@components/ui/button'
 import AvatarMenu from '@components/avatar-menu'
+import { useLogout } from '@lib/use-logout'
+import { Avatar } from '@components/ui/avatar'
 import { Logo } from '@components/ui/logo'
 import { MenuIcon } from 'lucide-react'
 import { Menu } from '@base-ui/react/menu'
@@ -24,6 +26,8 @@ const GUEST_LINKS = [{ to: '/rules', label: 'Regles du jeu' }]
 
 const Header = ({ isLogin, user, className }: HeaderProps) => {
   const navigate = useNavigate()
+  const { pathname } = useLocation()
+  const onLogout = useLogout()
   const isConnected = isLogin === 'connected' && user !== null
 
   // Nav links, shared by the mobile menu and the desktop bar
@@ -40,53 +44,65 @@ const Header = ({ isLogin, user, className }: HeaderProps) => {
       <Link to="/" aria-label="Aura, accueil" className="-my-4">
         <Logo />
       </Link>
-      {/*mobile*/}
-      <div className="sm:hidden flex gap-6">
-        <Menu.Root>
-          <Menu.Trigger className={''}>
-            <MenuIcon className="text-yellow-custom" />
-          </Menu.Trigger>
-          <Menu.Portal>
-            <Menu.Positioner
-              className={'bg-dark-custom text-white text-xl uppercase'}
-              sideOffset={8}
-              align="start"
-            >
-              <Menu.Popup className={'p-5 text-left'}>
-                {links.map((link) => (
-                  <Menu.Item key={link.to}>
-                    <NavLink
-                      to={link.to}
-                      className={({ isActive }) =>
-                        isActive
-                          ? 'text-yellow-custom underline underline-offset-4'
-                          : 'hover:underline'
-                      }
-                    >
-                      {link.label}
-                    </NavLink>
+      {/* Phone: one burger menu with the links, then the account (or login / signup) */}
+      <Menu.Root>
+        <Menu.Trigger
+          aria-label="Menu"
+          className="grid size-10 cursor-pointer place-items-center rounded-md outline-none focus-visible:ring-2 focus-visible:ring-yellow-custom data-popup-open:ring-2 data-popup-open:ring-yellow-custom sm:hidden"
+        >
+          <MenuIcon className="text-yellow-custom" />
+        </Menu.Trigger>
+        <Menu.Portal>
+          <Menu.Positioner sideOffset={10} align="end" className="z-50">
+            <Menu.Popup className="min-w-60 border-2 border-yellow-custom bg-dark-custom py-2 text-white shadow-[6px_6px_0_#000] outline-none">
+              {isConnected && (
+                <div className="flex items-center gap-3 border-b border-white/15 px-4 pb-3 pt-1">
+                  <Avatar src={user.avatarUrl} name={user.nickname} />
+                  <span className="truncate font-bold">{user.nickname}</span>
+                </div>
+              )}
+              {links.map((link) => (
+                <Menu.Item
+                  key={link.to}
+                  className={cx('menu-item', pathname === link.to && 'text-yellow-custom')}
+                  onClick={() => navigate(link.to)}
+                >
+                  {link.label}
+                </Menu.Item>
+              ))}
+              <div className="my-1 border-t border-white/15" />
+              {isConnected ? (
+                <>
+                  <Menu.Item
+                    className={cx(
+                      'menu-item',
+                      pathname.startsWith('/account') && 'text-yellow-custom'
+                    )}
+                    onClick={() => navigate('/account')}
+                  >
+                    Mon compte
                   </Menu.Item>
-                ))}
-                {isConnected ? null : (
-                  <>
-                    <Menu.Item>
-                      <NavLink to="/login" className="hover:cursor-pointer hover:underline">
-                        Connexion
-                      </NavLink>
-                    </Menu.Item>
-                    <Menu.Item className={'mt-2'}>
-                      <Button className="uppercase text-xl" onClick={() => navigate('/signup')}>
-                        S'inscrire
-                      </Button>
-                    </Menu.Item>
-                  </>
-                )}
-              </Menu.Popup>
-            </Menu.Positioner>
-          </Menu.Portal>
-        </Menu.Root>
-        {isConnected && <AvatarMenu user={user} />}
-      </div>
+                  <Menu.Item className="menu-item" onClick={onLogout}>
+                    Déconnexion
+                  </Menu.Item>
+                </>
+              ) : (
+                <>
+                  <Menu.Item className="menu-item" onClick={() => navigate('/login')}>
+                    Connexion
+                  </Menu.Item>
+                  <Menu.Item
+                    className="menu-item text-yellow-custom"
+                    onClick={() => navigate('/signup')}
+                  >
+                    S'inscrire
+                  </Menu.Item>
+                </>
+              )}
+            </Menu.Popup>
+          </Menu.Positioner>
+        </Menu.Portal>
+      </Menu.Root>
       {/*tablet, laptop*/}
 
       <div className="hidden sm:flex sm:items-center sm:gap-4">
