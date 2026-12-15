@@ -189,6 +189,18 @@
 }
 
 @layer base {
+  /* Big screens: everything is in rem, so a bigger root size scales the whole site instead of
+     leaving it lost in the middle. Media queries still use the 16px default. */
+  @media (min-width: 120rem) {
+    html {
+      font-size: 17px;
+    }
+  }
+  @media (min-width: 150rem) {
+    html {
+      font-size: 18px;
+    }
+  }
   h1,
   h2,
   h3 {

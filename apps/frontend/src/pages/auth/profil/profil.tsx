@@ -125,14 +125,14 @@ const Profil = () => {
 
   return (
     <div className="flex flex-col gap-8">
-      <section className="flex flex-col items-center gap-6 md:flex-row md:items-start md:gap-10">
+      <section className="flex flex-col items-center gap-6 sm:flex-row sm:items-center sm:gap-8">
         <div className="flex flex-col items-center gap-2">
           {user.avatarUrl && (
             <label
               htmlFor="avatar"
               className="group relative rounded-full border-4 border-black shadow-[4px_4px_0_#000] has-focus-visible:ring-4 has-focus-visible:ring-yellow-custom"
             >
-              <Avatar src={avatarSrc} name={user.nickname} size="lg" />
+              <Avatar src={avatarSrc} name={user.nickname} size="lg" className="sm:size-32" />
               <span className="sr-only">Changer d'avatar</span>
               <div className="absolute inset-0 flex items-center justify-center rounded-full opacity-0 transition-opacity group-hover:cursor-pointer group-hover:bg-dark-custom/50 group-hover:opacity-100 group-hover:backdrop-blur-md">
                 <Pen className="text-yellow-custom" />
