@@ -304,7 +304,7 @@ Shared styles live as classes in `src/index.css` (`@layer components`: `.panel`,
 - Online game: contributed to the 1v1 online game over WebSockets.
 - Code quality: Swagger docs for API routes, kebab-case file names enforced by ESLint, frontend refactor (one way to style buttons and panels), documentation (README, git workflow, CI/CD).
 - Team: merged PRs and resolved conflicts, implemented missing modules.
-- Challenges: TODO(alamjada): to be written by Aissam. Example of what is expected: "the 2FA flow had to handle ...; I ...".
+- Challenges: setting up 2FA on the frontend. Activation takes several steps: generate a secret, show the QR code, confirm with a first code, then reload the user so the toggle shows the new state. Login becomes two steps: password, then a temporary token plus the code. I split the flow into small states (toggle: active / disabled / loading, dialog open or closed), handled every API error, cleared the auth store when the temporary token was refused or rate-limited, and finally shared one OTP dialog between the login and security pages.
 
 ## Resources
 
@@ -322,6 +322,7 @@ Shared styles live as classes in `src/index.css` (`@layer components`: `.panel`,
 - CI/CD: help setting up the GitHub Actions workflow and the deployment.
 - Long, repetitive tasks: refactors across many files (e.g. one way to style buttons and panels), adding tests.
 - Review: testing some features and looking for security flaws.
+- Honest note: large AI-generated changes (refactors, legal pages, documentation) were checked with lint, typecheck, build and manual tests, but not always read line by line before being committed. I can explain them after re-reading the code.
 
 **Alice (althorel)**: ChatGPT
 - Product management: keeping the backlog, user stories and priorities aligned with the actual development, using AI to help structure requirements and clarify technical decisions.
@@ -335,7 +336,7 @@ Shared styles live as classes in `src/index.css` (`@layer components`: `.panel`,
 
 **Tim (tibras)**: TODO(tibras).
 
-AI output was always reviewed before being committed, and every member can explain the code of their part. TODO: each member checks this sentence is true for them.
+Every member understands the code of their part and can explain it during the evaluation. TODO(tibras): confirm this is true for you.
 
 ## Known limitations
 
