@@ -239,7 +239,7 @@ const Security = () => {
             )}
           />
         </div>
-        <div className="grid gap-4 md:grid-cols-2">
+        <div className="grid items-end gap-4 md:grid-cols-2">
           <div className="flex flex-col gap-1">
             <formChangePassword.Field
               name="password"
@@ -261,7 +261,7 @@ const Security = () => {
                 <Input
                   field={field}
                   type="password"
-                  label={'Confirmer le mot de passe'}
+                  label={'Confirmation'}
                   autoComplete="new-password"
                   onChange={(e) => field.handleChange(e.target.value)}
                 />

@@ -10,9 +10,9 @@ const TABS = [
 /** Account pages: title, Profil / Sécurité tabs, and the page in a game panel. */
 const AccountLayout = () => {
   return (
-    <main className="flex flex-1 flex-col items-center px-4 py-8 sm:py-12">
-      <div className="flex w-full max-w-3xl flex-col gap-5">
-        <h1 className="font-display text-5xl tracking-wide text-white uppercase text-shadow-hard sm:text-6xl">
+    <main className="flex flex-1 flex-col items-center justify-center px-4 py-8 sm:py-12">
+      <div className="flex w-full max-w-2xl flex-col items-center gap-5">
+        <h1 className="text-center font-display text-5xl tracking-wide text-white uppercase text-shadow-hard sm:text-6xl">
           Mon compte
         </h1>
         <nav aria-label="Compte" className="flex gap-3">
@@ -34,7 +34,7 @@ const AccountLayout = () => {
             </NavLink>
           ))}
         </nav>
-        <Panel className="border-white p-5 text-white sm:p-8">
+        <Panel className="w-full border-white p-5 text-white sm:p-8 motion-safe:animate-pop-in">
           <Outlet />
         </Panel>
       </div>
