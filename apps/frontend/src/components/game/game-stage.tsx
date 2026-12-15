@@ -162,7 +162,13 @@ export function GameStage({ arena, children }: GameStageProps) {
 function HideToolbarTip() {
   return (
     <Popover.Root>
-      <Popover.Trigger render={<Button variant="game" size="game" />}>Plein écran</Popover.Trigger>
+      <Popover.Trigger
+        render={
+          <Button variant="game" size="game">
+            Plein écran
+          </Button>
+        }
+      />
       <Popover.Portal>
         <Popover.Positioner
           side="bottom"
