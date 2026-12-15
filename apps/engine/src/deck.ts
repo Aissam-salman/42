@@ -1,4 +1,4 @@
-import { RANKS, SUIT_IDS, type Card } from './types.ts'
+import { RANKS, SUIT_IDS, type Card, type SortBy } from './types.ts'
 
 /** Générateur pseudo-aléatoire déterministe (mulberry32) : même seed → même donne. */
 export function seededRandom(seed: number): () => number {
@@ -27,7 +27,7 @@ export function shuffle<T>(items: readonly T[], random: () => number): T[] {
 }
 
 /** Main triée par rang (du plus fort au plus faible) ou par famille, l'autre critère départageant. */
-export function sortHand(hand: readonly Card[], by: 'rank' | 'suit'): Card[] {
+export function sortHand(hand: readonly Card[], by: SortBy): Card[] {
   const byRank = (a: Card, b: Card) => b.rank - a.rank
   const bySuit = (a: Card, b: Card) => SUIT_IDS.indexOf(a.suit) - SUIT_IDS.indexOf(b.suit)
   const [first, then] = by === 'rank' ? [byRank, bySuit] : [bySuit, byRank]

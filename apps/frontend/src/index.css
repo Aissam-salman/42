@@ -130,3 +130,88 @@
   border-radius: 8px;
   corner-shape: squircle;
 }
+
+/*
+ * Chaleur du score (barre du HUD) : `--heat` (0 → 1) est posée par le composant.
+ * Plus elle monte, plus ça vibre, plus la couleur est vive, plus il y a de flammes.
+ */
+@keyframes heat-shake {
+  0%,
+  100% {
+    transform: translate(0, 0) rotate(0);
+  }
+  25% {
+    transform: translate(calc(var(--heat) * -2.5px), calc(var(--heat) * 1.5px))
+      rotate(calc(var(--heat) * -0.8deg));
+  }
+  50% {
+    transform: translate(calc(var(--heat) * 2px), calc(var(--heat) * -2px))
+      rotate(calc(var(--heat) * 0.8deg));
+  }
+  75% {
+    transform: translate(calc(var(--heat) * -1.5px), calc(var(--heat) * -1px))
+      rotate(calc(var(--heat) * -0.5deg));
+  }
+}
+
+@keyframes flame-rise {
+  0% {
+    opacity: 0;
+    transform: translate(0, 0) scale(1);
+  }
+  15% {
+    opacity: 1;
+  }
+  100% {
+    opacity: 0;
+    transform: translate(var(--dx), -2.4rem) scale(0.2);
+  }
+}
+
+.heat-shake {
+  animation: heat-shake calc(0.55s - var(--heat) * 0.4s) linear infinite;
+}
+
+/* Score chiffré : du jaune vers l'orange puis le rouge */
+.heat-text {
+  color: color-mix(
+    in oklch,
+    var(--color-yellow-custom),
+    oklch(66% 0.26 28) calc(var(--heat) * 100%)
+  );
+  text-shadow:
+    0 4px 0 #000,
+    0 0 calc(var(--heat) * 14px) oklch(75% 0.2 55 / 0.9);
+}
+
+/* Barre : couleur plus intense et halo */
+.heat-bar {
+  filter: saturate(calc(1 + var(--heat) * 0.9)) brightness(calc(1 + var(--heat) * 0.25));
+  box-shadow: 0 0 calc(var(--heat) * 18px) calc(var(--heat) * 2px) oklch(75% 0.2 55 / 0.7);
+}
+
+.flame {
+  position: absolute;
+  bottom: 100%;
+  width: 0.5rem;
+  height: 0.7rem;
+  border-radius: 50% 50% 50% 50% / 65% 65% 35% 35%;
+  background: radial-gradient(
+    circle at 50% 70%,
+    oklch(97% 0.15 100),
+    oklch(75% 0.2 55) 55%,
+    oklch(62% 0.25 28)
+  );
+  opacity: 0;
+  pointer-events: none;
+  animation: flame-rise var(--dur) ease-out var(--delay) infinite;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .heat-shake {
+    animation: none;
+  }
+  .flame {
+    display: none;
+  }
+}

@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest'
+import { DANCE_SECONDS } from './dances.ts'
 import { matchReducer, newMatch } from './match.ts'
-import { DANCE_SECONDS, roundShow, SHOW_GAP_SECONDS } from './show.ts'
+import { roundShow, SHOW_GAP_SECONDS } from './round-show.ts'
 
 describe('roundShow', () => {
   it('fait danser J1 puis J2, et inverse l’ordre à la manche suivante', () => {

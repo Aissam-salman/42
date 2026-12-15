@@ -52,6 +52,11 @@ export function totalScore(player: PlayerState): number {
   return player.roundScores.reduce((sum, score) => sum + score, 0)
 }
 
+/** Qui joue en premier : J1 aux manches paires, J2 aux impaires. Le spectacle suit le même ordre. */
+export function playOrder(round: number): [PlayerId, PlayerId] {
+  return round % 2 ? [1, 0] : [0, 1]
+}
+
 /** La manche en cours est terminée quand les deux joueurs ont posé. */
 export function isRoundOver(match: MatchState): boolean {
   return match.players.every((player) => player.playedCards !== null)

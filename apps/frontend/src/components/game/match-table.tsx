@@ -4,6 +4,7 @@ import {
   getWinner,
   isMatchOver,
   isRoundOver,
+  playOrder,
   roundShowMs,
   scoreHand,
   totalScore,
@@ -33,8 +34,8 @@ export function MatchTable({ match, dispatch, onNewMatch }: MatchTableProps) {
   const [revealedPlayer, setRevealedPlayer] = useState<PlayerId | null>(null)
 
   // Qui commence alterne à chaque manche ; le prochain à jouer est le premier qui n'a pas posé.
-  const playOrder: PlayerId[] = match.round % 2 ? [1, 0] : [0, 1]
-  const nextPlayerId = playOrder.find((id) => match.players[id].playedCards === null) ?? null
+  const order = playOrder(match.round)
+  const nextPlayerId = order.find((id) => match.players[id].playedCards === null) ?? null
 
   // Fin de manche : l'arène fait danser les deux joueurs l'un après l'autre. La suite (manche
   // suivante ou résultat) n'apparaît qu'une fois le spectacle fini.
@@ -50,7 +51,7 @@ export function MatchTable({ match, dispatch, onNewMatch }: MatchTableProps) {
   // L'écran se déduit de l'état : rien à garder en double.
   const screen: Screen = isPlaying
     ? 'playing'
-    : revealedPlayer !== null
+    : revealedPlayer !== null && nextPlayerId !== null
       ? 'showingPlay'
       : nextPlayerId === null
         ? 'roundSummary'
@@ -117,9 +118,7 @@ export function MatchTable({ match, dispatch, onNewMatch }: MatchTableProps) {
                 onClick={() => setRevealedPlayer(null)}
                 autoFocus
               >
-                {nextPlayerId === null
-                  ? 'Bilan de la manche'
-                  : `Au tour de ${PLAYER_NAMES[nextPlayerId]}`}
+                {`Au tour de ${PLAYER_NAMES[nextPlayerId!]}`}
               </Button>
             )}
 
@@ -127,7 +126,10 @@ export function MatchTable({ match, dispatch, onNewMatch }: MatchTableProps) {
               <Button
                 variant="alternative"
                 size="big"
-                onClick={() => dispatch({ type: 'nextRound' })}
+                onClick={() => {
+                  setRevealedPlayer(null)
+                  dispatch({ type: 'nextRound' })
+                }}
                 autoFocus
               >
                 Manche {match.round + 2}

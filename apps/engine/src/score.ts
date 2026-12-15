@@ -8,7 +8,7 @@ import type { Card, ScoreResult, ScoreStep } from './types.ts'
  *   2. chaque carte qui compte, dans l'ordre de la main posée : + points de son rang (une étape par carte)
  *   3. score = base + points des cartes
  */
-export function scoreHand(cards: Card[]): ScoreResult {
+export function scoreHand(cards: readonly Card[]): ScoreResult {
   const detected = detectHand(cards)
   if (!detected) return { hand: null, steps: [], base: 0, cardPoints: 0, score: 0 }
 
