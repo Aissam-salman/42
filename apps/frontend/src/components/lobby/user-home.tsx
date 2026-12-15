@@ -35,7 +35,7 @@ export function UserHome({ onPlayLocal }: GameHomeProps) {
       <div aria-hidden="true" className="background_split" />
       <section className="flex flex-1 flex-col items-center justify-center gap-8">
         <h1 className="text-center text-6xl text-white uppercase shadow_custom sm:text-8xl">
-          Accueil
+          Pret pour ta battle d'aura ?
         </h1>
 
         {view === 'menu' && (
@@ -73,6 +73,14 @@ export function UserHome({ onPlayLocal }: GameHomeProps) {
               onClick={() => navigate('/friends')}
             >
               Amis
+            </Button>
+            <Button
+              variant="alternative"
+              size="home"
+              className="w-full xl:text-3xl"
+              onClick={() => navigate('/')}
+            >
+              Retour accueil
             </Button>
             {activeGame?.status === 'IN_PROGRESS' && (
               <p className="text-center text-white">

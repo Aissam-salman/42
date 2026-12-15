@@ -105,12 +105,24 @@ export function GameHome({ onPlayLocal }: GameHomeProps) {
               >
                 Partie rapide
               </Button>
+              <Button
+                variant="alternative"
+                size="home"
+                className="w-full xl:text-3xl"
+                onClick={() => navigate('/user-home')}
+              >
+                Back
+              </Button>
             </>
           )}
           {activeGame?.status === 'IN_PROGRESS' && (
             <p className="text-center text-white">Une partie en ligne est en cours pour toi.</p>
           )}
-          {error && <Alert tone="error-on-color" className="text-center">{error}</Alert>}
+          {error && (
+            <Alert tone="error-on-color" className="text-center">
+              {error}
+            </Alert>
+          )}
           <button type="button" className="text-link" onClick={onPlayLocal}>
             Partie locale (deux joueurs, même écran)
           </button>
