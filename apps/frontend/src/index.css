@@ -193,12 +193,12 @@
      leaving it lost in the middle. Media queries still use the 16px default. */
   @media (min-width: 120rem) {
     html {
-      font-size: 20px;
+      font-size: 17px;
     }
   }
   @media (min-width: 150rem) {
     html {
-      font-size: 24px;
+      font-size: 18px;
     }
   }
   h1,
