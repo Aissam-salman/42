@@ -7,7 +7,10 @@ export const REDUCED_MOTION_SCALE = 0.25
 
 export const CROWD_THRESHOLDS = [20, 45, 75, 110] as const
 
+const modelUrl = (name: string) => `${import.meta.env.BASE_URL}models/${name}.glb`
+
 export interface FighterSpec {
+  model: string
   color: number
   auraColor: number
   pos: [number, number, number]
@@ -16,8 +19,8 @@ export interface FighterSpec {
 }
 
 export const FIGHTERS: readonly [FighterSpec, FighterSpec] = [
-  { color: BLUE, auraColor: YELLOW, pos: [-2.9, 0.3, 0.5], rotY: Math.PI / 2.4, timeOffset: 0 },
-  { color: RED, auraColor: RED, pos: [2.9, 0.3, 0.5], rotY: -Math.PI / 2.4, timeOffset: 1.3 },
+  { model: modelUrl('rappeur'), color: BLUE, auraColor: YELLOW, pos: [-2.9, 0.3, 0.5], rotY: Math.PI / 2.4, timeOffset: 0 },
+  { model: modelUrl('hackeuse'), color: RED, auraColor: RED, pos: [2.9, 0.3, 0.5], rotY: -Math.PI / 2.4, timeOffset: 1.3 },
 ]
 
 export const AURA_IDLE = 0.1
@@ -42,10 +45,9 @@ export const CROWD: readonly CrowdParams[] = [
 
 export const CROWD_SEED = 7
 
-export const MODEL_URL = `${import.meta.env.BASE_URL}models/volt.glb`
-export const CLIPS_URL = `${import.meta.env.BASE_URL}models/all_dances.glb`
+export const CLIPS_URL = modelUrl('all_dances')
 export const IDLE_CLIP = 'idle'
-export const DANCE_REPEAT = 2
+export const DANCE_REPEAT = 1
 export const MODEL_SCALE = 1.2
 export const FADE = 0.25
 

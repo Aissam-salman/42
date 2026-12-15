@@ -6,6 +6,7 @@ import {
 } from '../constants/game.ts'
 import Game from '#models/game'
 import GamesUser from '#models/games_user'
+import { recordGameResultsInTrx } from '#services/user_stats_service'
 import { Exception } from '@adonisjs/core/exceptions'
 import db from '@adonisjs/lucid/services/db'
 import { DateTime } from 'luxon'
@@ -270,6 +271,7 @@ export default class GameLifecycleService {
       game.finishedAt = DateTime.now()
       game.stateVersion = game.stateVersion + 1
       await game.useTransaction(trx).save()
+      await recordGameResultsInTrx(trx, game.id, winnerId)
 
       await this.loadActivePlayersOrdered(game)
       return game

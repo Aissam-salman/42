@@ -59,6 +59,7 @@ router
     router
       .group(() => {
         router.get('me', [controllers.Profile, 'show'])
+        router.get('stats', [controllers.Profile, 'stats'])
         router.post('avatar', [controllers.Profile, 'uploadAvatar'])
         router.patch('profile', [controllers.Profile, 'update'])
         router.post('logout', [controllers.AccessTokens, 'destroy']).as('logout')

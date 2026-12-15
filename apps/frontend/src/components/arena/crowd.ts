@@ -61,13 +61,9 @@ const SIDES = [-1, 1] as const
 export function crowdParams(level: number): CrowdParams {
   const i = Math.min(3, Math.floor(level))
   const f = level - i
-  const a = CROWD[i]
-  const b = CROWD[i + 1]
-  return {
-    amp: a.amp + (b.amp - a.amp) * f,
-    speed: a.speed + (b.speed - a.speed) * f,
-    raised: a.raised + (b.raised - a.raised) * f,
-  }
+  const [a, b] = [CROWD[i], CROWD[i + 1]]
+  const lerp = (key: keyof CrowdParams) => THREE.MathUtils.lerp(a[key], b[key], f)
+  return { amp: lerp('amp'), speed: lerp('speed'), raised: lerp('raised') }
 }
 
 export function updateCrowd(crowd: Crowd, t: number, level: number, motion: Motion): void {
@@ -82,9 +78,7 @@ export function updateCrowd(crowd: Crowd, t: number, level: number, motion: Moti
       crowd.arms.setMatrixAt(i * 2 + (side < 0 ? 0 : 1), m4)
     }
   })
-  crowd.bodies.instanceMatrix.needsUpdate = true
-  crowd.heads.instanceMatrix.needsUpdate = true
-  crowd.arms.instanceMatrix.needsUpdate = true
+  for (const mesh of [crowd.bodies, crowd.heads, crowd.arms]) mesh.instanceMatrix.needsUpdate = true
 }
 
 function poseSpectator(crowd: Crowd, s: Spectator, i: number, t: number, hop: number): void {

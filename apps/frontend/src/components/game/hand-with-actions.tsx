@@ -25,8 +25,6 @@ export function HandWithActions({ match, playerId, dispatch, onPlay }: HandWithA
             key={card.id}
             card={card}
             selected={player.selectedIds.includes(card.id)}
-            // ///// BALISE ECHANGE INFOS JEU + game:action (toggleCard) /////
-            // À envoyer aussi : « play » et « discard » prennent les cartes sélectionnées dans l'état.
             onClick={() => dispatch({ type: 'toggleCard', player: playerId, cardId: card.id })}
           />
         ))}
@@ -55,7 +53,6 @@ export function HandWithActions({ match, playerId, dispatch, onPlay }: HandWithA
           size="lg"
           className="font-display tracking-wider uppercase short:h-9 short:px-3 short:text-base"
           disabled={!canDiscard(player)}
-          // ///// BALISE ECHANGE INFOS JEU + game:action (discard) /////
           onClick={() => dispatch({ type: 'discard', player: playerId })}
         >
           Défausser{selectedCount > 0 ? ` (${selectedCount})` : ''}

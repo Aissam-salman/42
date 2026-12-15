@@ -1,20 +1,24 @@
 import * as THREE from 'three'
 import { GLTFLoader, type GLTF } from 'three/examples/jsm/loaders/GLTFLoader.js'
 import * as SkeletonUtils from 'three/examples/jsm/utils/SkeletonUtils.js'
-import { CLIPS_URL, DANCE_REPEAT, IDLE_CLIP, MODEL_SCALE, MODEL_URL, FADE} from './config'
-import { DANCE_IDS, type DanceId } from './dances'
+import { CLIPS_URL, DANCE_REPEAT, IDLE_CLIP, MODEL_SCALE, FADE } from './config'
+import { DANCE_IDS, DANCE_SECONDS, type DanceId } from './dances'
 import { addOutlines, toToon } from './toon'
 
 export type DancerSource = Pick<GLTF, 'scene' | 'animations'>
 
-const PLAYER_TINTED = ['volt_blue', 'volt_led']
+const PLAYER_TINTED = ['volt_blue', 'volt_led', 'toon_accent']
 
-export function loadDancerModel(onLoad: (src: DancerSource) => void): void {
+// Un corps par joueur, mais les clips sont partagés : même squelette mixamo, on ne les charge qu'une fois.
+export function loadDancerModels(urls: readonly string[], onLoad: (index: number, src: DancerSource) => void): void {
   const loader = new GLTFLoader()
-  Promise.all([loader.loadAsync(MODEL_URL), loader.loadAsync(CLIPS_URL)])
-    .then(([body, clips]) => onLoad({ scene: body.scene, animations: clips.animations }))
-    // Model failed to load: keep the silhouette, without noise in the console
-    .catch(() => {})
+  const clips = loader.loadAsync(CLIPS_URL)
+  urls.forEach((url, i) => {
+    Promise.all([loader.loadAsync(url), clips])
+      .then(([body, c]) => onLoad(i, { scene: body.scene, animations: c.animations }))
+      // Model failed to load: keep the silhouette, without noise in the console
+      .catch(() => {})
+  })
 }
 
 function cloneModel(scene: THREE.Object3D, color: number): THREE.Object3D {
@@ -58,7 +62,11 @@ function createDancer(model: THREE.Object3D, clips: THREE.AnimationClip[]): Danc
   const dances = new Map<DanceId, THREE.AnimationAction>()
 
   for (const id of DANCE_IDS) {
-    const action = mixer.clipAction(findClip(clips, id))
+    const clip = findClip(clips, id)
+    // Le serveur attend DANCE_SECONDS avant la manche suivante : un clip plus long serait coupé.
+    if (import.meta.env.DEV && Math.abs(clip.duration - DANCE_SECONDS[id]) > 0.1)
+      console.warn(`[arena] « ${id} » dure ${clip.duration.toFixed(2)} s, DANCE_SECONDS dit ${DANCE_SECONDS[id]} s`)
+    const action = mixer.clipAction(clip)
     action.setLoop(THREE.LoopRepeat, DANCE_REPEAT)
     action.clampWhenFinished = true
     dances.set(id, action)
