@@ -26,17 +26,13 @@ export function AuthShell({ title, tagline, children }: AuthShellProps) {
               {title}
             </h1>
             <p className="text-lg font-medium text-white sm:text-xl">{tagline}</p>
-            {/* Fanned cards: decoration, wide screens only */}
-            <div aria-hidden="true" className="relative mt-6 hidden h-64 lg:block">
-              <img
-                src={card1}
-                alt=""
-                className="absolute left-6 h-60 -rotate-12 drop-shadow-[6px_6px_0_#000] motion-safe:animate-float"
-              />
+            {/* The landing page cards, as they are (tilt and shadow are in the images): wide screens only */}
+            <div aria-hidden="true" className="mt-6 hidden items-center -space-x-10 lg:flex">
+              <img src={card1} alt="" className="h-64 motion-safe:animate-float" />
               <img
                 src={card2}
                 alt=""
-                className="absolute left-40 h-60 rotate-8 drop-shadow-[6px_6px_0_#000] motion-safe:animate-float [animation-delay:-2s]"
+                className="h-64 motion-safe:animate-float [animation-delay:-2s]"
               />
             </div>
           </div>
