@@ -1,7 +1,7 @@
 import type { Data } from '@api-starter-kit/backend/data'
 import { useNavigate } from 'react-router'
 import { Menu } from '@base-ui/react/menu'
-import { useUserStore } from '@stores/auth-store'
+import { useLogout } from '@lib/use-logout'
 import { Avatar } from '@components/ui/avatar'
 
 interface AvatarMenuProps {
@@ -11,13 +11,7 @@ interface AvatarMenuProps {
 /** Le menu du compte, ouvert au clic sur l'avatar : « Mon compte » et « Déconnexion ». */
 const AvatarMenu = ({ user }: AvatarMenuProps) => {
   const navigate = useNavigate()
-  const logout = useUserStore((state) => state.logout)
-
-  // Leave the protected page first: logging out on it would redirect to /login
-  const onLogout = () => {
-    navigate('/', { flushSync: true })
-    logout()
-  }
+  const onLogout = useLogout()
 
   return (
     <Menu.Root>
