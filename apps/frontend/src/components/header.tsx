@@ -56,10 +56,20 @@ const Header = ({ isLogin, user, className }: HeaderProps) => {
           <Menu.Positioner sideOffset={10} align="end" className="z-50">
             <Menu.Popup className="min-w-60 border-2 border-yellow-custom bg-dark-custom py-2 text-white shadow-[6px_6px_0_#000] outline-none">
               {isConnected && (
-                <div className="flex items-center gap-3 border-b border-white/15 px-4 pb-3 pt-1">
+                // The avatar row is the link to the account page
+                <Menu.Item
+                  className={cx(
+                    'menu-item gap-3 border-b border-white/15 pb-3 normal-case',
+                    pathname.startsWith('/account') && 'text-yellow-custom'
+                  )}
+                  onClick={() => navigate('/account')}
+                >
                   <Avatar src={user.avatarUrl} name={user.nickname} />
-                  <span className="truncate font-bold">{user.nickname}</span>
-                </div>
+                  <span className="flex min-w-0 flex-col">
+                    <span className="truncate font-bold">{user.nickname}</span>
+                    <span className="text-sm text-white/60">Voir mon compte</span>
+                  </span>
+                </Menu.Item>
               )}
               {links.map((link) => (
                 <Menu.Item
@@ -73,15 +83,6 @@ const Header = ({ isLogin, user, className }: HeaderProps) => {
               <div className="my-1 border-t border-white/15" />
               {isConnected ? (
                 <>
-                  <Menu.Item
-                    className={cx(
-                      'menu-item',
-                      pathname.startsWith('/account') && 'text-yellow-custom'
-                    )}
-                    onClick={() => navigate('/account')}
-                  >
-                    Mon compte
-                  </Menu.Item>
                   <Menu.Item className="menu-item" onClick={onLogout}>
                     Déconnexion
                   </Menu.Item>
