@@ -13,6 +13,9 @@ export interface Card {
   rank: Rank
 }
 
+/** Tri de la main choisi par le joueur. */
+export type SortBy = 'rank' | 'suit'
+
 /** Du plus faible au plus fort : l'ordre sert à choisir la meilleure main reconnue. */
 // prettier-ignore
 export const HAND_IDS = [
@@ -42,7 +45,6 @@ export interface ScoreResult {
 // ─── Match à 2 joueurs (utilisés par match.ts) ───
 
 export type PlayerId = 0 | 1
-export type SortBy = 'rank' | 'suit'
 export const PLAYER_IDS: readonly PlayerId[] = [0, 1]
 
 export interface PlayerState {
