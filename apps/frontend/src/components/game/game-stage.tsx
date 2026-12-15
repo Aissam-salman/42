@@ -1,5 +1,6 @@
 import { lazy, Suspense, useEffect, useRef, useSyncExternalStore } from 'react'
 import type { GameStageProps } from './models'
+import { StageContext } from './stage-context'
 import { Button } from '@components/ui/button'
 
 const Arena3D = lazy(() => import('@components/arena/arena-3d'))
@@ -95,7 +96,7 @@ export function GameStage({ arena, children }: GameStageProps) {
         </Suspense>
       </div>
 
-      {children(fullscreenButton)}
+      <StageContext value={stage}>{children(fullscreenButton)}</StageContext>
 
       {isTouch && isPortrait && (
         <div
