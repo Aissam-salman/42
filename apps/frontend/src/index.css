@@ -24,6 +24,59 @@
       transform: rotateY(360deg);
     }
   }
+
+  /* Landing entrance: cards slide in from the sides, "VS" punches in, texts rise */
+  --animate-slide-in-left: slide-in-left 0.8s cubic-bezier(0.2, 0.9, 0.3, 1.15) both;
+  --animate-slide-in-right: slide-in-right 0.8s cubic-bezier(0.2, 0.9, 0.3, 1.15) both;
+  --animate-pop-in: pop-in 0.6s cubic-bezier(0.3, 1.6, 0.5, 1) both;
+  --animate-fade-up: fade-up 0.6s ease-out both;
+  /* Diagonal split: the yellow line sweeps across the screen */
+  --animate-sweep: sweep 1s cubic-bezier(0.2, 0.8, 0.2, 1) both;
+  /* Idle: cards float softly, suits drift up the background */
+  --animate-float: float 4s ease-in-out infinite;
+  --animate-drift: drift linear infinite;
+  @keyframes slide-in-left {
+    from {
+      opacity: 0;
+      transform: translateX(-60vw) rotate(-25deg);
+    }
+  }
+  @keyframes slide-in-right {
+    from {
+      opacity: 0;
+      transform: translateX(60vw) rotate(25deg);
+    }
+  }
+  @keyframes pop-in {
+    from {
+      opacity: 0;
+      transform: scale(0) rotate(-20deg);
+    }
+  }
+  @keyframes fade-up {
+    from {
+      opacity: 0;
+      transform: translateY(24px);
+    }
+  }
+  @keyframes sweep {
+    from {
+      transform: translateX(-100vw);
+    }
+  }
+  @keyframes float {
+    50% {
+      translate: 0 -12px;
+    }
+  }
+  @keyframes drift {
+    from {
+      transform: translateY(110vh) rotate(0deg);
+    }
+    to {
+      transform: translateY(-20vh) rotate(360deg);
+    }
+  }
 }
 
 /* Semantic tokens used by ui components */
@@ -83,6 +136,26 @@
   /* Button that reads as a plain text link */
   .text-link {
     @apply cursor-pointer text-white underline-offset-4 hover:underline;
+  }
+
+  /* Children rise one after the other (menus). Nothing moves with reduced motion. */
+  .stagger > * {
+    @apply motion-safe:animate-fade-up;
+  }
+  .stagger > :nth-child(2) {
+    animation-delay: 80ms;
+  }
+  .stagger > :nth-child(3) {
+    animation-delay: 160ms;
+  }
+  .stagger > :nth-child(4) {
+    animation-delay: 240ms;
+  }
+  .stagger > :nth-child(5) {
+    animation-delay: 320ms;
+  }
+  .stagger > :nth-child(n + 6) {
+    animation-delay: 400ms;
   }
 
   /* One term of the score sum (base + cards) */

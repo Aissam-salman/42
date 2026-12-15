@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react'
 import { useNavigate, useSearchParams } from 'react-router'
 import { Button } from '@components/ui/button'
+import { FloatingSuits } from '@components/floating-suits'
 import {
   createPrivateGame,
   getActiveGame,
@@ -64,10 +65,11 @@ export function GameHome({ onPlayLocal }: GameHomeProps) {
   return (
     <main className="relative isolate flex flex-1 flex-col items-center justify-center gap-8 overflow-hidden p-6">
       <div aria-hidden="true" className="background_split" />
+      <FloatingSuits />
       <h1 className="text-center text-6xl text-white uppercase shadow_custom sm:text-8xl">Jouer</h1>
 
       {view === 'menu' && (
-        <section className="flex w-full max-w-sm flex-col items-center gap-4">
+        <section className="stagger flex w-full max-w-sm flex-col items-center gap-4">
           {activeGame ? (
             <Button
               variant="alternative"

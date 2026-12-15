@@ -1,6 +1,7 @@
 import { lazy, Suspense, useEffect, useRef, useSyncExternalStore } from 'react'
 import type { GameStageProps } from './models'
 import { StageContext } from './stage-context'
+import { useMediaQuery } from '@lib/use-media-query'
 import { Button } from '@components/ui/button'
 import { Popover } from '@base-ui/react/popover'
 import { Volume2, VolumeX } from 'lucide-react'
@@ -15,18 +16,6 @@ const PORTRAIT_QUERY = '(orientation: portrait)'
 const BROWSER_FULLSCREEN_QUERY = '(display-mode: fullscreen)'
 /** Posé sur <html> pendant une partie en plein écran : le header du site se cache (header.tsx). */
 const IMMERSIVE_ATTRIBUTE = 'data-immersive'
-
-/** Une media query lue comme un état React : le rendu suit la rotation du téléphone. */
-function useMediaQuery(query: string) {
-  return useSyncExternalStore(
-    (onChange) => {
-      const list = window.matchMedia(query)
-      list.addEventListener('change', onChange)
-      return () => list.removeEventListener('change', onChange)
-    },
-    () => window.matchMedia(query).matches
-  )
-}
 
 function subscribeFullscreen(onChange: () => void) {
   document.addEventListener('fullscreenchange', onChange)
