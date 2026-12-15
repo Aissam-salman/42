@@ -89,7 +89,10 @@ export function WaitingRoom({ game: initialGame, onLeft }: WaitingRoomProps) {
   }
 
   return (
-    <Panel as="section" className="flex w-full max-w-md flex-col items-center gap-4 border-white p-5 text-white">
+    <Panel
+      as="section"
+      className="flex w-full max-w-md flex-col items-center gap-4 border-white p-5 text-white"
+    >
       {code ? (
         <>
           <p className="font-display text-2xl tracking-wide text-white/70 uppercase">
@@ -121,11 +124,7 @@ export function WaitingRoom({ game: initialGame, onLeft }: WaitingRoomProps) {
             key={player.id}
             className="flex items-center gap-3 border-l-4 border-primary bg-white/5 px-3 py-2"
           >
-            <Avatar
-              size="sm"
-              name={player.user?.nickname ?? ''}
-              initials={player.user?.initials}
-            />
+            <Avatar size="sm" name={player.user?.nickname ?? ''} initials={player.user?.initials} />
             <span className="font-display text-2xl uppercase">{player.user?.nickname}</span>
             <span className="ml-auto text-sm font-bold uppercase">
               {player.userId === game.hostId

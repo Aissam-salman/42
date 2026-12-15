@@ -10,15 +10,17 @@ const buttonVariants = cva(
   {
     variants: {
       variant: {
-        default: 'bg-primary text-medium text-sm text-primary-foreground hover:bg-primary/80',
+        default:
+          'bg-primary text-medium text-sm text-primary-foreground hover:bg-primary/80 motion-safe:active:translate-y-px',
         secondary: 'bg-secondary text-medium text-sm text-primary-foreground hover:bg-primary/80',
         link: 'text-medium text-sm text-secondary-foreground',
+        // A key to press: rises on hover (longer hard shadow), sinks on click
         alternative:
-          'bg-primary uppercase sm:text-xl font-bold text-dark-custom shadow_custom hover:bg-primary/80',
+          'bg-primary uppercase sm:text-xl font-bold text-dark-custom drop-shadow-[0_4px_0_#000] hover:drop-shadow-[0_6px_0_#000] active:drop-shadow-[0_1px_0_#000] motion-safe:hover:-translate-y-0.5 motion-safe:active:translate-y-[3px] duration-100',
         destructive: 'bg-red-500/40 text-red-500 xl:text-xl',
         // In-game secondary button. The white frame is an inset shadow: a border-white would clash
         // with the base border-transparent (no tailwind-merge here).
-        game: 'bg-dark-custom/75 font-display text-lg tracking-wider text-white uppercase shadow-[inset_0_0_0_2px_#fff] hover:-translate-y-px hover:bg-dark-custom',
+        game: 'bg-dark-custom/75 font-display text-lg tracking-wider text-white uppercase shadow-[inset_0_0_0_2px_#fff] hover:-translate-y-px hover:bg-dark-custom active:translate-y-px',
       },
       size: {
         default: 'h-8 px-2.5 has-data-[icon=inline-end]:pr-2 has-data-[icon=inline-start]:pl-2',

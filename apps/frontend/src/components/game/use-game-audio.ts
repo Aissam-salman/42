@@ -5,7 +5,7 @@ import { useSoundStore } from '@stores/sound-store'
 
 // CC0 tracks from OpenGameArt (see public/audio/CREDITS.md).
 const AMBIANCE_URL = '/audio/ambiance.m4a'
-const AMBIANCE_VOLUME = 0.3
+const AMBIANCE_VOLUME = 0.1
 /** Ambiance volume while a dance plays: the dance track takes over. */
 const AMBIANCE_DUCKED = 0.08
 
