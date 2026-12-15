@@ -1,13 +1,19 @@
-import { useState } from 'react'
-import { GAME, getWinner, isMatchOver, scoreHand, totalScore } from '@api-starter-kit/engine'
+import { useEffect, useState } from 'react'
+import {
+  GAME,
+  getWinner,
+  isMatchOver,
+  isRoundOver,
+  roundShowMs,
+  scoreHand,
+  totalScore,
+} from '@api-starter-kit/engine'
 import { formatPoints } from './format'
 import { HandWithActions } from './hand-with-actions'
-import { Hud } from './hud'
+import { MatchBoard } from './match-board'
 import type { AnnouncementProps, MatchTableProps, PlayerId, Screen } from './models'
 import { PLAYER_NAMES, PLAYER_STYLES } from './players'
 import { RoundSummary } from './round-results'
-import { ScoreDrawer } from './score-drawer'
-import { ScorePanel } from './score-panel'
 import { useTurnTimer } from './use-turn-timer'
 import { Button } from '@components/ui/button'
 import { Panel } from '@components/ui/panel'
@@ -30,6 +36,17 @@ export function MatchTable({ match, dispatch, onNewMatch }: MatchTableProps) {
   const playOrder: PlayerId[] = match.round % 2 ? [1, 0] : [0, 1]
   const nextPlayerId = playOrder.find((id) => match.players[id].playedCards === null) ?? null
 
+  // Fin de manche : l'arène fait danser les deux joueurs l'un après l'autre. La suite (manche
+  // suivante ou résultat) n'apparaît qu'une fois le spectacle fini.
+  const roundOver = isRoundOver(match)
+  const [showDoneRound, setShowDoneRound] = useState(-1)
+  useEffect(() => {
+    if (!roundOver) return
+    const id = setTimeout(() => setShowDoneRound(match.round), roundShowMs(match))
+    return () => clearTimeout(id)
+  }, [roundOver, match.round]) // eslint-disable-line react-hooks/exhaustive-deps
+  const showDone = showDoneRound === match.round
+
   // L'écran se déduit de l'état : rien à garder en double.
   const screen: Screen = isPlaying
     ? 'playing'
@@ -40,43 +57,27 @@ export function MatchTable({ match, dispatch, onNewMatch }: MatchTableProps) {
         : 'waitingForPlayer'
 
   function playSelection(player: PlayerId, type: 'play' | 'timeout') {
-    ///// BALISE ECHANGE INFOS JEU + game:action (play / timeout) /////
-    // Envoyer la main posée au serveur, puis récupérer le score de chaque main jouée
-    // (la sienne et celle de l'adversaire) au lieu de le calculer ici.
-
     dispatch({ type, player })
     timer.stop()
     setRevealedPlayer(player)
   }
 
-  // Le tapis montre le calcul de la main qui vient d'être posée (pas d'aperçu pendant la sélection).
+  // Le badge montre la main qui vient d'être posée (l'aperçu de la sélection, c'est MatchBoard).
   const shownCards = (revealedPlayer !== null && match.players[revealedPlayer].playedCards) || []
   const result = scoreHand(shownCards)
-
-  //// ESPACE POUR SOCKET ////
-  // Récupérer le score total de chaque joueur et qui gagne / qui perd, envoyés par le serveur
-  // en fin de match, au lieu de les déduire de l'état local.
 
   const winner = getWinner(match)
   const [firstTotal, secondTotal] = match.players.map(totalScore).map(formatPoints)
 
   return (
-    // pl-3 : la bande des scores (bord gauche) ne doit pas recouvrir la main sur téléphone.
-    <div className="flex flex-1 flex-col gap-5 pl-3 text-white short:gap-2">
-      <Hud match={match} activePlayerId={activePlayerId} remainingMs={timer.remainingMs} />
-      <ScoreDrawer match={match} />
-
-      {/* ─── Le tapis : le calcul de la main posée, ou le bilan de la manche ─── */}
-      {(screen === 'showingPlay' || screen === 'roundSummary') && (
-        <Panel as="section" className="mx-auto w-full max-w-2xl border-white p-3.5 short:p-2">
-          {screen === 'roundSummary' ? (
-            <RoundSummary match={match} />
-          ) : (
-            <ScorePanel result={result} />
-          )}
-        </Panel>
-      )}
-
+    <MatchBoard
+      match={match}
+      activePlayerId={activePlayerId}
+      remainingMs={timer.remainingMs}
+      // Le tapis : le bilan de la manche ; le badge : les points de la main posée.
+      mat={screen === 'roundSummary' ? <RoundSummary match={match} /> : null}
+      played={screen === 'showingPlay' ? result : null}
+    >
       {/* ─── En bas : la main du joueur actif, ou l'écran entre deux tours ─── */}
       <section className="mx-auto mt-auto flex w-full max-w-5xl flex-col gap-3 pb-4 short:gap-1.5 short:pb-1">
         {activePlayerId !== null ? (
@@ -122,8 +123,7 @@ export function MatchTable({ match, dispatch, onNewMatch }: MatchTableProps) {
               </Button>
             )}
 
-            {/* ///// BALISE ECHANGE INFOS JEU + game:action (nextRound) ///// */}
-            {screen === 'roundSummary' && !isMatchOver(match) && (
+            {screen === 'roundSummary' && showDone && !isMatchOver(match) && (
               <Button
                 variant="alternative"
                 size="big"
@@ -134,14 +134,7 @@ export function MatchTable({ match, dispatch, onNewMatch }: MatchTableProps) {
               </Button>
             )}
 
-            {/*
-
-              ///// BALISE ECHANGE INFOS JEU + game:over (réception) /////
-              Fin de match : afficher qui gagne et qui perd (et les totaux) tels que le serveur
-              les annonce.
-
-            */}
-            {screen === 'roundSummary' && isMatchOver(match) && (
+            {screen === 'roundSummary' && showDone && isMatchOver(match) && (
               <Announcement
                 title={`${winner === null ? 'Égalité !' : `${PLAYER_NAMES[winner]} gagne !`} ${firstTotal} – ${secondTotal}`}
                 borderClass="border-white"
@@ -155,7 +148,7 @@ export function MatchTable({ match, dispatch, onNewMatch }: MatchTableProps) {
           </div>
         )}
       </section>
-    </div>
+    </MatchBoard>
   )
 }
 

@@ -1,4 +1,4 @@
-import { lazy, Suspense, useEffect, useEffectEvent, useRef, useState } from 'react'
+import { useEffect, useEffectEvent, useRef, useState } from 'react'
 import { useNavigate } from 'react-router'
 import {
   isMatchOver,
@@ -12,7 +12,6 @@ import type {
   GameUpdate,
   PlayerConnection,
   SendState,
-  ServerGameAction,
   SyncState,
 } from '@api-starter-kit/types/ws_type'
 import { arenaInputs } from '@components/arena/arena-inputs'
@@ -21,20 +20,16 @@ import { useUserStore } from '@stores/auth-store'
 import { GameStage } from './game-stage'
 import { forfeitGame, getGame, reconnectGame, serverMessage } from './games-api'
 import { HandWithActions } from './hand-with-actions'
-import { Hud } from './hud'
+import { MatchBoard } from './match-board'
 import type { MatchAction, MatchState, OnlineMatchProps, PlayerId } from './models'
 import { PLAYER_NAMES, PLAYER_STYLES } from './players'
 import { RoundSummary } from './round-results'
-import { ScoreDrawer } from './score-drawer'
-import { ScorePanel } from './score-panel'
+import { orNull, withAck } from './socket-ack'
+import { useCountdown } from './use-countdown'
 import ChatIn from './chat-in'
 import { Button } from '@components/ui/button'
 import { Alert } from '@components/ui/alert'
 import { Panel } from '@components/ui/panel'
-
-const Arena3D = lazy(() => import('@components/arena/arena-3d'))
-
-const ACK_TIMEOUT_MS = 5000
 
 const FINISH_REASONS: Record<GameResult['reason'], string> = {
   score: 'Fin des 5 manches',
@@ -55,8 +50,6 @@ export function OnlineMatch({ gameId }: OnlineMatchProps) {
   const [players, setPlayers] = useState<[number, number] | null>(null)
   const [opponentName, setOpponentName] = useState('')
   const [roundEndsAt, setRoundEndsAt] = useState<number | null>(null)
-  const [remainingMs, setRemainingMs] = useState(0)
-  const [lastBy, setLastBy] = useState<PlayerId>(0)
   const [result, setResult] = useState<GameResult | null>(null)
   const [opponentStatus, setOpponentStatus] = useState<PlayerConnection>('back')
   const [error, setError] = useState('')
@@ -73,14 +66,11 @@ export function OnlineMatch({ gameId }: OnlineMatchProps) {
 
   /** Repart de zéro : le seed et toutes les actions du serveur, rejouées dans l'ordre. */
   const resync = useEffectEvent(async () => {
-    const res: SyncState | null = await socket
-      .timeout(ACK_TIMEOUT_MS)
-      .emitWithAck('game:sync', gameId)
-      .catch(() => null)
+    const res: SyncState | null = await orNull(withAck().emitWithAck('game:sync', gameId))
     if (!res) return setError('Le serveur ne répond pas.')
     if (!res.ok) return setError(res.error)
     setError('')
-    setMatch(res.actions.reduce(applyAction, newMatch(res.seed)))
+    setMatch(res.actions.reduce(matchReducer, newMatch(res.seed)))
     setPlayers(res.players)
     setRoundEndsAt(res.roundEndsAt)
     versionRef.current = res.version
@@ -91,8 +81,7 @@ export function OnlineMatch({ gameId }: OnlineMatchProps) {
     if (update.version !== versionRef.current + 1) return void resync()
     versionRef.current = update.version
     const { action } = update
-    if (action.type === 'play' || action.type === 'timeout') setLastBy(action.player)
-    setMatch((current) => current && applyAction(current, action))
+    setMatch((current) => current && matchReducer(current, action))
     setRoundEndsAt(update.roundEndsAt)
     setActionError('')
   })
@@ -117,10 +106,9 @@ export function OnlineMatch({ gameId }: OnlineMatchProps) {
             : serverMessage(reconnectError)
         )
       }
-      const subscribed: SendState | null = await socket
-        .timeout(ACK_TIMEOUT_MS)
-        .emitWithAck('game:subscribe', gameId)
-        .catch(() => null)
+      const subscribed: SendState | null = await orNull(
+        withAck().emitWithAck('game:subscribe', gameId)
+      )
       if (!subscribed?.ok) return setError(subscribed?.error ?? 'Le serveur ne répond pas.')
       await resync()
     }
@@ -150,10 +138,9 @@ export function OnlineMatch({ gameId }: OnlineMatchProps) {
 
   async function sendAction(type: 'discard' | 'play' | 'timeout', cardIds: string[]) {
     setIsSending(true)
-    const res: SendState | null = await socket
-      .timeout(ACK_TIMEOUT_MS)
-      .emitWithAck('game:action', gameId, { type, cardIds })
-      .catch(() => null)
+    const res: SendState | null = await orNull(
+      withAck().emitWithAck('game:action', gameId, { type, cardIds })
+    )
     setIsSending(false)
     if (!res) setActionError('Le serveur ne répond pas.')
     else if (!res.ok) setActionError(res.error)
@@ -162,20 +149,11 @@ export function OnlineMatch({ gameId }: OnlineMatchProps) {
   // Chrono : l'heure de fin vient du serveur. À zéro, on pose la sélection en cours (une fois).
   const mySelection = match && me !== -1 ? match.players[me].selectedIds : []
   const hasPlayed = match && me !== -1 ? match.players[me].playedCards !== null : true
-  const onTick = useEffectEvent(() => {
-    if (roundEndsAt === null || !match) return
-    const remaining = Math.max(0, roundEndsAt - Date.now())
-    setRemainingMs(remaining)
-    if (remaining === 0 && !hasPlayed && timeoutSentRef.current !== match.round) {
-      timeoutSentRef.current = match.round
-      void sendAction('timeout', mySelection)
-    }
+  const remainingMs = useCountdown(roundEndsAt, () => {
+    if (!match || hasPlayed || timeoutSentRef.current === match.round) return
+    timeoutSentRef.current = match.round
+    void sendAction('timeout', mySelection)
   })
-  useEffect(() => {
-    if (roundEndsAt === null) return
-    const intervalId = window.setInterval(onTick, 200)
-    return () => window.clearInterval(intervalId)
-  }, [roundEndsAt])
 
   async function forfeit() {
     setConfirmForfeit(false)
@@ -215,6 +193,14 @@ export function OnlineMatch({ gameId }: OnlineMatchProps) {
   names[me] = `${user?.nickname ?? PLAYER_NAMES[me]} (toi)`
   names[opponent] = opponentName || PLAYER_NAMES[opponent]
 
+  const waitingMessage = roundOver
+    ? isMatchOver(match)
+      ? 'Calcul du résultat…'
+      : 'Manche suivante dans quelques secondes…'
+    : opponentPlayed
+      ? 'Ton adversaire a posé'
+      : `${opponentName || 'Ton adversaire'} réfléchit…`
+
   function dispatch(action: MatchAction) {
     if (action.type === 'toggleCard' || action.type === 'sortHand') {
       setMatch((current) => current && matchReducer(current, action))
@@ -224,21 +210,13 @@ export function OnlineMatch({ gameId }: OnlineMatchProps) {
   }
 
   return (
-    <GameStage
-      arena={
-        <Suspense fallback={null}>
-          <Arena3D className="h-full w-full" {...arenaInputs(view, lastBy)} />
-        </Suspense>
-      }
-    >
+    <GameStage arena={arenaInputs(view)}>
       {(fullscreenButton) => (
         <main className="mx-auto flex w-full max-w-7xl flex-1 flex-col gap-3 px-4 py-4 sm:px-6 lg:px-8 short:gap-1 short:py-1">
           <div className="flex flex-wrap items-center justify-between gap-2 text-white">
             <p className="font-display text-xl tracking-wide uppercase short:text-sm">
               Tu es <span className={PLAYER_STYLES[me].text}>{PLAYER_NAMES[me]}</span> · contre{' '}
-              <span className={PLAYER_STYLES[opponent].text}>
-                {opponentName || PLAYER_NAMES[opponent]}
-              </span>
+              <span className={PLAYER_STYLES[opponent].text}>{names[opponent]}</span>
             </p>
             <span className="flex gap-2">
               {fullscreenButton}
@@ -265,24 +243,14 @@ export function OnlineMatch({ gameId }: OnlineMatchProps) {
             </p>
           )}
 
-          <div className="flex flex-1 flex-col gap-5 pl-3 text-white short:gap-2">
-            <Hud
-              match={view}
-              activePlayerId={!hasPlayed && roundEndsAt !== null ? me : null}
-              remainingMs={remainingMs}
-              names={names}
-            />
-            <ScoreDrawer match={view} />
-
-            {(hasPlayed || roundOver) && (
-              <Panel as="section" className="mx-auto w-full max-w-2xl border-white p-3.5 short:p-2">
-                {roundOver ? (
-                  <RoundSummary match={match} />
-                ) : (
-                  <ScorePanel result={scoreHand(myPlayedCards)} />
-                )}
-              </Panel>
-            )}
+          <MatchBoard
+            match={view}
+            activePlayerId={!hasPlayed && roundEndsAt !== null ? me : null}
+            remainingMs={remainingMs}
+            names={names}
+            mat={roundOver ? <RoundSummary match={match} /> : null}
+            played={!roundOver && hasPlayed ? scoreHand(myPlayedCards) : null}
+          >
             <ChatIn gameId={gameId} />
 
             <section className="mx-auto mt-auto flex w-full max-w-5xl flex-col items-center gap-3 pb-4 short:gap-1.5 short:pb-1">
@@ -294,30 +262,17 @@ export function OnlineMatch({ gameId }: OnlineMatchProps) {
                   dispatch={dispatch}
                   onPlay={() => !isSending && sendAction('play', mySelection)}
                 />
-              ) : roundOver ? (
-                <p className="font-display text-2xl tracking-wide uppercase short:text-lg">
-                  {isMatchOver(match)
-                    ? 'Calcul du résultat…'
-                    : 'Manche suivante dans quelques secondes…'}
-                </p>
               ) : (
                 <p className="font-display text-2xl tracking-wide uppercase short:text-lg">
-                  {opponentPlayed
-                    ? 'Ton adversaire a posé'
-                    : `${opponentName || 'Ton adversaire'} réfléchit…`}
+                  {waitingMessage}
                 </p>
               )}
             </section>
-          </div>
+          </MatchBoard>
         </main>
       )}
     </GameStage>
   )
-}
-
-/** Les actions du serveur ont la même forme que celles du moteur. */
-function applyAction(match: MatchState, action: ServerGameAction): MatchState {
-  return matchReducer(match, action)
 }
 
 /** La main posée par l'adversaire dans la manche en cours n'est montrée qu'une fois la manche finie. */
