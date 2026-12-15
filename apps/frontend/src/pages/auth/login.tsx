@@ -9,8 +9,8 @@ import { signin, verifyTwoFA } from '@lib/api'
 import { Link } from 'react-router'
 import { Dialog } from '@components/ui/dialog'
 import { OtpInput } from '@components/ui/otp-input'
-import { Surface } from '@components/ui/surface'
-import LegalFooter from '@components/legal-footer'
+import { Alert } from '@components/ui/alert'
+import { AuthShell } from '@components/auth-shell'
 
 const OTP_LENGTH = 6
 export interface loginUser {
@@ -118,90 +118,86 @@ const Login = () => {
     form.handleSubmit()
   }
   return (
-    <>
-      <main className="background_home flex flex-1 flex-col gap-2 items-center p-3 xl:p-10 2xl:p-32 sm:flex-row sm:justify-center">
-        <Dialog
-          open={open}
-          onOpenChange={handleCancel}
-          title="Double authentification"
-          description="Entre le code de ton application d'authentification"
-        >
-          <OtpInput
-            length={OTP_LENGTH}
-            value={code}
-            onValueChange={setCode}
-            onValueComplete={handleOTP}
-            label="Verification code"
-            hint="Entre le code 6 chiffres fournit par ton application d'authentification."
-            error={error2FA}
+    <AuthShell title="Content de te revoir" tagline="Ton aura t'attend sur la table.">
+      <Dialog
+        open={open}
+        onOpenChange={handleCancel}
+        title="Double authentification"
+        description="Entre le code de ton application d'authentification"
+      >
+        <OtpInput
+          length={OTP_LENGTH}
+          value={code}
+          onValueChange={setCode}
+          onValueComplete={handleOTP}
+          label="Verification code"
+          hint="Entre le code 6 chiffres fournit par ton application d'authentification."
+          error={error2FA}
+        />
+      </Dialog>
+      <form onSubmit={onSubmit} className="flex flex-col gap-4">
+        <h2 className="font-display text-4xl tracking-wide text-yellow-custom uppercase text-shadow-hard">
+          Connexion
+        </h2>
+        <div className="flex flex-col gap-1">
+          <form.Field
+            name="email"
+            children={(field) => (
+              <Input
+                field={field}
+                label="Email"
+                autoComplete="email"
+                placeholder="toi@exemple.fr"
+                onChange={(e) => field.handleChange(e.target.value)}
+              />
+            )}
           />
-        </Dialog>
-        <Surface className="mb-5 flex flex-col items-center justify-center gap-3 md:w-1/2">
-          <h2 className="text-xl uppercase text-yellow-custom lg:text-3xl">Connexion</h2>
-          <form onSubmit={onSubmit}>
-            <div className="w-full max-w-md mb-2">
-              <form.Field
-                name="email"
-                children={(field) => (
-                  <Input
-                    field={field}
-                    label={field.name}
-                    onChange={(e) => field.handleChange(e.target.value)}
-                  />
-                )}
+        </div>
+        <div className="flex flex-col gap-1">
+          <form.Field
+            name="password"
+            children={(field) => (
+              <Input
+                type="password"
+                field={field}
+                label="Mot de passe"
+                autoComplete="current-password"
+                onChange={(e) => field.handleChange(e.target.value)}
               />
+            )}
+          />
+        </div>
+        {errorExpired ? <Alert>{errorExpired} : réessaie.</Alert> : null}
+        <form.Subscribe
+          selector={(state) =>
+            [state.canSubmit, state.isSubmitting, state.errorMap.onSubmit, state.isDirty] as const
+          }
+          children={([canSubmit, isSubmitting, error, isDirty]) => (
+            <div className="mt-2 flex flex-col gap-3">
+              {typeof error === 'string' ? <Alert>{error}</Alert> : null}
+              <Button
+                type="submit"
+                variant="alternative"
+                size="big"
+                className="w-full"
+                disabled={!canSubmit || !isDirty}
+              >
+                {isSubmitting ? 'Connexion...' : 'Se connecter'}
+              </Button>
             </div>
-            <div className="w-full max-w-md mb-2">
-              <form.Field
-                name="password"
-                children={(field) => (
-                  <Input
-                    type="password"
-                    field={field}
-                    label={field.name}
-                    onChange={(e) => field.handleChange(e.target.value)}
-                  />
-                )}
-              />
-            </div>
-            {errorExpired ? <div className="text-red-500">{errorExpired}: retry</div> : null}
-            <div className="w-full max-w-md py-6">
-              <form.Subscribe
-                selector={(state) =>
-                  [
-                    state.canSubmit,
-                    state.isSubmitting,
-                    state.errorMap.onSubmit,
-                    state.isDirty,
-                  ] as const
-                }
-                children={([canSubmit, isSubmitting, error, isDirty]) => (
-                  <>
-                    {typeof error === 'string' ? (
-                      <p className="text-sm text-red-500 xl:text-xl">{error}</p>
-                    ) : null}
-                    <Button
-                      type="submit"
-                      className="font-bold uppercase xl:text-xl xl:py-7"
-                      disabled={!canSubmit || !isDirty}
-                    >
-                      {isSubmitting ? '...' : 'login'}
-                    </Button>
-                  </>
-                )}
-              />
-            </div>
-          </form>
-          <div className="text-white self-end xl:text-md">
-            Pas de compte ?{' '}
-            <Link className="underline text-blue-800" to="/signup">
-              S'inscrire
-            </Link>
-          </div>
-        </Surface>
-      </main>
-      <LegalFooter />
-    </>
+          )}
+        />
+        <p className="text-center text-white/80">
+          Pas de compte ?{' '}
+          <Link
+            className="font-bold text-yellow-custom underline-offset-4 hover:underline"
+            to="/signup"
+          >
+            S'inscrire
+          </Link>
+        </p>
+      </form>
+    </AuthShell>
   )
 }
 
