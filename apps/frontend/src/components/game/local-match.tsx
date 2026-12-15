@@ -29,7 +29,12 @@ export function LocalMatch({ onQuit }: LocalMatchProps) {
           </div>
           {/* Un nouveau seed = un nouveau match : la clé remonte la table et remet son état local
           (chrono, écran « Prêt ? ») à zéro. */}
-          <MatchTable key={match.seed} match={match} dispatch={dispatch} onNewMatch={startNewMatch} />
+          <MatchTable
+            key={match.seed}
+            match={match}
+            dispatch={dispatch}
+            onNewMatch={startNewMatch}
+          />
         </main>
       )}
     </GameStage>

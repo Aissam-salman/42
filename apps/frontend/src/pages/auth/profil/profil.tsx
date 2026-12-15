@@ -4,12 +4,12 @@ import { useForm } from '@tanstack/react-form'
 import { useState, type ChangeEvent, type SubmitEvent, type MouseEvent } from 'react'
 import { Input } from '@components/ui/input'
 import { Button } from '@components/ui/button'
-import { Surface } from '@components/ui/surface'
+import { Separator } from '@components/ui/separator'
+import { Alert } from '@components/ui/alert'
 import { Avatar } from '@components/ui/avatar'
 import { updateAvatar, updateUser } from '@/lib/api'
 import { assetUrl } from '@lib/client'
 import { Pen } from 'lucide-react'
-import { Link, unstable_useRouterState as useRouterState } from 'react-router'
 
 export interface updateUser {
   nickname: string
@@ -30,7 +30,6 @@ const Profil = () => {
   const [errorAvatar, setErrorAvatar] = useState<string | undefined>(undefined)
   const [countDelete, setCountDelete] = useState<number>(0)
   const [classBtn, setClassBtn] = useState<string>('')
-  const { active } = useRouterState()
 
   const defaultUser: updateUser = {
     nickname: user!.nickname ?? '',
@@ -125,36 +124,17 @@ const Profil = () => {
   }
 
   return (
-    <>
-      <main className="background_home flex flex-col gap-2 items-center p-3 xl:p-10 2xl:p-32 sm:flex-row sm:justify-center">
-        <Surface as="aside" className="flex w-full flex-col self-start md:w-1/4">
-          <Link
-            to="/account"
-            className={
-              active.location.pathname === '/account' ? 'text-yellow-custom' : 'text-white'
-            }
-          >
-            Parametre
-          </Link>
-          <Link
-            to="/account/security"
-            className={
-              active.location.pathname === '/account/security' ? 'text-yellow-custom' : 'text-white'
-            }
-          >
-            Securite
-          </Link>
-        </Surface>
-        <Surface className="mb-5 flex flex-col items-center justify-center gap-3 md:w-1/2">
-          <h2 className="text-3xl uppercase text-yellow-custom lg:text-5xl">Profil</h2>
+    <div className="flex flex-col gap-8">
+      <section className="flex flex-col items-center gap-6 md:flex-row md:items-start md:gap-10">
+        <div className="flex flex-col items-center gap-2">
           {user.avatarUrl && (
             <label
               htmlFor="avatar"
-              className="group relative rounded-full has-focus-visible:ring-4 has-focus-visible:ring-yellow-custom"
+              className="group relative rounded-full border-4 border-black shadow-[4px_4px_0_#000] has-focus-visible:ring-4 has-focus-visible:ring-yellow-custom"
             >
               <Avatar src={avatarSrc} name={user.nickname} size="lg" />
               <span className="sr-only">Changer d'avatar</span>
-              <div className="absolute flex justify-center items-center w-full h-full rounded-full inset-0 opacity-0 group-hover:opacity-100 group-hover:bg-dark-custom/50 text-yellow-custom transition-opacity group-hover:backdrop-blur-md group-hover:cursor-pointer">
+              <div className="absolute inset-0 flex items-center justify-center rounded-full opacity-0 transition-opacity group-hover:cursor-pointer group-hover:bg-dark-custom/50 group-hover:opacity-100 group-hover:backdrop-blur-md">
                 <Pen className="text-yellow-custom" />
               </div>
               <input
@@ -167,78 +147,88 @@ const Profil = () => {
               />
             </label>
           )}
-          {errorAvatar && <p className="text-sm text-red-500">{String(errorAvatar)}</p>}
-          <form onSubmit={onSubmit}>
-            <div className="w-full max-w-md mb-2">
-              <form.Field
-                name="nickname"
-                children={(field) => (
-                  <Input
-                    field={field}
-                    label={"Nom d'utilisateur"}
-                    autoComplete="nickname"
-                    onChange={(e) => field.handleChange(e.target.value)}
-                  />
-                )}
-              />
-            </div>
-            <div className="w-full max-w-md mb-2">
-              <form.Field
-                name="email"
-                children={(field) => (
-                  <Input
-                    field={field}
-                    label={field.name}
-                    onChange={(e) => field.handleChange(e.target.value)}
-                    disabled={true}
-                    className="disabled:bg-dark-custom/40"
-                  />
-                )}
-              />
-            </div>
-            <div className="w-full max-w-md mb-12">
-              <form.Subscribe
-                selector={(state) =>
-                  [
-                    state.canSubmit,
-                    state.isSubmitting,
-                    state.errorMap.onSubmit,
-                    state.isDirty,
-                  ] as const
-                }
-                children={([canSubmit, isSubmitting, error, isDirty]) => (
-                  <div className="flex flex-col gap-2">
-                    {error ? (
-                      <p className="text-sm text-red-500 xl:text-xl">{String(error)}</p>
-                    ) : null}
-                    <Button
-                      type="submit"
-                      className="font-bold uppercase xl:text-xl xl:py-7"
-                      disabled={!canSubmit || !isDirty}
-                    >
-                      {isSubmitting ? 'Enregistre...' : 'Enregistrer'}
-                    </Button>
-                    <Button
-                      type="button"
-                      disabled={!isDirty || isSubmitting}
-                      onClick={() => form.reset()}
-                      variant="secondary"
-                      className="uppercase font-bold xl:text-xl xl:py-7"
-                    >
-                      Annuler
-                    </Button>
-                  </div>
-                )}
-              />
-            </div>
-          </form>
+          <p className="text-sm text-white/60">JPG ou PNG</p>
+          {errorAvatar && <Alert>{errorAvatar}</Alert>}
+        </div>
 
-          <Button variant="destructive" size="lg" className={classBtn} onClick={deleteAccount}>
-            Supprimer mon compte
-          </Button>
-        </Surface>
-      </main>
-    </>
+        <form onSubmit={onSubmit} className="flex w-full flex-1 flex-col gap-4">
+          <h2 className="font-display text-3xl tracking-wide text-yellow-custom uppercase text-shadow-hard">
+            Profil
+          </h2>
+          <div className="flex flex-col gap-1">
+            <form.Field
+              name="nickname"
+              children={(field) => (
+                <Input
+                  field={field}
+                  label={"Nom d'utilisateur"}
+                  autoComplete="nickname"
+                  onChange={(e) => field.handleChange(e.target.value)}
+                />
+              )}
+            />
+          </div>
+          <div className="flex flex-col gap-1">
+            <form.Field
+              name="email"
+              children={(field) => (
+                <Input
+                  field={field}
+                  label="Email"
+                  onChange={(e) => field.handleChange(e.target.value)}
+                  disabled={true}
+                  className="disabled:cursor-not-allowed disabled:opacity-60"
+                />
+              )}
+            />
+          </div>
+          <form.Subscribe
+            selector={(state) =>
+              [state.canSubmit, state.isSubmitting, state.errorMap.onSubmit, state.isDirty] as const
+            }
+            children={([canSubmit, isSubmitting, error, isDirty]) => (
+              <div className="flex flex-col gap-2">
+                {typeof error === 'string' ? <Alert>{error}</Alert> : null}
+                <div className="flex flex-wrap justify-end gap-3">
+                  <Button
+                    type="button"
+                    size="lg"
+                    variant="secondary"
+                    disabled={!isDirty || isSubmitting}
+                    onClick={() => form.reset()}
+                    className="font-bold uppercase"
+                  >
+                    Annuler
+                  </Button>
+                  <Button
+                    type="submit"
+                    size="lg"
+                    disabled={!canSubmit || !isDirty}
+                    className="font-bold uppercase"
+                  >
+                    {isSubmitting ? 'Enregistre...' : 'Enregistrer'}
+                  </Button>
+                </div>
+              </div>
+            )}
+          />
+        </form>
+      </section>
+
+      <Separator />
+
+      <section className="flex flex-col items-start gap-3 sm:flex-row sm:items-center sm:justify-between">
+        <div>
+          <h3 className="font-display text-2xl tracking-wide text-red-custom uppercase">
+            Zone de danger
+          </h3>
+          <p className="text-sm text-white/60">La suppression du compte est définitive.</p>
+        </div>
+        <Button variant="destructive" size="lg" className={classBtn} onClick={deleteAccount}>
+          Supprimer mon compte
+        </Button>
+      </section>
+    </div>
   )
 }
 

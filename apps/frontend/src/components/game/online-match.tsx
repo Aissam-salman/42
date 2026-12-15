@@ -24,6 +24,7 @@ import { MatchBoard } from './match-board'
 import type { MatchAction, MatchState, OnlineMatchProps, PlayerId } from './models'
 import { PLAYER_NAMES, PLAYER_STYLES } from './players'
 import { RoundSummary } from './round-results'
+import { Confetti } from './confetti'
 import { orNull, withAck } from './socket-ack'
 import { useCountdown } from './use-countdown'
 import ChatIn from './chat-in'
@@ -307,7 +308,8 @@ function FinishedBanner({ result, userId, onMenu }: FinishedBannerProps) {
           : 'Défaite'
   return (
     <main className="flex flex-1 flex-col items-center justify-center p-6 text-white">
-      <Panel className="flex flex-col items-center gap-3 border-white px-8 py-6 text-center">
+      {result.reason !== 'cancelled' && result.winnerId === userId && <Confetti />}
+      <Panel className="flex flex-col items-center gap-3 border-white px-8 py-6 text-center motion-safe:animate-pop-in">
         <h1 className="font-display text-5xl uppercase sm:text-6xl">{title}</h1>
         <p className="text-white/80">{FINISH_REASONS[result.reason]}</p>
         {myScore !== undefined && otherScore !== undefined && (
