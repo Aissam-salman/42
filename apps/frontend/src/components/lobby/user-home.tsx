@@ -1,12 +1,11 @@
 import { useEffect, useState } from 'react'
-import { NavLink, useNavigate, useSearchParams } from 'react-router'
+import { useNavigate, useSearchParams } from 'react-router'
 import { Button } from '@components/ui/button'
 import { getActiveGame } from '@components/game/games-api'
 import type { GameHomeProps, HomeView, LobbyGame } from '@components/game/models'
 import { JoinForm } from './join-form'
 import { WaitingRoom } from './waiting-room'
-
-const LINK_CLASS = 'cursor-pointer text-white underline-offset-4 hover:underline'
+import LegalFooter from '@components/legal-footer'
 
 /**
  * L'écran d'accueil du jeu : créer une partie (on reçoit un code à partager) ou en rejoindre une
@@ -80,25 +79,23 @@ export function UserHome({ onPlayLocal }: GameHomeProps) {
                 Une partie en ligne est déjà lancée pour toi.
               </p>
             )}
+            <button type="button" className="text-link" onClick={onPlayLocal}>
+              Partie locale (deux joueurs, même écran)
+            </button>
           </section>
         )}
+
+        {view === 'join' && (
+          <JoinForm
+            initialCode={invitedCode}
+            onJoined={openWaitingRoom}
+            onBack={() => setView('menu')}
+          />
+        )}
+
+        {view === 'waiting' && game && <WaitingRoom game={game} onLeft={() => setView('menu')} />}
       </section>
-      <footer className="w-full">
-        <div className="flex items-center justify-center gap-6">
-          <NavLink
-            to="/cgu"
-            className="text-white text-xl font-medium hover:cursor-pointer uppercase hover:underline"
-          >
-            CGU
-          </NavLink>
-          <NavLink
-            to="/contact"
-            className="text-white text-xl font-medium hover:cursor-pointer uppercase hover:underline"
-          >
-            Contact
-          </NavLink>
-        </div>
-      </footer>
+      <LegalFooter />
     </main>
   )
 }

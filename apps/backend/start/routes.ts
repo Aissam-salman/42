@@ -41,8 +41,7 @@ router
       .prefix('auth')
       .as('auth')
       .use(throttle)
-      
-    
+
     router
       .group(() => {
         router.get('friends', [controllers.Friends, 'index'])
@@ -52,8 +51,7 @@ router
         router.delete('friends/:id', [controllers.Friends, 'destroy'])
         router.get('friends/search', [controllers.Friends, 'search'])
       })
-    .use(middleware.auth())
-
+      .use(middleware.auth())
 
     //example route
     router.get('card', [controllers.Cards, 'show'])
@@ -61,6 +59,7 @@ router
     router
       .group(() => {
         router.get('me', [controllers.Profile, 'show'])
+        router.get('stats', [controllers.Profile, 'stats'])
         router.post('avatar', [controllers.Profile, 'uploadAvatar'])
         router.patch('profile', [controllers.Profile, 'update'])
         router.post('logout', [controllers.AccessTokens, 'destroy']).as('logout')

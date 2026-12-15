@@ -2,7 +2,8 @@ import card1 from '@assets/card_home1.png'
 import card2 from '@assets/card_home2.png'
 import { CardFace } from '@/components/game/card-face'
 import { Button } from '@components/ui/button'
-import { NavLink, useNavigate } from 'react-router'
+import { useNavigate } from 'react-router'
+import LegalFooter from '@components/legal-footer'
 
 function Home() {
   const navigate = useNavigate()
@@ -49,22 +50,7 @@ function Home() {
           Regles du jeu
         </Button>
       </section>
-      <footer className="w-full">
-        <div className="flex items-center justify-center gap-6">
-          <NavLink
-            to="/cgu"
-            className="text-white text-xl font-medium hover:cursor-pointer uppercase hover:underline"
-          >
-            CGU
-          </NavLink>
-          <NavLink
-            to="/contact"
-            className="text-white text-xl font-medium hover:cursor-pointer uppercase hover:underline"
-          >
-            Contact
-          </NavLink>
-        </div>
-      </footer>
+      <LegalFooter />
     </main>
   )
 }

@@ -163,7 +163,7 @@ Workflow: `.github/workflows/main.yml`
 
 Repo secrets : `TOKEN_WRITE_PACKAGE`, `SSH_PRIVATE_KEY`, `SSH_USER`, `VPS_ADDRESS`, `KNOWN_HOSTS`.
 
-Known limitation : `compose.yaml` on the VM is not synced by the deploy. Copy it by hand when it changes (see `last_option_plus_cicd_upgrade.md`).
+Known limitation : `compose.yaml` on the VM is not synced by the deploy. Copy it by hand when it changes.
 
 When a check is red : open the **Actions** tab, click the failed step, and reproduce locally with the matching `npm run` script.
 

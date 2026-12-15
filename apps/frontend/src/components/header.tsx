@@ -5,7 +5,6 @@ import AvatarMenu from '@components/avatar-menu'
 import { MenuIcon } from 'lucide-react'
 import { Menu } from '@base-ui/react/menu'
 import { cx } from 'class-variance-authority'
-import { useUserStore } from '@stores/auth-store'
 
 interface HeaderProps {
   isLogin: string
@@ -13,22 +12,20 @@ interface HeaderProps {
   className?: string
 }
 
+// Pages that already lead to a game, or where the player is not logged in yet
+const PAGES_WITHOUT_PLAY = ['/', '/user-home', '/game', '/login', '/signup']
+
 const Header = ({ isLogin, user, className }: HeaderProps) => {
   const navigate = useNavigate()
   const { pathname } = useLocation()
-  const isLandingPage = pathname === '/'
-  const isGamePage = pathname === '/game'
-  const isRulesPage = pathname === '/rules'
-  const isUserHomePage = pathname === '/user-home'
-  const isAuthFormPage = pathname === '/login' || pathname === '/signup'
-  const isGuestRulesPage = isRulesPage && !(isLogin === 'connected' && user)
-  const logout = useUserStore((state) => state.logout)
+  const isConnected = isLogin === 'connected' && user !== null
 
-  const onLogout = () => {
-    navigate('/', { flushSync: true })
-    logout()
-    return
-  }
+  // Nav links, shared by the mobile menu and the desktop bar
+  const links = [
+    { to: '/user-home', label: 'Accueil', show: isConnected && pathname === '/' },
+    { to: '/game', label: 'Jouer', show: isConnected && !PAGES_WITHOUT_PLAY.includes(pathname) },
+    { to: '/rules', label: 'Regles du jeu', show: pathname !== '/' && pathname !== '/rules' },
+  ].filter((link) => link.show)
 
   return (
     <header
@@ -40,7 +37,7 @@ const Header = ({ isLogin, user, className }: HeaderProps) => {
     >
       <Link
         className="text-yellow-custom text-xl font-bold"
-        to={isLogin === 'connected' && user ? '/user-home' : ''}
+        to={isConnected ? '/user-home' : '/'}
       >
         AURA
       </Link>
@@ -57,37 +54,14 @@ const Header = ({ isLogin, user, className }: HeaderProps) => {
               align="start"
             >
               <Menu.Popup className={'p-5 text-left'}>
-                {isLandingPage && isLogin === 'connected' && user && (
-                  <Menu.Item className={''}>
-                    <NavLink to="/user-home" className="hover:cursor-pointer hover:underline">
-                      Accueil
+                {links.map((link) => (
+                  <Menu.Item key={link.to}>
+                    <NavLink to={link.to} className="hover:underline">
+                      {link.label}
                     </NavLink>
                   </Menu.Item>
-                )}
-                {!isLandingPage &&
-                  !isUserHomePage &&
-                  !isAuthFormPage &&
-                  !isGuestRulesPage &&
-                  isLogin === 'connected' &&
-                  user &&
-                  !isGamePage && (
-                  <Menu.Item className={''}>
-                    <NavLink
-                      to="/game"
-                      className="text-white text-xl hover:cursor-pointer uppercase hover:underline"
-                    >
-                      Jouer
-                    </NavLink>
-                  </Menu.Item>
-                )}
-                {!isLandingPage && !isRulesPage && !isGuestRulesPage && (
-                  <Menu.Item className={''}>
-                    <NavLink to="/rules" className="hover:cursor-pointer hover:underline">
-                      Regles du jeu
-                    </NavLink>
-                  </Menu.Item>
-                )}
-                {isLogin === 'connected' && user ? null : (
+                ))}
+                {isConnected ? null : (
                   <>
                     <Menu.Item>
                       <NavLink to="/login" className="hover:cursor-pointer hover:underline">
@@ -105,73 +79,22 @@ const Header = ({ isLogin, user, className }: HeaderProps) => {
             </Menu.Positioner>
           </Menu.Portal>
         </Menu.Root>
-        {isLogin === 'connected' && user ? (
-          <div className="flex gap-1 item-center justify-center">
-            {user.avatarUrl && (
-              <Menu.Root>
-                <Menu.Trigger className={''}>
-                  <img src={user.avatarUrl} alt="avatar" className="w-10 h-10 rounded-full" />
-                </Menu.Trigger>
-                <Menu.Portal>
-                  <Menu.Positioner
-                    className={'bg-dark-custom text-white text-xl uppercase'}
-                    sideOffset={8}
-                    align="start"
-                  >
-                    <Menu.Popup className={'p-5'}>
-                      <Menu.Item className={''}>
-                        <NavLink to="/account" className="hover:cursor-pointer hover:underline">
-                          profil
-                        </NavLink>
-                      </Menu.Item>
-                      <Menu.Item className={''} onClick={onLogout}>
-                          logout
-                      </Menu.Item>
-                    </Menu.Popup>
-                  </Menu.Positioner>
-                </Menu.Portal>
-              </Menu.Root>
-            )}
-          </div>
-        ) : null}
+        {isConnected && <AvatarMenu user={user} />}
       </div>
       {/*tablet, laptop*/}
 
       <div className="hidden sm:flex sm:items-center sm:gap-4">
         <div className="flex items-center gap-6">
-          {/* {isLandingPage && isLogin === 'connected' && user && (
-            <NavLink
-              to="/user-home"
-              className="text-white text-xl hover:cursor-pointer uppercase hover:underline"
-            >
-              Accueil
-            </NavLink>
-          )} */}
-          {!isLandingPage &&
-            !isUserHomePage &&
-            !isAuthFormPage &&
-            !isGuestRulesPage &&
-            isLogin === 'connected' &&
-            user &&
-            !isGamePage && (
-            <NavLink
-              to="/game"
-              className="text-white text-xl hover:cursor-pointer uppercase hover:underline"
-            >
-              Jouer
-            </NavLink>
-          )}
-          {!isLandingPage && !isRulesPage && !isGuestRulesPage && (
-            <NavLink
-              to="/rules"
-              className="text-white text-xl hover:cursor-pointer uppercase hover:underline"
-            >
-              Regles du jeu
-            </NavLink>
-          )}
+          {links
+            .filter((link) => link.to !== '/user-home')
+            .map((link) => (
+              <NavLink key={link.to} to={link.to} className="text-xl text-white uppercase hover:underline">
+                {link.label}
+              </NavLink>
+            ))}
         </div>
         <div className="flex items-center justify-between gap-6">
-          {isLogin === 'connected' && user ? (
+          {isConnected ? (
             <AvatarMenu user={user} />
           ) : (
             <div className="flex items-center gap-2">

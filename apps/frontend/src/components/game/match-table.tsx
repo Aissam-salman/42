@@ -16,6 +16,7 @@ import { PLAYER_NAMES, PLAYER_STYLES } from './players'
 import { RoundSummary } from './round-results'
 import { useTurnTimer } from './use-turn-timer'
 import { Button } from '@components/ui/button'
+import { Panel } from '@components/ui/panel'
 
 /**
  * Un seul écran pour deux joueurs : on joue à tour de rôle, avec un écran « Prêt ? » entre les deux
@@ -154,8 +155,8 @@ export function MatchTable({ match, dispatch, onNewMatch }: MatchTableProps) {
 /** Panneau centré entre deux tours : un titre, puis un texte ou un bouton. */
 function Announcement({ title, borderClass, titleClass = '', children }: AnnouncementProps) {
   return (
-    <div
-      className={`panel ${borderClass} flex flex-col items-center gap-2.5 px-7 py-4.5 text-center short:gap-1.5 short:px-4 short:py-2`}
+    <Panel
+      className={`${borderClass} flex flex-col items-center gap-2.5 px-7 py-4.5 text-center short:gap-1.5 short:px-4 short:py-2`}
     >
       <div
         className={`font-display text-3xl leading-none uppercase sm:text-4xl short:text-2xl ${titleClass}`}
@@ -163,6 +164,6 @@ function Announcement({ title, borderClass, titleClass = '', children }: Announc
         {title}
       </div>
       {children}
-    </div>
+    </Panel>
   )
 }

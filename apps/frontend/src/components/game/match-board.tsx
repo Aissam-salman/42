@@ -2,6 +2,7 @@ import { scoreHand, selectedCards } from '@api-starter-kit/engine'
 import { Hud } from './hud'
 import type { MatchBoardProps } from './models'
 import { ScorePanel } from './score-panel'
+import { Panel } from '@components/ui/panel'
 
 /**
  * Le plateau commun aux parties locale et en ligne : le HUD (avec le bouton des scores), le badge de
@@ -33,9 +34,9 @@ export function MatchBoard({
       )}
 
       {mat && (
-        <section className="panel mx-auto w-full max-w-2xl border-white p-3.5 short:p-2">
+        <Panel as="section" className="mx-auto w-full max-w-2xl border-white p-3.5 short:p-2">
           {mat}
-        </section>
+        </Panel>
       )}
 
       {children}

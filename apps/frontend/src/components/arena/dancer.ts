@@ -16,7 +16,8 @@ export function loadDancerModels(urls: readonly string[], onLoad: (index: number
   urls.forEach((url, i) => {
     Promise.all([loader.loadAsync(url), clips])
       .then(([body, c]) => onLoad(i, { scene: body.scene, animations: c.animations }))
-      .catch((err) => console.warn(`[arena] avatar ${url} non chargé, on garde la silhouette`, err))
+      // Model failed to load: keep the silhouette, without noise in the console
+      .catch(() => {})
   })
 }
 
@@ -63,7 +64,7 @@ function createDancer(model: THREE.Object3D, clips: THREE.AnimationClip[]): Danc
   for (const id of DANCE_IDS) {
     const clip = findClip(clips, id)
     // Le serveur attend DANCE_SECONDS avant la manche suivante : un clip plus long serait coupé.
-    if (Math.abs(clip.duration - DANCE_SECONDS[id]) > 0.1)
+    if (import.meta.env.DEV && Math.abs(clip.duration - DANCE_SECONDS[id]) > 0.1)
       console.warn(`[arena] « ${id} » dure ${clip.duration.toFixed(2)} s, DANCE_SECONDS dit ${DANCE_SECONDS[id]} s`)
     const action = mixer.clipAction(clip)
     action.setLoop(THREE.LoopRepeat, DANCE_REPEAT)
