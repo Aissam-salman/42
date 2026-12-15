@@ -2,6 +2,7 @@ import type { Data } from '@api-starter-kit/backend/data'
 import { Link, NavLink, useNavigate } from 'react-router'
 import { Button } from '@components/ui/button'
 import AvatarMenu from '@components/avatar-menu'
+import { Logo } from '@components/ui/logo'
 import { MenuIcon } from 'lucide-react'
 import { Menu } from '@base-ui/react/menu'
 import { cx } from 'class-variance-authority'
@@ -36,8 +37,8 @@ const Header = ({ isLogin, user, className }: HeaderProps) => {
         className
       )}
     >
-      <Link className="text-yellow-custom text-xl font-bold" to={isConnected ? '/user-home' : '/'}>
-        AURA
+      <Link to="/" aria-label="Aura, accueil" className="-my-4">
+        <Logo />
       </Link>
       {/*mobile*/}
       <div className="sm:hidden flex gap-6">
