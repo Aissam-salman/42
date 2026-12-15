@@ -5,6 +5,7 @@ import { useUserStore } from '@stores/auth-store'
 import { Button } from '@components/ui/button'
 import { getGame, leaveGame, serverMessage, setReady, startGame } from '@components/game/games-api'
 import type { WaitingRoomProps } from '@components/game/models'
+import { orNull, withAck } from '@components/game/socket-ack'
 import { Alert } from '@components/ui/alert'
 import { Panel } from '@components/ui/panel'
 import { Avatar } from '@components/ui/avatar'
@@ -43,10 +44,7 @@ export function WaitingRoom({ game: initialGame, onLeft }: WaitingRoomProps) {
 
   useEffect(() => {
     async function subscribe() {
-      await socket
-        .timeout(5000)
-        .emitWithAck('game:subscribe', gameId)
-        .catch(() => null)
+      await orNull(withAck().emitWithAck('game:subscribe', gameId))
       // ce qui a pu changer avant l'abonnement
       await refresh()
     }

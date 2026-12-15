@@ -5,21 +5,20 @@ import { createRing } from './ring'
 import { createLights, updateLights } from './lights'
 import {
   createArenaState, createMotion, recordBurst, setAuraTarget, setTargetLevel, smoothState, sinceBurst,
-  type Player,
 } from './state'
 
 import { createFighters, updateFighters, equipDancers, updateDancers } from './fighter'
 import { startDance, stopDancer } from './dancer'
-import type { DanceId } from './dances'
+import type { ShowCue } from './use-arena'
 import { createCrowd, updateCrowd } from './crowd'
 
 export interface Arena {
   resize(w: number, h: number): void
   dispose(): void
-  setLevel(level: number): void
-  setAura(player: Player, v: number): void
-  burst(player: Player): void
-  dance(player: Player, id: DanceId): void
+  /** Joue les étapes du spectacle de fin de manche, chacune à son heure. */
+  perform(cues: ShowCue[]): void
+  /** Nouvelle manche : auras et public retombent, la file est vidée. */
+  resetShow(): void
 }
 
 const MAX_DT = 0.05
@@ -55,14 +54,27 @@ export function createArena(canvas: HTMLCanvasElement, reducedMotion: boolean): 
   let disposed = false
   equipDancers(fighters, () => disposed)
 
+  // Les étapes à venir, avec leur heure sur l'horloge de la scène.
+  let queue: { at: number; cue: ShowCue }[] = []
+
+  function play({ player, dance, aura, level }: ShowCue) {
+    setAuraTarget(state, player, aura)
+    setTargetLevel(state, level)
+    recordBurst(state, player, clock.elapsedTime)
+    if (dance) startDance(fighters[player].dancer, dance)
+  }
+
   let raf = 0
   function frame() {
     raf = requestAnimationFrame(frame)
-    const dt = Math.min(clock.getDelta(), MAX_DT)
+    const rawDt = clock.getDelta()
+    const dt = Math.min(rawDt, MAX_DT)
+    while (queue.length && queue[0].at <= clock.elapsedTime) play(queue.shift()!.cue)
     smoothState(state, dt)
     const t = clock.elapsedTime
     updateFighters(fighters, state, t, sinceBurst(state, t), motion)
-    updateDancers(fighters, dt)
+    // Les danses suivent le temps réel : leur durée doit coller à DANCE_SECONDS (le serveur attend ça).
+    updateDancers(fighters, rawDt)
     updateLights(lights, state.level, motion)
     updateCrowd(crowd, t, state.level, motion)
     renderer.render(scene, camera)
@@ -70,10 +82,16 @@ export function createArena(canvas: HTMLCanvasElement, reducedMotion: boolean): 
   frame()
 
   return {
-    setLevel(l) { setTargetLevel(state, l) },
-    setAura(p, a) { setAuraTarget(state, p, a) },
-    burst(p) { recordBurst(state, p, clock.elapsedTime) },
-    dance(p, id) { startDance(fighters[p].dancer, id) },
+    perform(cues) {
+      const now = clock.elapsedTime
+      queue = cues.map((cue) => ({ at: now + cue.startMs / 1000, cue })).sort((a, b) => a.at - b.at)
+    },
+    resetShow() {
+      queue = []
+      setTargetLevel(state, 0)
+      setAuraTarget(state, 0, 0)
+      setAuraTarget(state, 1, 0)
+    },
     resize(w, h) {
       renderer.setSize(w, h, false)
       camera.aspect = w / h

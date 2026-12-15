@@ -50,29 +50,33 @@ export async function forfeitGame(id: number) {
   return await client.api.games.games.forfeit({ params: { id } }).safe()
 }
 
+const UNREACHABLE = 'Serveur injoignable, réessaie dans un instant.'
+
+/** Le message renvoyé par le serveur dans le corps de l'erreur, s'il y en a un. */
+function messageOf(error: { response?: unknown }) {
+  return (error.response as { message?: string } | undefined)?.message
+}
+
 /** Le message du serveur s'il y en a un, sinon un message générique. */
 export function serverMessage(error: { response?: unknown }) {
-  return (
-    (error.response as { message?: string } | undefined)?.message ??
-    'Serveur injoignable, réessaie dans un instant.'
-  )
+  return messageOf(error) ?? UNREACHABLE
 }
 
 /** Traduit une erreur du lobby en message pour le joueur, d'après le statut HTTP. */
 export function lobbyErrorMessage(error: { status?: number; response?: unknown }) {
-  const serverMessage = (error.response as { message?: string } | undefined)?.message ?? ''
+  const message = messageOf(error) ?? ''
   switch (error.status) {
     case 404:
       return 'Code inconnu : vérifie-le.'
     case 410:
       return 'Ce code a expiré (24 h). Demande-en un nouveau.'
     case 409:
-      if (serverMessage.includes('full')) return 'La partie est complète.'
-      if (serverMessage.includes('already in')) return 'Tu es déjà dans une partie.'
+      if (message.includes('full')) return 'La partie est complète.'
+      if (message.includes('already in')) return 'Tu es déjà dans une partie.'
       return 'Cette partie a déjà commencé.'
     case 422:
       return 'Le code fait 12 caractères (chiffres et lettres A à F).'
     default:
-      return 'Serveur injoignable, réessaie dans un instant.'
+      return UNREACHABLE
   }
 }

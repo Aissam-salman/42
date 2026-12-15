@@ -3,7 +3,7 @@ import { seededRandom } from '@api-starter-kit/engine'
 import { INK, FIGHTERS, type FighterSpec, AURA_IDLE } from './config'
 import { AURA_FADE, std } from './materials'
 import type { Motion, ArenaState, Player } from './state'
-import { attachDancer, loadDancerModel, updateDancer, type Dancer } from './dancer'
+import { attachDancer, loadDancerModels, updateDancer, type Dancer } from './dancer'
 
 export interface Fighter {
   root: THREE.Group
@@ -90,18 +90,17 @@ function createFighter(spec: FighterSpec, index: number): Fighter {
 }
 
 export function createFighters(scene: THREE.Scene): Fighters {
-  const fighters = [createFighter(FIGHTERS[0], 0), createFighter(FIGHTERS[1], 1)] as const
-  scene.add(fighters[0].root, fighters[1].root)
+  const fighters = FIGHTERS.map(createFighter) as [Fighter, Fighter]
+  for (const f of fighters) scene.add(f.root)
   return fighters
 }
 
 export function equipDancers(fighters: Fighters, isDisposed: () => boolean) {
-  loadDancerModel((src) => {
+  loadDancerModels(FIGHTERS.map((s) => s.model), (i, src) => {
     if (isDisposed()) return
-    for (const f of fighters) {
-      f.dancer = attachDancer(f.body, src, f.root === fighters[0].root ? FIGHTERS[0].color : FIGHTERS[1].color)
-      f.dancer.mixer.update(f.timeOffset)
-    }
+    const f = fighters[i]
+    f.dancer = attachDancer(f.body, src, FIGHTERS[i].color)
+    f.dancer.mixer.update(f.timeOffset)
   })
 }
 

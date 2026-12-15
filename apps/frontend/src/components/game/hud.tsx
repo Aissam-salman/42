@@ -2,6 +2,7 @@ import { GAME, PLAYER_IDS, discardsLeft, totalScore } from '@api-starter-kit/eng
 import { formatClock, formatPoints } from './format'
 import { PLAYER_NAMES, PLAYER_STYLES } from './players'
 import type { HudProps, PlayerScoreBarProps } from './models'
+import { ScoreDrawer } from './score-drawer'
 
 /** Deux barres façon jeu de combat, chrono au centre. */
 export function Hud({ match, activePlayerId, remainingMs, names = PLAYER_NAMES }: HudProps) {
@@ -43,6 +44,7 @@ export function Hud({ match, activePlayerId, remainingMs, names = PLAYER_NAMES }
             style={{ width: `${(remainingMs / (turnSeconds * 1000)) * 100}%` }}
           />
         </div>
+        <ScoreDrawer match={match} />
       </div>
     </div>
   )

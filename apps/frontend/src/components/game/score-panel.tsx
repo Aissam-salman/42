@@ -1,45 +1,35 @@
 import { formatPoints } from './format'
-import { HAND_LABELS, shortCardName } from './labels'
+import { HAND_LABELS } from './labels'
 import type { ScorePanelProps } from './models'
 
-/** Le calcul de la main posée : base de la main + points des cartes = score, puis le détail carte par carte. */
-export function ScorePanel({ result }: ScorePanelProps) {
-  const handLabel = result.hand ? HAND_LABELS[result.hand] : '—'
+/**
+ * Le badge d'une main : son nom et les points qu'elle rapporte, façon autocollant. En aperçu (cartes
+ * sélectionnées, pas encore posées), il est en pointillés et plus discret.
+ */
+export function ScorePanel({ result, isPreview = false }: ScorePanelProps) {
+  const handLabel = result.hand ? HAND_LABELS[result.hand] : 'Aucune carte'
 
   return (
-    <section className="min-w-0" aria-label="Calcul du score">
-      <header className="flex flex-col gap-2">
-        <span className="font-display text-3xl leading-none text-primary uppercase short:text-2xl">
-          {handLabel}
-        </span>
-        <div className="flex flex-wrap items-center gap-2.5 font-display text-3xl short:text-2xl">
-          <span className="score-term bg-blue-custom">{formatPoints(result.base)}</span>
-          <span>+</span>
-          <span className="score-term bg-red-custom">{formatPoints(result.cardPoints)}</span>
-          <span>=</span>
-          <span className="text-5xl leading-none text-primary short:text-4xl tabular-nums [text-shadow:0_3px_0_#000]">
-            {formatPoints(result.score)}
-          </span>
-        </div>
-      </header>
-
-      {result.steps.length > 0 ? (
-        // Le détail prend trop de place sur téléphone : on ne garde que la formule.
-        <ol className="mt-3.5 flex max-h-48 flex-col gap-0.5 overflow-y-auto text-sm max-md:hidden short:hidden">
-          {result.steps.map((step) => (
-            <li
-              key={step.card.id}
-              className="grid grid-cols-[minmax(0,1fr)_auto_90px] gap-2.5 border-l-4 border-blue-custom bg-white/5 px-2 py-1"
-            >
-              <span className="truncate">{shortCardName(step.card)}</span>
-              <span className="text-muted-foreground">+{formatPoints(step.points)} points</span>
-              <span className="text-right tabular-nums">{formatPoints(step.total)}</span>
-            </li>
-          ))}
-        </ol>
-      ) : (
-        <p className="mt-2 text-sm text-muted-foreground">Aucune carte posée.</p>
-      )}
+    <section
+      aria-label={isPreview ? 'Points possibles de la sélection' : 'Points de la main posée'}
+      aria-live={isPreview ? 'polite' : undefined}
+      className={`mx-auto flex w-fit flex-col items-center rounded-[14px] border-4 bg-dark-custom/85 px-6 py-2 backdrop-blur-[3px] short:px-4 short:py-1 ${
+        isPreview
+          ? 'border-dashed border-white/50 shadow-[4px_4px_0_#000]'
+          : '-rotate-2 border-white shadow-[6px_6px_0_#000]'
+      }`}
+    >
+      <span className="font-display text-lg leading-none tracking-widest text-white/80 uppercase short:text-sm">
+        {isPreview && <span className="text-white/50">Aperçu · </span>}
+        {handLabel}
+      </span>
+      <span
+        className={`font-display text-5xl leading-none tabular-nums [text-shadow:0_3px_0_#000] short:text-3xl ${
+          isPreview ? 'text-primary/70' : 'text-primary'
+        }`}
+      >
+        +{formatPoints(result.score)}
+      </span>
     </section>
   )
 }

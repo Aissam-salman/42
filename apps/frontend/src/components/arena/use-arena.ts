@@ -3,16 +3,24 @@ import { createArena, type Arena } from './scene'
 import type { Player } from './state'
 import type { DanceId } from './dances'
 
-
-export interface ArenaInputs {
-  level: number
-  auras: [number, number]
-  pulse: number
-  pulseBy: Player
+/** Une étape du spectacle de fin de manche. */
+export interface ShowCue {
+  player: Player
   dance: DanceId | null
+  /** Départ, en ms après la fin de la manche. */
+  startMs: number
+  aura: number
+  /** Niveau du public une fois cette étape lancée. */
+  level: number
 }
 
-export function useArena(enabled: boolean, { level, auras, pulse, pulseBy, dance }: ArenaInputs) {
+export interface ArenaInputs {
+  /** 0 pendant la manche ; une nouvelle valeur à chaque fin de manche lance le spectacle. */
+  showKey: number
+  show: ShowCue[]
+}
+
+export function useArena(enabled: boolean, { showKey, show }: ArenaInputs) {
   const wrap = useRef<HTMLDivElement>(null)
   const canvas = useRef<HTMLCanvasElement>(null)
   const arena = useRef<Arena | null>(null)
@@ -32,15 +40,10 @@ export function useArena(enabled: boolean, { level, auras, pulse, pulseBy, dance
     }
   }, [enabled])
 
-  useEffect(() => { arena.current?.setLevel(level) }, [level])
-  const [a0, a1] = auras
-  useEffect(() => { arena.current?.setAura(0, a0); arena.current?.setAura(1, a1) }, [a0, a1])
-
   useEffect(() => {
-    if (pulse === 0) return
-    arena.current?.burst(pulseBy)
-    if (dance) arena.current?.dance(pulseBy, dance)
-  }, [pulse]) // eslint-disable-line react-hooks/exhaustive-deps
+    if (showKey === 0) arena.current?.resetShow()
+    else arena.current?.perform(show)
+  }, [showKey]) // eslint-disable-line react-hooks/exhaustive-deps
 
   return { wrap, canvas }
 }

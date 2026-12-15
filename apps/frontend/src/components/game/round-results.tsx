@@ -53,9 +53,6 @@ export function RoundScoresTable({ match }: MatchViewProps) {
 export function RoundSummary({ match }: MatchViewProps) {
   const { round } = match
 
-  //// ESPACE POUR SOCKET ////
-  // Récupérer le score de chaque main jouée dans la manche (les deux joueurs) et qui la remporte.
-
   const roundScores = match.players.map((player) => player.roundScores[round] ?? 0)
   const roundWinner = leadingPlayer(roundScores)
   return (
