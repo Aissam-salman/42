@@ -2,6 +2,7 @@ import { lazy, Suspense, useEffect, useRef, useSyncExternalStore } from 'react'
 import type { GameStageProps } from './models'
 import { StageContext } from './stage-context'
 import { Button } from '@components/ui/button'
+import { Popover } from '@base-ui/react/popover'
 
 const Arena3D = lazy(() => import('@components/arena/arena-3d'))
 
@@ -75,11 +76,17 @@ export function GameStage({ arena, children }: GameStageProps) {
     []
   )
 
+  // iPhone: no Fullscreen API for pages. The button explains how to hide Safari's toolbar instead.
+  const isIphoneLike = isTouch && !canFullscreen
   const fullscreenButton =
-    isTouch && canFullscreen && !isFullscreen && !isPortrait ? (
-      <Button variant="game" size="game" onClick={enterLandscape}>
-        Plein écran
-      </Button>
+    isTouch && !isFullscreen && !isPortrait ? (
+      isIphoneLike ? (
+        <HideToolbarTip />
+      ) : (
+        <Button variant="game" size="game" onClick={enterLandscape}>
+          Plein écran
+        </Button>
+      )
     ) : null
 
   return (
@@ -88,7 +95,9 @@ export function GameStage({ arena, children }: GameStageProps) {
       // isolate : l'arène en -z-10 reste derrière le plateau, mais devant le fond de la page.
       // En plein écran, le cadre n'a plus le fond de la page : on lui remet le dégradé.
       // h-dvh : la hauteur visible réelle, qui suit l'apparition des barres du navigateur mobile.
-      className={`relative isolate flex flex-1 flex-col ${isImmersive ? 'h-dvh overflow-y-auto' : ''} ${isFullscreen ? 'background_home' : ''}`}
+      // iPhone: min-h-lvh is the height without Safari's toolbar. The page then scrolls by the
+      // toolbar height, and one swipe up shrinks the toolbar.
+      className={`relative isolate flex flex-1 flex-col ${isImmersive ? (isIphoneLike ? 'min-h-lvh' : 'h-dvh overflow-y-auto') : ''} ${isFullscreen ? 'background_home' : ''}`}
     >
       <div aria-hidden className="pointer-events-none absolute inset-0 -z-10 overflow-hidden">
         <Suspense fallback={null}>
@@ -136,5 +145,33 @@ export function GameStage({ arena, children }: GameStageProps) {
         </div>
       )}
     </div>
+  )
+}
+
+/** iPhone only: Safari has no fullscreen for pages, but its toolbar can be hidden by hand. */
+function HideToolbarTip() {
+  return (
+    <Popover.Root>
+      <Popover.Trigger render={<Button variant="game" size="game" />}>Plein écran</Popover.Trigger>
+      <Popover.Portal>
+        <Popover.Positioner
+          side="bottom"
+          align="end"
+          sideOffset={8}
+          collisionPadding={8}
+          className="z-50"
+        >
+          <Popover.Popup className="panel max-w-72 border-white p-4 text-sm text-white">
+            <Popover.Title className="mb-1 font-display text-xl tracking-wide uppercase">
+              Plein écran sur iPhone
+            </Popover.Title>
+            <Popover.Description>
+              Touche <b>aA</b> (ou <b>⋯</b>) dans la barre d'adresse, puis{' '}
+              <b>Masquer la barre d'outils</b>. Ou glisse l'écran vers le haut pour la réduire.
+            </Popover.Description>
+          </Popover.Popup>
+        </Popover.Positioner>
+      </Popover.Portal>
+    </Popover.Root>
   )
 }
