@@ -1,5 +1,3 @@
-// Le spectacle de fin de manche : chaque joueur danse à son tour, dans l'ordre de jeu de la manche.
-// Le serveur et l'arène lisent le même minutage : la manche suivante attend la fin des danses.
 import { DANCE_SECONDS, danceFor, type DanceId } from './dances.ts'
 import { playOrder } from './match.ts'
 import type { MatchState, PlayerId } from './types.ts'

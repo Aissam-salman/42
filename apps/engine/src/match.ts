@@ -1,11 +1,3 @@
-// Déroulé d'un match à 2 joueurs, en pur TS : pourra tourner tel quel côté serveur.
-//
-// Chaque joueur a son propre paquet pour tout le match. Il choisit, défausse et pose de son côté
-// (en réseau, les deux en même temps ; sur un seul écran, l'interface les fait jouer l'un après l'autre).
-// La manche est finie quand les deux ont posé. À la suivante, chacun garde les cartes qu'il n'a pas
-// posées et complète sa main depuis sa pioche. Les défausses sont un budget pour tout le match.
-// Le temps n'est pas géré ici : c'est l'appelant qui envoie `timeout` quand le chrono d'un joueur expire.
-
 import { createDeck, seededRandom, shuffle, sortHand } from './deck.ts'
 import { GAME } from './rules.ts'
 import { scoreHand } from './score.ts'

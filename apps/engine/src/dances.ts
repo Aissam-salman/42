@@ -1,13 +1,6 @@
-// Le catalogue des danses : quelle danse pour quelles cartes, et combien de temps elle dure.
-// Le minutage du spectacle qui les enchaîne est dans round-show.ts.
 import { detectHand, isRoyalFlush } from './hands.ts'
 import type { Card, HandId } from './types.ts'
 
-/**
- * Une entrée par danse : sa durée (une boucle de `all_dances.glb`, en secondes) et la main qui la déclenche.
- * Pas de `hand` = danse spéciale, choisie dans `danceFor` (royale, six_seven).
- * `clip` = nom du clip de `all_dances.glb` quand il diffère de l'id (six_seven rejoue la royale).
- */
 const DANCES = {
   quinte_flush_royale: { seconds: 4.33 },
   quinte_flush: { seconds: 4.33, hand: 'straight_flush' },

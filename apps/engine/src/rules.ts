@@ -1,8 +1,5 @@
 import type { HandId, Rank } from './types.ts'
 
-// Règles du jeu, fixes : rien ne se règle pendant une partie. Que des nombres : les noms et
-// couleurs affichés sont dans l'interface.
-
 /** Points de base de chaque main, ajoutés aux points des cartes qui comptent. */
 export const HAND_POINTS: Record<HandId, number> = {
   high_card: 0,
