@@ -211,7 +211,7 @@ export function OnlineMatch({ gameId }: OnlineMatchProps) {
 
   return (
     <GameStage arena={arenaInputs(view)}>
-      {(fullscreenButton) => (
+      {(stageButtons) => (
         <main className="mx-auto flex w-full max-w-7xl flex-1 flex-col gap-3 px-4 py-4 sm:px-6 lg:px-8 short:gap-1 short:py-1">
           <div className="flex flex-wrap items-center justify-between gap-2 text-white">
             <p className="font-display text-xl tracking-wide uppercase short:text-sm">
@@ -219,7 +219,7 @@ export function OnlineMatch({ gameId }: OnlineMatchProps) {
               <span className={PLAYER_STYLES[opponent].text}>{names[opponent]}</span>
             </p>
             <span className="flex gap-2">
-              {fullscreenButton}
+              {stageButtons}
               {confirmForfeit ? (
                 <span className="flex gap-2">
                   <Button variant="game" size="game" onClick={forfeit}>
