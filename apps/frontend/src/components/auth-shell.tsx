@@ -15,10 +15,11 @@ interface AuthShellProps {
 /** Login and signup frame: a hook with the two cards on the left, the form in a game panel. */
 export function AuthShell({ title, tagline, children }: AuthShellProps) {
   return (
-    <>
-      <main className="relative isolate flex flex-1 items-center justify-center overflow-hidden px-4 py-8 sm:py-12">
-        <div aria-hidden="true" className="background_split" />
-        <FloatingSuits />
+    // The footer sits inside the main: the diagonal background covers the whole page
+    <main className="relative isolate flex flex-1 flex-col overflow-hidden">
+      <div aria-hidden="true" className="background_split" />
+      <FloatingSuits />
+      <div className="flex flex-1 items-center justify-center px-4 py-8 sm:py-12">
         <div className="grid w-full max-w-5xl items-center gap-8 lg:grid-cols-2 lg:gap-14">
           <div className="flex flex-col gap-3 text-center lg:text-left motion-safe:animate-fade-up">
             <h1 className="font-display text-5xl leading-[0.95] text-white uppercase shadow_custom sm:text-6xl lg:text-8xl">
@@ -43,8 +44,8 @@ export function AuthShell({ title, tagline, children }: AuthShellProps) {
             {children}
           </Panel>
         </div>
-      </main>
+      </div>
       <LegalFooter />
-    </>
+    </main>
   )
 }
