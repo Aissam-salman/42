@@ -3,6 +3,9 @@ import type { GameStageProps } from './models'
 import { StageContext } from './stage-context'
 import { Button } from '@components/ui/button'
 import { Popover } from '@base-ui/react/popover'
+import { Volume2, VolumeX } from 'lucide-react'
+import { useSoundStore } from '@stores/sound-store'
+import { useGameAudio } from './use-game-audio'
 
 const Arena3D = lazy(() => import('@components/arena/arena-3d'))
 
@@ -42,6 +45,7 @@ type LockableOrientation = ScreenOrientation & {
  */
 export function GameStage({ arena, children }: GameStageProps) {
   const stage = useRef<HTMLDivElement>(null)
+  useGameAudio(arena)
   const isTouch = useMediaQuery(TOUCH_QUERY)
   const isPortrait = useMediaQuery(PORTRAIT_QUERY)
   const isFullscreen = useSyncExternalStore(
@@ -88,6 +92,12 @@ export function GameStage({ arena, children }: GameStageProps) {
         </Button>
       )
     ) : null
+  const stageButtons = (
+    <>
+      <SoundButton />
+      {fullscreenButton}
+    </>
+  )
 
   return (
     <div
@@ -105,7 +115,7 @@ export function GameStage({ arena, children }: GameStageProps) {
         </Suspense>
       </div>
 
-      <StageContext value={stage}>{children(fullscreenButton)}</StageContext>
+      <StageContext value={stage}>{children(stageButtons)}</StageContext>
 
       {isTouch && isPortrait && (
         <div
@@ -173,5 +183,21 @@ function HideToolbarTip() {
         </Popover.Positioner>
       </Popover.Portal>
     </Popover.Root>
+  )
+}
+
+function SoundButton() {
+  const muted = useSoundStore((state) => state.muted)
+  const toggleMuted = useSoundStore((state) => state.toggleMuted)
+  return (
+    <Button
+      variant="game"
+      size="game"
+      onClick={toggleMuted}
+      aria-pressed={!muted}
+      aria-label={muted ? 'Activer le son' : 'Couper le son'}
+    >
+      {muted ? <VolumeX aria-hidden /> : <Volume2 aria-hidden />}
+    </Button>
   )
 }
