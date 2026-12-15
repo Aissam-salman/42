@@ -22,6 +22,7 @@ const DANCE_TIER: Record<DanceId, Tier> = {
   carre: 'high',
   quinte_flush: 'high',
   quinte_flush_royale: 'high',
+  six_seven: 'high',
 }
 
 /** The high track is mixed quieter than the others. */
