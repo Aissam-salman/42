@@ -3,11 +3,11 @@ import { DANCE_SECONDS, type DanceId } from '@components/arena/dances'
 import type { ArenaInputs } from '@components/arena/use-arena'
 import { useSoundStore } from '@stores/sound-store'
 
-// CC0 tracks from OpenGameArt (see public/audio/CREDITS.md).
+// One artist for all tracks, so the ambiance and the dances share a style (public/audio/CREDITS.md).
 const AMBIANCE_URL = '/audio/ambiance.m4a'
-const AMBIANCE_VOLUME = 0.1
+const AMBIANCE_VOLUME = 0.4
 /** Ambiance volume while a dance plays: the dance track takes over. */
-const AMBIANCE_DUCKED = 0.08
+const AMBIANCE_DUCKED = 0.15
 
 type Tier = 'low' | 'mid' | 'high'
 
@@ -25,8 +25,8 @@ const DANCE_TIER: Record<DanceId, Tier> = {
   six_seven: 'high',
 }
 
-/** The high track is mixed quieter than the others. */
-const TIER_VOLUME: Record<Tier, number> = { low: 0.6, mid: 0.6, high: 0.9 }
+/** Files are leveled: the dance stays a bit above the ambiance, not a jump in volume. */
+const TIER_VOLUME: Record<Tier, number> = { low: 0.5, mid: 0.55, high: 0.6 }
 
 const FADE_MS = 400
 
@@ -108,8 +108,10 @@ export function useGameAudio({ showKey, show }: ArenaInputs) {
           const loop = ambiance.current
           if (!track || !loop) return
           track.currentTime = 0
-          track.volume = TIER_VOLUME[DANCE_TIER[dance]]
+          // Fade in, so the dance takes over from the ambiance instead of cutting in
+          track.volume = 0
           play(track)
+          cancels.push(fade(track, TIER_VOLUME[DANCE_TIER[dance]]))
           cancels.push(fade(loop, AMBIANCE_DUCKED))
           timers.push(
             setTimeout(
