@@ -15,6 +15,7 @@ import { MatchBoard } from './match-board'
 import type { AnnouncementProps, MatchTableProps, PlayerId, Screen } from './models'
 import { PLAYER_NAMES, PLAYER_STYLES } from './players'
 import { RoundSummary } from './round-results'
+import { Confetti } from './confetti'
 import { useTurnTimer } from './use-turn-timer'
 import { Button } from '@components/ui/button'
 import { Panel } from '@components/ui/panel'
@@ -137,15 +138,18 @@ export function MatchTable({ match, dispatch, onNewMatch }: MatchTableProps) {
             )}
 
             {screen === 'roundSummary' && showDone && isMatchOver(match) && (
-              <Announcement
-                title={`${winner === null ? 'Égalité !' : `${PLAYER_NAMES[winner]} gagne !`} ${firstTotal} – ${secondTotal}`}
-                borderClass="border-white"
-                titleClass={winner === null ? '' : PLAYER_STYLES[winner].text}
-              >
-                <Button variant="alternative" size="big" onClick={onNewMatch} autoFocus>
-                  Nouveau match
-                </Button>
-              </Announcement>
+              <>
+                {winner !== null && <Confetti />}
+                <Announcement
+                  title={`${winner === null ? 'Égalité !' : `${PLAYER_NAMES[winner]} gagne !`} ${firstTotal} – ${secondTotal}`}
+                  borderClass="border-white"
+                  titleClass={winner === null ? '' : PLAYER_STYLES[winner].text}
+                >
+                  <Button variant="alternative" size="big" onClick={onNewMatch} autoFocus>
+                    Nouveau match
+                  </Button>
+                </Announcement>
+              </>
             )}
           </div>
         )}
@@ -158,7 +162,7 @@ export function MatchTable({ match, dispatch, onNewMatch }: MatchTableProps) {
 function Announcement({ title, borderClass, titleClass = '', children }: AnnouncementProps) {
   return (
     <Panel
-      className={`${borderClass} flex flex-col items-center gap-2.5 px-7 py-4.5 text-center short:gap-1.5 short:px-4 short:py-2`}
+      className={`${borderClass} flex flex-col items-center gap-2.5 px-7 py-4.5 text-center motion-safe:animate-pop-in short:gap-1.5 short:px-4 short:py-2`}
     >
       <div
         className={`font-display text-3xl leading-none uppercase sm:text-4xl short:text-2xl ${titleClass}`}
