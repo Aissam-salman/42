@@ -2,6 +2,7 @@ import Home from '@/pages/home'
 import { RootErrorBoundary } from '@/error'
 import AuthLayout from '@layouts/auth-layout'
 import RootLayout from '@layouts/root-layout'
+import AccountLayout from '@layouts/account-layout'
 import Game from '@/pages/game'
 import OnlineGame from '@/pages/online-game'
 import Login from '@/pages/auth/login'
@@ -66,6 +67,7 @@ export const routes = [
           },
           {
             path: '/account',
+            element: <AccountLayout />,
             children: [
               { index: true, element: <Profil /> },
               { path: 'security', element: <Security /> },
@@ -79,8 +81,8 @@ export const routes = [
             path: '/score',
             element: <Score />,
           },
-        ]
-      }
-    ]
+        ],
+      },
+    ],
   },
 ]
