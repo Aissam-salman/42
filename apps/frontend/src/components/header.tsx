@@ -1,5 +1,5 @@
 import type { Data } from '@api-starter-kit/backend/data'
-import { Link, NavLink, useLocation, useNavigate } from 'react-router'
+import { Link, NavLink, useNavigate } from 'react-router'
 import { Button } from '@components/ui/button'
 import AvatarMenu from '@components/avatar-menu'
 import { MenuIcon } from 'lucide-react'
@@ -12,20 +12,21 @@ interface HeaderProps {
   className?: string
 }
 
-// Pages that already lead to a game, or where the player is not logged in yet
-const PAGES_WITHOUT_PLAY = ['/', '/user-home', '/game', '/login', '/signup']
+// Same links on every page: only the current one changes style
+const CONNECTED_LINKS = [
+  { to: '/user-home', label: 'Accueil' },
+  { to: '/game', label: 'Jouer' },
+  { to: '/score', label: 'Score' },
+  { to: '/rules', label: 'Regles du jeu' },
+]
+const GUEST_LINKS = [{ to: '/rules', label: 'Regles du jeu' }]
 
 const Header = ({ isLogin, user, className }: HeaderProps) => {
   const navigate = useNavigate()
-  const { pathname } = useLocation()
   const isConnected = isLogin === 'connected' && user !== null
 
   // Nav links, shared by the mobile menu and the desktop bar
-  const links = [
-    { to: '/user-home', label: 'Accueil', show: isConnected && pathname === '/' },
-    { to: '/game', label: 'Jouer', show: isConnected && !PAGES_WITHOUT_PLAY.includes(pathname) },
-    { to: '/rules', label: 'Regles du jeu', show: pathname !== '/' && pathname !== '/rules' },
-  ].filter((link) => link.show)
+  const links = isConnected ? CONNECTED_LINKS : GUEST_LINKS
 
   return (
     <header
@@ -35,10 +36,7 @@ const Header = ({ isLogin, user, className }: HeaderProps) => {
         className
       )}
     >
-      <Link
-        className="text-yellow-custom text-xl font-bold"
-        to={isConnected ? '/user-home' : '/'}
-      >
+      <Link className="text-yellow-custom text-xl font-bold" to={isConnected ? '/user-home' : '/'}>
         AURA
       </Link>
       {/*mobile*/}
@@ -56,7 +54,14 @@ const Header = ({ isLogin, user, className }: HeaderProps) => {
               <Menu.Popup className={'p-5 text-left'}>
                 {links.map((link) => (
                   <Menu.Item key={link.to}>
-                    <NavLink to={link.to} className="hover:underline">
+                    <NavLink
+                      to={link.to}
+                      className={({ isActive }) =>
+                        isActive
+                          ? 'text-yellow-custom underline underline-offset-4'
+                          : 'hover:underline'
+                      }
+                    >
                       {link.label}
                     </NavLink>
                   </Menu.Item>
@@ -85,13 +90,20 @@ const Header = ({ isLogin, user, className }: HeaderProps) => {
 
       <div className="hidden sm:flex sm:items-center sm:gap-4">
         <div className="flex items-center gap-6">
-          {links
-            .filter((link) => link.to !== '/user-home')
-            .map((link) => (
-              <NavLink key={link.to} to={link.to} className="text-xl text-white uppercase hover:underline">
-                {link.label}
-              </NavLink>
-            ))}
+          {links.map((link) => (
+            <NavLink
+              key={link.to}
+              to={link.to}
+              className={({ isActive }) =>
+                cx(
+                  'text-xl uppercase underline-offset-4',
+                  isActive ? 'text-yellow-custom underline' : 'text-white hover:underline'
+                )
+              }
+            >
+              {link.label}
+            </NavLink>
+          ))}
         </div>
         <div className="flex items-center justify-between gap-6">
           {isConnected ? (
