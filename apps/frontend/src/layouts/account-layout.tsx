@@ -10,7 +10,7 @@ const TABS = [
 /** Account pages: title, Profil / Sécurité tabs, and the page in a game panel. */
 const AccountLayout = () => {
   return (
-    <main className="flex flex-1 flex-col items-center px-4 py-8 sm:py-12">
+    <main className="flex flex-1 flex-col items-center justify-center px-4 py-8 sm:py-12">
       <div className="flex w-full max-w-2xl flex-col items-center gap-5">
         <h1 className="text-center font-display text-5xl tracking-wide text-white uppercase text-shadow-hard sm:text-6xl">
           Mon compte
