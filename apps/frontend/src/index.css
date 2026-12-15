@@ -17,6 +17,13 @@
   --breakpoint-xs: 25rem;
   /* Hard black shadow under game texts: `text-shadow-hard` */
   --text-shadow-hard: 0 2px 0 #000;
+  /* Logo card spinning slowly on itself: `animate-logo-spin` */
+  --animate-logo-spin: logo-spin 9s linear infinite;
+  @keyframes logo-spin {
+    to {
+      transform: rotateY(360deg);
+    }
+  }
 }
 
 /* Semantic tokens used by ui components */
