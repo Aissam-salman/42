@@ -35,4 +35,6 @@ export const LOBBY_LIMITS = {
 
 export const RECONNECTION_LIMITS = {
   GRACE_PERIOD_SECONDS: 60,
+  /** Waiting room: short, just enough for a page reload, so a closed tab does not leave a ghost lobby. */
+  LOBBY_GRACE_PERIOD_SECONDS: 15,
 } as const

@@ -4,9 +4,11 @@ import { CardFace } from '@/components/game/card-face'
 import { Button } from '@components/ui/button'
 import { useNavigate } from 'react-router'
 import LegalFooter from '@components/legal-footer'
+import { useUserStore } from '@stores/auth-store'
 
 function Home() {
   const navigate = useNavigate()
+  const isConnected = useUserStore((state) => state.status === 'connected' && state.user !== null)
   return (
     <main className="flex flex-col flex-1 justify-between overflow-hidden relative isolate">
       <section className="flex flex-col items-center gap-4 mb-8">
@@ -41,6 +43,14 @@ function Home() {
         <p className="text-white text-center xl:text-xl">
           Le poker en mode battle d'aura. Un seul repart avec la table.
         </p>
+        <Button
+          variant="alternative"
+          size="home"
+          onClick={() => navigate(isConnected ? '/user-home' : '/login')}
+          className="xl:text-4xl xl:py-4"
+        >
+          Jouer
+        </Button>
         <Button
           variant="alternative"
           size="home"

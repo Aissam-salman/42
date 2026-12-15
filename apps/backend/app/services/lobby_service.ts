@@ -8,12 +8,16 @@ import Game from '#models/game'
 import GamesUser from '#models/games_user'
 import { Exception } from '@adonisjs/core/exceptions'
 import db from '@adonisjs/lucid/services/db'
+import realtime from '#services/realtime'
 import type { TransactionClientContract } from '@adonisjs/lucid/types/database'
 import { DateTime } from 'luxon'
 import { randomBytes } from 'node:crypto'
 
 /** The engine plays 1 vs 1 only: quick games are 2-player lobbies. */
 const MATCHMAKING_PLAYERS = 2
+
+/** Arbitrary key of the PostgreSQL advisory lock that serializes quick-game searches. */
+const MATCHMAKING_LOCK_KEY = 4242
 
 export interface CreateLobbyPayload {
   isPrivate?: boolean
@@ -52,6 +56,9 @@ export default class LobbyService {
 
   async matchmake(userId: number): Promise<MatchmakeResult> {
     return db.transaction(async (trx) => {
+      // One search at a time: two players clicking together must not each create their own lobby
+      // (FOR UPDATE below locks nothing while no lobby exists yet). Released at commit/rollback.
+      await trx.rawQuery('SELECT pg_advisory_xact_lock(?)', [MATCHMAKING_LOCK_KEY])
       await trx.from('users').where('id', userId).forUpdate().first()
 
       const existingMembership = await this.findActiveMembership(trx, userId)
@@ -111,7 +118,11 @@ export default class LobbyService {
         }
 
         const activePlayersCount = await this.countActivePlayers(trx, candidate.id)
-        if (candidate.status === GAME_STATUS.WAITING && activePlayersCount < candidate.maxPlayers) {
+        if (
+          candidate.status === GAME_STATUS.WAITING &&
+          activePlayersCount < candidate.maxPlayers &&
+          (await this.everyoneIsHere(trx, candidate.id))
+        ) {
           matchedGame = candidate
         } else {
           excludedGameIds.push(candidate.id)
@@ -384,6 +395,19 @@ export default class LobbyService {
     }
 
     return query.first()
+  }
+
+  /** A ghost lobby (tab closed, or left over from before a restart) must not catch a quick game. */
+  private async everyoneIsHere(trx: TransactionClientContract, gameId: number): Promise<boolean> {
+    const players = await GamesUser.query({ client: trx })
+      .where('game_id', gameId)
+      .whereNot('player_status', PLAYER_STATUS.LEFT)
+    return players.every(
+      (player) =>
+        player.playerStatus !== PLAYER_STATUS.DISCONNECTED &&
+        player.userId !== null &&
+        realtime.isOnline(player.userId)
+    )
   }
 
   private async countActivePlayers(
