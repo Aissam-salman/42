@@ -1,6 +1,12 @@
 import { lazy, Suspense, useEffect, useRef, useSyncExternalStore } from 'react'
 import type { GameStageProps } from './models'
+import { StageContext } from './stage-context'
+import { useMediaQuery } from '@lib/use-media-query'
 import { Button } from '@components/ui/button'
+import { Popover } from '@base-ui/react/popover'
+import { Volume2, VolumeX } from 'lucide-react'
+import { useSoundStore } from '@stores/sound-store'
+import { useGameAudio } from './use-game-audio'
 
 const Arena3D = lazy(() => import('@components/arena/arena-3d'))
 
@@ -10,18 +16,6 @@ const PORTRAIT_QUERY = '(orientation: portrait)'
 const BROWSER_FULLSCREEN_QUERY = '(display-mode: fullscreen)'
 /** Posé sur <html> pendant une partie en plein écran : le header du site se cache (header.tsx). */
 const IMMERSIVE_ATTRIBUTE = 'data-immersive'
-
-/** Une media query lue comme un état React : le rendu suit la rotation du téléphone. */
-function useMediaQuery(query: string) {
-  return useSyncExternalStore(
-    (onChange) => {
-      const list = window.matchMedia(query)
-      list.addEventListener('change', onChange)
-      return () => list.removeEventListener('change', onChange)
-    },
-    () => window.matchMedia(query).matches
-  )
-}
 
 function subscribeFullscreen(onChange: () => void) {
   document.addEventListener('fullscreenchange', onChange)
@@ -40,6 +34,7 @@ type LockableOrientation = ScreenOrientation & {
  */
 export function GameStage({ arena, children }: GameStageProps) {
   const stage = useRef<HTMLDivElement>(null)
+  useGameAudio(arena)
   const isTouch = useMediaQuery(TOUCH_QUERY)
   const isPortrait = useMediaQuery(PORTRAIT_QUERY)
   const isFullscreen = useSyncExternalStore(
@@ -74,12 +69,24 @@ export function GameStage({ arena, children }: GameStageProps) {
     []
   )
 
+  // iPhone: no Fullscreen API for pages. The button explains how to hide Safari's toolbar instead.
+  const isIphoneLike = isTouch && !canFullscreen
   const fullscreenButton =
-    isTouch && canFullscreen && !isFullscreen && !isPortrait ? (
-      <Button variant="game" size="game" onClick={enterLandscape}>
-        Plein écran
-      </Button>
+    isTouch && !isFullscreen && !isPortrait ? (
+      isIphoneLike ? (
+        <HideToolbarTip />
+      ) : (
+        <Button variant="game" size="game" onClick={enterLandscape}>
+          Plein écran
+        </Button>
+      )
     ) : null
+  const stageButtons = (
+    <>
+      <SoundButton />
+      {fullscreenButton}
+    </>
+  )
 
   return (
     <div
@@ -87,7 +94,9 @@ export function GameStage({ arena, children }: GameStageProps) {
       // isolate : l'arène en -z-10 reste derrière le plateau, mais devant le fond de la page.
       // En plein écran, le cadre n'a plus le fond de la page : on lui remet le dégradé.
       // h-dvh : la hauteur visible réelle, qui suit l'apparition des barres du navigateur mobile.
-      className={`relative isolate flex flex-1 flex-col ${isImmersive ? 'h-dvh overflow-y-auto' : ''} ${isFullscreen ? 'background_home' : ''}`}
+      // iPhone: min-h-lvh is the height without Safari's toolbar. The page then scrolls by the
+      // toolbar height, and one swipe up shrinks the toolbar.
+      className={`relative isolate flex flex-1 flex-col ${isImmersive ? (isIphoneLike ? 'min-h-lvh' : 'h-dvh overflow-y-auto') : ''} ${isFullscreen ? 'background_home' : ''}`}
     >
       <div aria-hidden className="pointer-events-none absolute inset-0 -z-10 overflow-hidden">
         <Suspense fallback={null}>
@@ -95,7 +104,7 @@ export function GameStage({ arena, children }: GameStageProps) {
         </Suspense>
       </div>
 
-      {children(fullscreenButton)}
+      <StageContext value={stage}>{children(stageButtons)}</StageContext>
 
       {isTouch && isPortrait && (
         <div
@@ -135,5 +144,55 @@ export function GameStage({ arena, children }: GameStageProps) {
         </div>
       )}
     </div>
+  )
+}
+
+/** iPhone only: Safari has no fullscreen for pages, but its toolbar can be hidden by hand. */
+function HideToolbarTip() {
+  return (
+    <Popover.Root>
+      <Popover.Trigger
+        render={
+          <Button variant="game" size="game">
+            Plein écran
+          </Button>
+        }
+      />
+      <Popover.Portal>
+        <Popover.Positioner
+          side="bottom"
+          align="end"
+          sideOffset={8}
+          collisionPadding={8}
+          className="z-50"
+        >
+          <Popover.Popup className="panel max-w-72 border-white p-4 text-sm text-white">
+            <Popover.Title className="mb-1 font-display text-xl tracking-wide uppercase">
+              Plein écran sur iPhone
+            </Popover.Title>
+            <Popover.Description>
+              Touche <b>aA</b> (ou <b>⋯</b>) dans la barre d'adresse, puis{' '}
+              <b>Masquer la barre d'outils</b>. Ou glisse l'écran vers le haut pour la réduire.
+            </Popover.Description>
+          </Popover.Popup>
+        </Popover.Positioner>
+      </Popover.Portal>
+    </Popover.Root>
+  )
+}
+
+function SoundButton() {
+  const muted = useSoundStore((state) => state.muted)
+  const toggleMuted = useSoundStore((state) => state.toggleMuted)
+  return (
+    <Button
+      variant="game"
+      size="game"
+      onClick={toggleMuted}
+      aria-pressed={!muted}
+      aria-label={muted ? 'Activer le son' : 'Couper le son'}
+    >
+      {muted ? <VolumeX aria-hidden /> : <Volume2 aria-hidden />}
+    </Button>
   )
 }

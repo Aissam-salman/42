@@ -3,25 +3,13 @@
 // on les réexporte ici pour n'avoir qu'un seul fichier à ouvrir.
 
 import type { Dispatch, ReactNode } from 'react'
-import type {
-  Card,
-  MatchAction,
-  MatchState,
-  PlayerId,
-  ScoreResult,
-} from '@api-starter-kit/engine'
+import type { Card, MatchAction, MatchState, PlayerId, ScoreResult } from '@api-starter-kit/engine'
 import type { ArenaInputs } from '@components/arena/use-arena'
 import type { createPrivateGame } from './games-api'
 
 // ─── Moteur ───
 
-export type {
-  MatchAction,
-  MatchState,
-  PlayerId,
-  Rank,
-  SuitId,
-} from '@api-starter-kit/engine'
+export type { MatchAction, MatchState, PlayerId, Rank, SuitId } from '@api-starter-kit/engine'
 
 // ─── Table de jeu (match-table.tsx) ───
 
@@ -160,6 +148,6 @@ export interface OnlineMatchProps {
 export interface GameStageProps {
   /** Ce que montre l'arène 3D, posée en fond derrière le plateau (chargée à la demande). */
   arena: ArenaInputs
-  /** Reçoit le bouton « Plein écran » (null quand il n'a pas lieu d'être) pour le ranger où il faut. */
-  children: (fullscreenButton: ReactNode) => ReactNode
+  /** Receives the stage buttons (sound, and fullscreen when it applies) to place them where needed. */
+  children: (stageButtons: ReactNode) => ReactNode
 }

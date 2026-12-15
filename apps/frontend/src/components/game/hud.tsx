@@ -1,5 +1,7 @@
+import type { CSSProperties } from 'react'
 import { GAME, PLAYER_IDS, discardsLeft, totalScore } from '@api-starter-kit/engine'
 import { formatClock, formatPoints } from './format'
+import { HEAT_MIN, SCORE_GOAL, flameOf, heatOf } from './heat'
 import { PLAYER_NAMES, PLAYER_STYLES } from './players'
 import type { HudProps, PlayerScoreBarProps } from './models'
 import { ScoreDrawer } from './score-drawer'
@@ -51,11 +53,15 @@ export function Hud({ match, activePlayerId, remainingMs, names = PLAYER_NAMES }
 }
 
 function PlayerScoreBar({ match, playerId, isActive, name }: PlayerScoreBarProps) {
-  const totals = match.players.map(totalScore)
+  const total = totalScore(match.players[playerId])
+  const heat = heatOf(total)
+  const isHot = heat >= HEAT_MIN
   const isRightSide = playerId === 1
+  const flameCount = isHot ? Math.round(heat * 9) : 0
   return (
     <div
       className={`row-start-1 flex min-w-0 flex-col gap-1 ${isRightSide ? 'col-start-3 text-right' : 'col-start-1'}`}
+      style={{ '--heat': heat } as CSSProperties}
     >
       <div
         className={`flex items-baseline justify-between gap-2 font-display text-lg tracking-wider uppercase sm:text-2xl short:text-base text-shadow-hard ${isRightSide ? 'flex-row-reverse' : ''}`}
@@ -66,17 +72,44 @@ function PlayerScoreBar({ match, playerId, isActive, name }: PlayerScoreBarProps
         >
           {name}
         </span>
-        <b className="text-xl font-normal text-primary tabular-nums sm:text-3xl short:text-xl">
-          {formatPoints(totals[playerId])}
+        <b
+          className={`text-xl font-normal tabular-nums sm:text-3xl short:text-xl ${isHot ? 'heat-text heat-shake' : 'text-primary'}`}
+        >
+          {formatPoints(total)}
+          <span className="ml-1 text-xs text-white/60 sm:text-sm">/ {SCORE_GOAL}</span>
         </b>
       </div>
       <div
-        className={`flex h-3.5 border-2 bg-dark-custom/70 shadow-[4px_4px_0_#000] sm:h-5.5 sm:border-3 short:h-3.5 short:border-2 ${isRightSide ? 'justify-end' : ''} ${isActive ? 'border-primary' : 'border-white'}`}
+        className={`relative flex h-3.5 border-2 bg-dark-custom/70 sm:h-5.5 sm:border-3 short:h-3.5 short:border-2 ${isRightSide ? 'justify-end' : ''} ${isActive ? 'border-primary' : 'border-white'} ${isHot ? 'heat-bar heat-shake' : 'shadow-[4px_4px_0_#000]'}`}
       >
         <div
           className={`h-full transition-[width] duration-500 ${PLAYER_STYLES[playerId].background}`}
-          style={{ width: `${(totals[playerId] / Math.max(1, ...totals)) * 100}%` }}
+          style={{ width: `${heat * 100}%` }}
         />
+        {/* Flammes au bord du remplissage */}
+        <div
+          aria-hidden
+          className="absolute top-0 h-0 w-0 transition-[left,right] duration-500"
+          style={{ [isRightSide ? 'right' : 'left']: `${heat * 100}%` }}
+        >
+          {Array.from({ length: flameCount }, (_, i) => {
+            const flame = flameOf(i)
+            return (
+              <span
+                key={i}
+                className="flame"
+                style={
+                  {
+                    'left': flame.left,
+                    '--dx': flame.dx,
+                    '--dur': flame.dur,
+                    '--delay': flame.delay,
+                  } as CSSProperties
+                }
+              />
+            )
+          })}
+        </div>
       </div>
       <div className="font-display text-sm tracking-wider text-white/80 uppercase sm:text-base short:text-xs text-shadow-hard">
         Défausses{' '}

@@ -4,6 +4,7 @@ import {
   getWinner,
   isMatchOver,
   isRoundOver,
+  playOrder,
   roundShowMs,
   scoreHand,
   totalScore,
@@ -14,6 +15,7 @@ import { MatchBoard } from './match-board'
 import type { AnnouncementProps, MatchTableProps, PlayerId, Screen } from './models'
 import { PLAYER_NAMES, PLAYER_STYLES } from './players'
 import { RoundSummary } from './round-results'
+import { Confetti } from './confetti'
 import { useTurnTimer } from './use-turn-timer'
 import { Button } from '@components/ui/button'
 import { Panel } from '@components/ui/panel'
@@ -33,8 +35,8 @@ export function MatchTable({ match, dispatch, onNewMatch }: MatchTableProps) {
   const [revealedPlayer, setRevealedPlayer] = useState<PlayerId | null>(null)
 
   // Qui commence alterne à chaque manche ; le prochain à jouer est le premier qui n'a pas posé.
-  const playOrder: PlayerId[] = match.round % 2 ? [1, 0] : [0, 1]
-  const nextPlayerId = playOrder.find((id) => match.players[id].playedCards === null) ?? null
+  const order = playOrder(match.round)
+  const nextPlayerId = order.find((id) => match.players[id].playedCards === null) ?? null
 
   // Fin de manche : l'arène fait danser les deux joueurs l'un après l'autre. La suite (manche
   // suivante ou résultat) n'apparaît qu'une fois le spectacle fini.
@@ -50,7 +52,7 @@ export function MatchTable({ match, dispatch, onNewMatch }: MatchTableProps) {
   // L'écran se déduit de l'état : rien à garder en double.
   const screen: Screen = isPlaying
     ? 'playing'
-    : revealedPlayer !== null
+    : revealedPlayer !== null && nextPlayerId !== null
       ? 'showingPlay'
       : nextPlayerId === null
         ? 'roundSummary'
@@ -117,9 +119,7 @@ export function MatchTable({ match, dispatch, onNewMatch }: MatchTableProps) {
                 onClick={() => setRevealedPlayer(null)}
                 autoFocus
               >
-                {nextPlayerId === null
-                  ? 'Bilan de la manche'
-                  : `Au tour de ${PLAYER_NAMES[nextPlayerId]}`}
+                {`Au tour de ${PLAYER_NAMES[nextPlayerId!]}`}
               </Button>
             )}
 
@@ -127,7 +127,10 @@ export function MatchTable({ match, dispatch, onNewMatch }: MatchTableProps) {
               <Button
                 variant="alternative"
                 size="big"
-                onClick={() => dispatch({ type: 'nextRound' })}
+                onClick={() => {
+                  setRevealedPlayer(null)
+                  dispatch({ type: 'nextRound' })
+                }}
                 autoFocus
               >
                 Manche {match.round + 2}
@@ -135,15 +138,18 @@ export function MatchTable({ match, dispatch, onNewMatch }: MatchTableProps) {
             )}
 
             {screen === 'roundSummary' && showDone && isMatchOver(match) && (
-              <Announcement
-                title={`${winner === null ? 'Égalité !' : `${PLAYER_NAMES[winner]} gagne !`} ${firstTotal} – ${secondTotal}`}
-                borderClass="border-white"
-                titleClass={winner === null ? '' : PLAYER_STYLES[winner].text}
-              >
-                <Button variant="alternative" size="big" onClick={onNewMatch} autoFocus>
-                  Nouveau match
-                </Button>
-              </Announcement>
+              <>
+                {winner !== null && <Confetti />}
+                <Announcement
+                  title={`${winner === null ? 'Égalité !' : `${PLAYER_NAMES[winner]} gagne !`} ${firstTotal} – ${secondTotal}`}
+                  borderClass="border-white"
+                  titleClass={winner === null ? '' : PLAYER_STYLES[winner].text}
+                >
+                  <Button variant="alternative" size="big" onClick={onNewMatch} autoFocus>
+                    Nouveau match
+                  </Button>
+                </Announcement>
+              </>
             )}
           </div>
         )}
@@ -156,7 +162,7 @@ export function MatchTable({ match, dispatch, onNewMatch }: MatchTableProps) {
 function Announcement({ title, borderClass, titleClass = '', children }: AnnouncementProps) {
   return (
     <Panel
-      className={`${borderClass} flex flex-col items-center gap-2.5 px-7 py-4.5 text-center short:gap-1.5 short:px-4 short:py-2`}
+      className={`${borderClass} flex flex-col items-center gap-2.5 px-7 py-4.5 text-center motion-safe:animate-pop-in short:gap-1.5 short:px-4 short:py-2`}
     >
       <div
         className={`font-display text-3xl leading-none uppercase sm:text-4xl short:text-2xl ${titleClass}`}

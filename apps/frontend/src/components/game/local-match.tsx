@@ -19,17 +19,22 @@ export function LocalMatch({ onQuit }: LocalMatchProps) {
 
   return (
     <GameStage arena={arenaInputs(match)}>
-      {(fullscreenButton) => (
+      {(stageButtons) => (
         <main className="mx-auto flex w-full max-w-7xl flex-1 flex-col px-4 py-4 sm:px-6 lg:px-8 short:py-1">
           <div className="mb-2 flex justify-end gap-2 short:mb-0">
-            {fullscreenButton}
+            {stageButtons}
             <Button variant="game" size="game" onClick={onQuit}>
               Menu
             </Button>
           </div>
           {/* Un nouveau seed = un nouveau match : la clé remonte la table et remet son état local
           (chrono, écran « Prêt ? ») à zéro. */}
-          <MatchTable key={match.seed} match={match} dispatch={dispatch} onNewMatch={startNewMatch} />
+          <MatchTable
+            key={match.seed}
+            match={match}
+            dispatch={dispatch}
+            onNewMatch={startNewMatch}
+          />
         </main>
       )}
     </GameStage>

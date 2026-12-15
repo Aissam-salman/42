@@ -1,4 +1,4 @@
-import { useEffect, useState, type SubmitEvent } from 'react'
+import { useContext, useEffect, useState, type SubmitEvent } from 'react'
 import { socket } from '@lib/socket'
 import { useUserStore } from '@stores/auth-store'
 import { MessageCircle, X } from 'lucide-react'
@@ -6,6 +6,7 @@ import { Button } from '../ui/button'
 import { Popover } from '@base-ui/react/popover'
 import { Badge } from '../ui/badge'
 import { Alert } from '../ui/alert'
+import { StageContext } from './stage-context'
 
 interface ChatInProps {
   gameId: number
@@ -24,6 +25,7 @@ const ChatIn = ({ gameId }: ChatInProps) => {
   const user = useUserStore((state) => state.user)
   const [open, setOpen] = useState<boolean>(false)
   const [seen, setSeen] = useState<number>(0)
+  const stage = useContext(StageContext)
 
   // server -> client event
   useEffect(() => {
@@ -85,7 +87,8 @@ const ChatIn = ({ gameId }: ChatInProps) => {
           </Button>
         }
       />
-      <Popover.Portal>
+      {/* Inside the game frame: a popup in <body> would be hidden in fullscreen */}
+      <Popover.Portal container={stage ?? undefined}>
         {/* Above the button, right edges aligned */}
         <Popover.Positioner
           side="top"

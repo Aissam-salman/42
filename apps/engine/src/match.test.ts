@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest'
 import { GAME } from './rules.ts'
 import { getWinner, isMatchOver, isRoundOver, matchReducer, newMatch, totalScore } from './match.ts'
-import type { MatchState, PlayerId } from './match.ts'
+import type { MatchState, PlayerId } from './types.ts'
 import { scoreHand } from './score.ts'
 import { sortHand } from './deck.ts'
 

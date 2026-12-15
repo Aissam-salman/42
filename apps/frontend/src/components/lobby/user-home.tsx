@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react'
 import { useNavigate, useSearchParams } from 'react-router'
 import { Button } from '@components/ui/button'
+import { FloatingSuits } from '@components/floating-suits'
 import { getActiveGame } from '@components/game/games-api'
 import type { GameHomeProps, HomeView, LobbyGame } from '@components/game/models'
 import { JoinForm } from './join-form'
@@ -33,13 +34,14 @@ export function UserHome({ onPlayLocal }: GameHomeProps) {
   return (
     <main className="relative isolate flex flex-1 flex-col overflow-hidden p-6">
       <div aria-hidden="true" className="background_split" />
+      <FloatingSuits />
       <section className="flex flex-1 flex-col items-center justify-center gap-8">
-        <h1 className="text-center text-6xl text-white uppercase shadow_custom sm:text-8xl">
-          Accueil
+        <h1 className="text-center text-6xl text-white uppercase shadow_custom motion-safe:animate-fade-up sm:text-8xl">
+          Pret pour ta battle d'aura ?
         </h1>
 
         {view === 'menu' && (
-          <section className="flex w-full max-w-sm flex-col items-center gap-4">
+          <section className="stagger flex w-full max-w-sm flex-col items-center gap-4">
             {activeGame?.status === 'WAITING' && (
               <Button
                 variant="alternative"
@@ -73,6 +75,14 @@ export function UserHome({ onPlayLocal }: GameHomeProps) {
               onClick={() => navigate('/friends')}
             >
               Amis
+            </Button>
+            <Button
+              variant="alternative"
+              size="home"
+              className="w-full xl:text-3xl"
+              onClick={() => navigate('/')}
+            >
+              Retour accueil
             </Button>
             {activeGame?.status === 'IN_PROGRESS' && (
               <p className="text-center text-white">

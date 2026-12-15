@@ -4,14 +4,18 @@ import { useForm } from '@tanstack/react-form'
 import { useState, type SubmitEvent } from 'react'
 import { Input } from '@components/ui/input'
 import { Button } from '@components/ui/button'
-import { Link, useNavigate, unstable_useRouterState as useRouterState } from 'react-router'
+import { useNavigate } from 'react-router'
 import { Switch } from '@components/ui/switch'
 import { Dialog } from '@components/ui/dialog'
 import { OtpInput } from '@components/ui/otp-input'
-import { Surface } from '@components/ui/surface'
+import { Alert } from '@components/ui/alert'
 import { Separator } from '@components/ui/separator'
 import {
-  disableTwoFA, enableTwoFA, generateTwoFA, getCurrentUserWithToken, updatePassword
+  disableTwoFA,
+  enableTwoFA,
+  generateTwoFA,
+  getCurrentUserWithToken,
+  updatePassword,
 } from '@/lib/api'
 
 const OTP_LENGTH = 6
@@ -37,7 +41,6 @@ type switchState = 'activate' | 'disable' | 'loading'
 
 const Security = () => {
   const user = useUserStore((state) => state.user)
-  const { active } = useRouterState()
   const state: switchState = user?.isTwoFactorEnabled ? 'activate' : 'disable'
   const [isEnable2fa, setIsEnable2fa] = useState<switchState | undefined>(state)
   const [qrCodeUrl, setQrCodeUrl] = useState<string>('')
@@ -164,155 +167,141 @@ const Security = () => {
   }
 
   return (
-    <>
-      <main className="background_home flex flex-col gap-2 items-center p-3 xl:p-10 2xl:p-32 sm:flex-row sm:justify-center">
-        <Dialog
-          open={open}
-          onOpenChange={handleCancel}
-          title="Double authentification"
-          description="Entre le code de ton application d'authentification"
-        >
-          {user.isTwoFactorEnabled == false ? (
-            <div>
-              Scan le QR code pour relier ce compte:
-              <br />
-              <img src={qrCodeUrl} alt="qr code" />
-              <p>impossible de scanner copier: {secret}</p>
-            </div>
-          ) : null}
-          <OtpInput
-            length={OTP_LENGTH}
-            value={code}
-            onValueChange={setCode}
-            onValueComplete={handleOTP}
-            label="Verification code"
-            hint="Entre le code 6 chiffres fournit par ton application d'authentification."
-            error={error2FA}
-          />
-        </Dialog>
-        <Surface as="aside" className="flex w-full flex-col self-start md:w-1/4">
-          <Link
-            to="/account"
-            className={
-              active.location.pathname === '/account'
-                ? 'text-yellow-custom font-bold'
-                : 'text-white'
-            }
-          >
-            Parametre
-          </Link>
-          <Link
-            to="/account/security"
-            className={
-              active.location.pathname === '/account/security'
-                ? 'text-yellow-custom font-bold'
-                : 'text-white'
-            }
-          >
-            Securite
-          </Link>
-        </Surface>
-        <Surface className="mb-5 flex flex-col items-center justify-center gap-3 md:w-1/2">
-          <h2 className="text-3xl uppercase text-yellow-custom shadow_custom lg:text-5xl mb-6">
-            Parametre de securite
-          </h2>
-          <div className="w-full max-w-md flex mb-6">
-            <label
-              htmlFor="double-auth"
-              className="flex items-center gap-2 leading-5 uppercase text-white font-bold text-lg"
-            >
-              <Switch
-                id="double-auth"
-                onCheckedChange={onChange2fa}
-                disabled={isEnable2fa === 'loading'}
-                checked={isEnable2fa === 'activate'}
-              />
-              Double authentification
-            </label>
-            {error2FA && open === false ? <div className="text-red-500">{error2FA}</div> : null}
+    <div className="flex flex-col gap-8">
+      <Dialog
+        open={open}
+        onOpenChange={handleCancel}
+        title="Double authentification"
+        description="Entre le code de ton application d'authentification"
+      >
+        {user.isTwoFactorEnabled == false ? (
+          <div>
+            Scan le QR code pour relier ce compte:
+            <br />
+            <img src={qrCodeUrl} alt="qr code" />
+            <p>impossible de scanner copier: {secret}</p>
           </div>
-          <Separator className="mb-6" />
-          <form onSubmit={onSubmit}>
-            <h3 className="text-3xl text-yellow-custom mb-6">Changer de mot de passe</h3>
-            <div className="w-full max-w-md mb-2">
-              <formChangePassword.Field
-                name="old_password"
-                children={(field) => (
-                  <Input
-                    field={field}
-                    type="password"
-                    label={'Ancien mot de passe'}
-                    onChange={(e) => field.handleChange(e.target.value)}
-                  />
-                )}
+        ) : null}
+        <OtpInput
+          length={OTP_LENGTH}
+          value={code}
+          onValueChange={setCode}
+          onValueComplete={handleOTP}
+          label="Verification code"
+          hint="Entre le code 6 chiffres fournit par ton application d'authentification."
+          error={error2FA}
+        />
+      </Dialog>
+
+      <section className="flex flex-col gap-2">
+        <label
+          htmlFor="double-auth"
+          className="flex cursor-pointer items-center justify-between gap-4"
+        >
+          <span className="flex flex-col gap-1">
+            <span className="font-display text-3xl tracking-wide text-yellow-custom uppercase text-shadow-hard">
+              Double authentification
+            </span>
+            <span className="text-sm text-white/60">
+              Un code de ton application d'authentification sera demandé à chaque connexion.
+            </span>
+          </span>
+          <Switch
+            id="double-auth"
+            onCheckedChange={onChange2fa}
+            disabled={isEnable2fa === 'loading'}
+            checked={isEnable2fa === 'activate'}
+          />
+        </label>
+        {error2FA && open === false ? <Alert>{error2FA}</Alert> : null}
+      </section>
+
+      <Separator />
+
+      <form onSubmit={onSubmit} className="flex flex-col gap-4">
+        <div className="flex flex-col gap-1">
+          <h2 className="font-display text-3xl tracking-wide text-yellow-custom uppercase text-shadow-hard">
+            Mot de passe
+          </h2>
+          <p className="text-sm text-white/60">Tu seras déconnecté après le changement.</p>
+        </div>
+        <div className="flex flex-col gap-1">
+          <formChangePassword.Field
+            name="old_password"
+            children={(field) => (
+              <Input
+                field={field}
+                type="password"
+                label={'Ancien mot de passe'}
+                autoComplete="current-password"
+                onChange={(e) => field.handleChange(e.target.value)}
               />
+            )}
+          />
+        </div>
+        <div className="grid gap-4 md:grid-cols-2">
+          <div className="flex flex-col gap-1">
+            <formChangePassword.Field
+              name="password"
+              children={(field) => (
+                <Input
+                  field={field}
+                  type="password"
+                  label={'Nouveau mot de passe'}
+                  autoComplete="new-password"
+                  onChange={(e) => field.handleChange(e.target.value)}
+                />
+              )}
+            />
+          </div>
+          <div className="flex flex-col gap-1">
+            <formChangePassword.Field
+              name="confirm_password"
+              children={(field) => (
+                <Input
+                  field={field}
+                  type="password"
+                  label={'Confirmer le mot de passe'}
+                  autoComplete="new-password"
+                  onChange={(e) => field.handleChange(e.target.value)}
+                />
+              )}
+            />
+          </div>
+        </div>
+        <formChangePassword.Subscribe
+          selector={(state) =>
+            [state.canSubmit, state.isSubmitting, state.errorMap.onSubmit, state.isDirty] as const
+          }
+          children={([canSubmit, isSubmitting, error, isDirty]) => (
+            <div className="flex flex-col gap-2">
+              {/* Zod puts an object of field errors here: those already show under each input */}
+              {typeof error === 'string' ? <Alert>{error}</Alert> : null}
+              <div className="flex flex-wrap justify-end gap-3">
+                <Button
+                  type="button"
+                  size="lg"
+                  variant="secondary"
+                  disabled={!isDirty || isSubmitting}
+                  onClick={() => formChangePassword.reset()}
+                  className="font-bold uppercase"
+                >
+                  Annuler
+                </Button>
+                <Button
+                  type="submit"
+                  size="lg"
+                  disabled={!canSubmit || !isDirty}
+                  className="font-bold uppercase"
+                >
+                  {isSubmitting ? 'Enregistre...' : 'Enregistrer'}
+                </Button>
+              </div>
             </div>
-            <div className="w-full max-w-md mb-2">
-              <formChangePassword.Field
-                name="password"
-                children={(field) => (
-                  <Input
-                    field={field}
-                    label={'Nouveau mot de passe'}
-                    type="password"
-                    onChange={(e) => field.handleChange(e.target.value)}
-                  />
-                )}
-              />
-            </div>
-            <div className="w-full max-w-md mb-2">
-              <formChangePassword.Field
-                name="confirm_password"
-                children={(field) => (
-                  <Input
-                    field={field}
-                    label={'Confirmer le mot de passe'}
-                    type="password"
-                    onChange={(e) => field.handleChange(e.target.value)}
-                  />
-                )}
-              />
-            </div>
-            <div className="w-full max-w-md mb-12">
-              <formChangePassword.Subscribe
-                selector={(state) =>
-                  [
-                    state.canSubmit,
-                    state.isSubmitting,
-                    state.errorMap.onSubmit,
-                    state.isDirty,
-                  ] as const
-                }
-                children={([canSubmit, isSubmitting, error, isDirty]) => (
-                  <div className="flex flex-col gap-2">
-                    {/* Zod puts an object of field errors here: those already show under each input */}
-                    {typeof error === 'string' ? (
-                      <p className="text-sm text-red-500 xl:text-xl">{error}</p>
-                    ) : null}
-                    <Button
-                      type="submit"
-                      className="font-bold uppercase xl:text-xl xl:py-7"
-                      disabled={!canSubmit || !isDirty}
-                    >
-                      {isSubmitting ? 'Enregistre...' : 'Enregistrer'}
-                    </Button>
-                    <Button
-                      type="button"
-                      disabled={!isDirty || isSubmitting}
-                      onClick={() => formChangePassword.reset()}
-                      variant="secondary"
-                      className="uppercase font-bold xl:text-xl xl:py-7"
-                    >
-                      Annuler
-                    </Button>
-                  </div>
-                )}
-              />
-            </div>
-          </form>
-        </Surface>
-      </main>
-    </>
+          )}
+        />
+      </form>
+    </div>
   )
 }
 
