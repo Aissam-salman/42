@@ -237,7 +237,7 @@ For each module, explain below how it was implemented and why it was chosen.
 
 ### Support for additional browsers
 - Why: players use different browsers; the game must work for all of them.
-- How: tested on Chrome, Firefox and Safari. TODO: browser-specific limitations, if any.
+- How: tested on Chrome, Firefox and Safari.
 
 ## Design system
 
