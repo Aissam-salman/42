@@ -109,17 +109,19 @@ export default class FriendsController {
   /**
    * Handle form submission for the update action, accept or reject a friend request
    * @param auth
-   * @param params
    * @param request
    * @param response
    */
-  async update({ auth, params, request, response }: HttpContext) {
+  async update({ auth, request, response }: HttpContext) {
     const user = auth.getUserOrFail()
-    const { action } = await request.validateUsing(updateFriendRequestValidator)
+    const {
+      action,
+      params: { id },
+    } = await request.validateUsing(updateFriendRequestValidator)
 
     const friendship = await db
       .from('friends')
-      .where('id', params.id)
+      .where('id', id)
       .where('friend_id', user.id)
       .where('status', 'pending')
       .first()
@@ -129,11 +131,11 @@ export default class FriendsController {
     }
 
     if (action === 'rejected') {
-      await db.from('friends').where('id', params.id).delete()
+      await db.from('friends').where('id', id).delete()
       return response.ok({ message: 'Friend request rejected.' })
     }
 
-    await db.from('friends').where('id', params.id).update({ status: 'accepted' })
+    await db.from('friends').where('id', id).update({ status: 'accepted' })
 
     return response.ok({ message: 'Friend request accepted.' })
   }
