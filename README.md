@@ -294,7 +294,10 @@ Shared styles live as classes in `src/index.css` (`@layer components`: `.panel`,
 - Card design: tarot-style cards rendered in SVG.
 - Game interface: game home screen (create / join by code), hand selection, score drawer, local match, socket placeholders for the online game.
 - 3D arena (Three.js): scene, ring, crowd and dancers, animated characters reacting to the game.
-- Challenges: TODO(tibras): to be written by Tim. Example of what is expected: "keeping the 3D scene smooth with a large crowd; I used ... ".
+- Challenges:
+    - Rules, design and gameplay
+    - Game displayed in 2 parts, 2D and 3D, how to link them
+    - How to use different tools to build it
 
 ### Leo (lclement)
 - Authentication backend: sign up and log in, nickname instead of full name, password change, 2FA register and login.
@@ -347,9 +350,13 @@ Shared styles live as classes in `src/index.css` (`@layer components`: `.panel`,
 - Codebase exploration : understanding code implementations to integrate new features
 - Review : check possible concurrency and missed edge cases
 
-**Tim (tibras)**: TODO(tibras).
+**Tim (tibras)**: Claude Code
+- Documentation : Making a huge library of knowledge to understand how to use each framework / tech
+- Refacto : Removing parts that weren't useful anymore due to changes of ideas
+- Design : Having all the complicated formulas linked to displaying 3D and 2D assets in a correct manner, Designing 3D / 2D assets.
+- Review : Creating tests that would fit, Advices to have a more articulated code
 
-Every member understands the code of their part and can explain it during the evaluation. TODO(tibras): confirm this is true for you.
+Every member understands the code of their part and can explain it during the evaluation.
 
 ## Known limitations
 
