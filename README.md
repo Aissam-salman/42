@@ -24,13 +24,17 @@ npm run dev
 
 `compose.dev.yaml` only starts Postgres, exposed on `127.0.0.1:5432`, using the `POSTGRES_*` variables of `apps/backend/.env`.
 
-## production (docker)
+## run the whole app (docker)
 
 ```
-cp .env.example .env
-cp apps/backend/.env.example apps/backend/.env
-docker compose up -d --build
+docker compose up
 ```
+
+Only Docker is needed. Open https://localhost and accept the local certificate. After a code change, add `--build`.
+
+Without `.env` files, the values of `.env.example` and `apps/backend/.env.example` are used, and the backend generates its `APP_KEY` when it starts (`node ace generate:key`). To change the config, create `.env` and `apps/backend/.env` : they override the examples.
+
+If ports 80/443 are refused (rootless Docker or Podman) : `HTTP_PORT=8080 HTTPS_PORT=8443 docker compose up`, then open https://localhost:8443. They can also be set in `.env`.
 
 Services (`compose.yaml`) :
 - `caddy` : reverse proxy on ports 80/443, serves the built frontend and forwards `/api/v1/*` to the backend
@@ -39,7 +43,15 @@ Services (`compose.yaml`) :
 
 Env files :
 - `.env` (root) : `VITE_API_URL`, `POSTGRES_*` for the db container, `URL` for the Caddy site address
-- `apps/backend/.env` : backend config; in Docker set `POSTGRES_HOST=db`, a non-empty `APP_KEY` and `NODE_ENV=production`
+- `apps/backend/.env` : backend config; set a fixed `APP_KEY` on a server. In Docker, `compose.yaml` forces `POSTGRES_HOST=db` and `NODE_ENV=production`. `POSTGRES_USER`, `POSTGRES_PASSWORD` and `POSTGRES_DB` must match the root `.env`
+
+### compose files
+
+| file | use |
+| --- | --- |
+| `compose.yaml` | local : builds and runs the whole app |
+| `compose.prod.yaml` | production : images published to GHCR, `.env` files required |
+| `compose.dev.yaml` | development : Postgres only, for `npm run dev` |
 
 Images are published to `ghcr.io/aissam-salman/caddy_serv` and `ghcr.io/aissam-salman/transcendence_backend` (built for `linux/amd64`).
 
@@ -163,7 +175,7 @@ Workflow: `.github/workflows/main.yml`
 
 Repo secrets : `TOKEN_WRITE_PACKAGE`, `SSH_PRIVATE_KEY`, `SSH_USER`, `VPS_ADDRESS`, `KNOWN_HOSTS`.
 
-Known limitation : `compose.yaml` on the VM is not synced by the deploy. Copy it by hand when it changes.
+Known limitation : the VM runs a copy of `compose.prod.yaml`, named `compose.yaml` there. The deploy does not sync it : copy it by hand when it changes.
 
 When a check is red : open the **Actions** tab, click the failed step, and reproduce locally with the matching `npm run` script.
 
