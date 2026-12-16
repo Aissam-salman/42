@@ -1,12 +1,11 @@
-# Runs from a fresh clone: the .env.example values are the defaults, a .env overrides them.
+# Local: `docker compose up` builds and runs this repository, from a fresh clone.
+# The .env.example values are the defaults, a .env overrides them. Production: compose.prod.yaml.
 services:
   caddy:
     container_name: server_reverse_proxy
     build:
       dockerfile: ./docker_config/caddy/Dockerfile
       context: .
-    image: ghcr.io/aissam-salman/caddy_serv
-    pull_policy: build # `up` builds this repository instead of pulling the published image
     restart: unless-stopped
     ports:
       # rootless Docker/Podman cannot bind ports below 1024: set HTTP_PORT / HTTPS_PORT in .env
@@ -24,15 +23,12 @@ services:
     depends_on:
       backend:
         condition: service_healthy
-    platform: linux/amd64
 
   backend:
     container_name: api_adonisjs
     build:
       dockerfile: ./docker_config/adonis/Dockerfile
       context: .
-    image: ghcr.io/aissam-salman/transcendence_backend
-    pull_policy: build # `up` builds this repository instead of pulling the published image
     environment:
       # Always these values in Docker, whatever apps/backend/.env says (it may be a dev config)
       HOST: 0.0.0.0
@@ -56,7 +52,6 @@ services:
     expose:
       - "3333"
     networks: [edge, backend_net]
-    platform: linux/amd64
     depends_on:
       db:
         condition: service_healthy
@@ -73,7 +68,6 @@ services:
       - path: .env
         required: false
     networks: [backend_net]
-    platform: linux/amd64
     healthcheck:
       test: ["CMD", "pg_isready", "-U", "postgres"]
 
