@@ -58,7 +58,7 @@ export function UserHome({ onPlayLocal }: GameHomeProps) {
               className="w-full xl:text-3xl"
               onClick={() => navigate('/game')}
             >
-              Creer une partie
+              Jouer
             </Button>
             <Button
               variant="alternative"
