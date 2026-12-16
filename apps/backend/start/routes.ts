@@ -52,6 +52,7 @@ router
         router.get('friends/search', [controllers.Friends, 'search'])
       })
       .use(middleware.auth())
+      .use(middleware.requireFullAccess())
 
     //example route
     router.get('card', [controllers.Cards, 'show'])
