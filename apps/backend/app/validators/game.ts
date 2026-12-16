@@ -1,4 +1,5 @@
 import vine from '@vinejs/vine'
+import { MAX_ID } from '../constants/database.ts'
 import { LOBBY_LIMITS } from '../constants/game.ts'
 import type { FieldContext } from '@vinejs/vine/types'
 
@@ -38,7 +39,7 @@ export const createGameValidator = vine.create({
 
 export const gameIdParamValidator = vine.create({
   params: vine.object({
-    id: vine.number().withoutDecimals().positive(),
+    id: vine.number().withoutDecimals().positive().max(MAX_ID),
   }),
 })
 
@@ -50,6 +51,6 @@ export const joinGameValidator = vine.create({
 export const setReadyValidator = vine.create({
   ready: vine.boolean(),
   params: vine.object({
-    id: vine.number().withoutDecimals().positive(),
+    id: vine.number().withoutDecimals().positive().max(MAX_ID),
   }),
 })
