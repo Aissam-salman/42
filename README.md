@@ -30,7 +30,7 @@ npm run dev
 make prod
 ```
 
-It creates the missing `.env` files from the examples, generates `APP_KEY`, then builds and starts everything. Only Docker and `make` are needed. Open https://localhost and accept the local certificate.
+It creates the missing `.env` files from the examples, generates `APP_KEY`, then builds and starts everything. Node.js is needed on the host to generate the key (`node ace generate:key`). Open https://localhost and accept the local certificate.
 
 If ports 80/443 are refused (rootless Docker or Podman) : `HTTP_PORT=8080 HTTPS_PORT=8443 make prod`, then open https://localhost:8443. They can also be set in `.env`.
 
