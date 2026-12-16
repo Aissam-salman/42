@@ -27,10 +27,12 @@ npm run dev
 ## production (docker)
 
 ```
-cp .env.example .env
-cp apps/backend/.env.example apps/backend/.env
-docker compose up -d --build
+make prod
 ```
+
+It creates the missing `.env` files from the examples, generates `APP_KEY`, then builds and starts everything. Only Docker and `make` are needed. Open https://localhost and accept the local certificate.
+
+If ports 80/443 are refused (rootless Docker or Podman) : `HTTP_PORT=8080 HTTPS_PORT=8443 make prod`, then open https://localhost:8443. They can also be set in `.env`.
 
 Services (`compose.yaml`) :
 - `caddy` : reverse proxy on ports 80/443, serves the built frontend and forwards `/api/v1/*` to the backend
@@ -39,7 +41,7 @@ Services (`compose.yaml`) :
 
 Env files :
 - `.env` (root) : `VITE_API_URL`, `POSTGRES_*` for the db container, `URL` for the Caddy site address
-- `apps/backend/.env` : backend config; in Docker set `POSTGRES_HOST=db`, a non-empty `APP_KEY` and `NODE_ENV=production`
+- `apps/backend/.env` : backend config; needs a non-empty `APP_KEY`. In Docker, `compose.yaml` forces `POSTGRES_HOST=db` and `NODE_ENV=production`. `POSTGRES_USER`, `POSTGRES_PASSWORD` and `POSTGRES_DB` must match the root `.env`
 
 Images are published to `ghcr.io/aissam-salman/caddy_serv` and `ghcr.io/aissam-salman/transcendence_backend` (built for `linux/amd64`).
 
