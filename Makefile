@@ -17,9 +17,6 @@ apps/backend/.env: | node_modules
 	cp apps/backend/.env.example $@
 	cd apps/backend && node ace generate:key
 
-.env:
-	cp .env.example $@
-
 apps/frontend/.env:
 	cp apps/frontend/.env.example $@
 db:
@@ -30,10 +27,6 @@ local: install db
 
 migration: install db
 	cd apps/backend && node ace migration:run
-
-# The whole app in Docker, one command. The .env files are created only when missing.
-prod: .env apps/backend/.env
-	docker compose up -d --build
 
 run-docker-full:
 	docker compose up -d
@@ -55,4 +48,4 @@ fclean: clean
 
 re: fclean all
 
-.PHONY: all install db local migration prod run-docker-full test clean fclean re
+.PHONY: all install db local migration run-docker test clean fclean re

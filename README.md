@@ -27,12 +27,14 @@ npm run dev
 ## production (docker)
 
 ```
-make prod
+docker compose up
 ```
 
-It creates the missing `.env` files from the examples, generates `APP_KEY`, then builds and starts everything. Node.js is needed on the host to generate the key (`node ace generate:key`). Open https://localhost and accept the local certificate.
+Only Docker is needed. Open https://localhost and accept the local certificate.
 
-If ports 80/443 are refused (rootless Docker or Podman) : `HTTP_PORT=8080 HTTPS_PORT=8443 make prod`, then open https://localhost:8443. They can also be set in `.env`.
+Without `.env` files, the values of `.env.example` and `apps/backend/.env.example` are used, and the backend generates its `APP_KEY` when it starts (`node ace generate:key`). To change the config (always on a public server), create `.env` and `apps/backend/.env` : they override the examples.
+
+If ports 80/443 are refused (rootless Docker or Podman) : `HTTP_PORT=8080 HTTPS_PORT=8443 docker compose up`, then open https://localhost:8443. They can also be set in `.env`.
 
 Services (`compose.yaml`) :
 - `caddy` : reverse proxy on ports 80/443, serves the built frontend and forwards `/api/v1/*` to the backend
@@ -41,7 +43,7 @@ Services (`compose.yaml`) :
 
 Env files :
 - `.env` (root) : `VITE_API_URL`, `POSTGRES_*` for the db container, `URL` for the Caddy site address
-- `apps/backend/.env` : backend config; needs a non-empty `APP_KEY`. In Docker, `compose.yaml` forces `POSTGRES_HOST=db` and `NODE_ENV=production`. `POSTGRES_USER`, `POSTGRES_PASSWORD` and `POSTGRES_DB` must match the root `.env`
+- `apps/backend/.env` : backend config; set a fixed `APP_KEY` on a server. In Docker, `compose.yaml` forces `POSTGRES_HOST=db` and `NODE_ENV=production`. `POSTGRES_USER`, `POSTGRES_PASSWORD` and `POSTGRES_DB` must match the root `.env`
 
 Images are published to `ghcr.io/aissam-salman/caddy_serv` and `ghcr.io/aissam-salman/transcendence_backend` (built for `linux/amd64`).
 
