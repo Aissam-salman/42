@@ -1,0 +1,69 @@
+# Production: images published to GHCR by the deploy job. The server needs its own .env files.
+# The server's copy is named compose.yaml and is not synced by the deploy.
+services:
+  caddy:
+    container_name: server_reverse_proxy
+    build:
+      dockerfile: ./docker_config/caddy/Dockerfile
+      context: .
+    image: ghcr.io/aissam-salman/caddy_serv
+    restart: unless-stopped
+    ports:
+      - "80:80"
+      - "443:443"
+    env_file: ".env"
+    volumes:
+      - caddy_data:/data
+      - caddy_config:/config
+    networks: [edge]
+    depends_on:
+      backend:
+        condition: service_healthy
+    platform: linux/amd64
+
+  backend:
+    container_name: api_adonisjs
+    build:
+      dockerfile: ./docker_config/adonis/Dockerfile
+      context: .
+    image: ghcr.io/aissam-salman/transcendence_backend
+    environment:
+      HOST: 0.0.0.0
+    env_file: "apps/backend/.env"
+    volumes:
+      # uploaded avatars must survive image updates
+      - avatars_data:/app/apps/backend/build/public/uploads/avatars
+    healthcheck:
+      test: ["CMD", "node", "-e", "fetch('http://localhost:3333').then(r => process.exit(r.status === 200 ? 0 : 1)).catch(() => process.exit(1))"]
+      interval: 5s
+      timeout: 6s
+    expose:
+      - "3333"
+    networks: [edge, backend_net]
+    platform: linux/amd64
+    depends_on:
+      db:
+        condition: service_healthy
+
+  db:
+    container_name: database_postgres
+    image: postgres:18-alpine
+    restart: always
+    volumes:
+      - postgres_data:/var/lib/postgresql
+    env_file: ".env"
+    networks: [backend_net]
+    platform: linux/amd64
+    healthcheck:
+      test: ["CMD", "pg_isready", "-U", "postgres"]
+
+volumes:
+  caddy_data:
+  caddy_config:
+  postgres_data:
+  avatars_data:
+
+networks:
+  edge: {}
+  backend_net:
+    internal: true
