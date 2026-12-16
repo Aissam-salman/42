@@ -1,9 +1,14 @@
 import type { ReactNode } from 'react'
-import card1 from '@assets/card_home1.png'
-import card2 from '@assets/card_home2.png'
+import { CardFace } from '@components/game/card-face'
 import { Panel } from '@components/ui/panel'
 import { FloatingSuits } from '@components/floating-suits'
 import LegalFooter from '@components/legal-footer'
+
+// Same cards as the landing page
+const QUEEN_OF_HEARTS = { id: 'auth-queen', suit: 'coeur', rank: 12 } as const
+const KING_OF_SPADES = { id: 'auth-king', suit: 'pique', rank: 13 } as const
+const AUTH_CARD =
+  'aspect-[3/5] h-64 rounded-[4%] overflow-hidden shadow-[8px_8px_0_#000] motion-safe:animate-float'
 
 interface AuthShellProps {
   /** Big hook on the left (wide screens) and above the form (phones). */
@@ -26,14 +31,14 @@ export function AuthShell({ title, tagline, children }: AuthShellProps) {
               {title}
             </h1>
             <p className="text-lg font-medium text-white sm:text-xl">{tagline}</p>
-            {/* The landing page cards, as they are (tilt and shadow are in the images): wide screens only */}
+            {/* The landing page cards: wide screens only */}
             <div aria-hidden="true" className="mt-6 hidden items-center -space-x-10 lg:flex">
-              <img src={card1} alt="" className="h-64 motion-safe:animate-float" />
-              <img
-                src={card2}
-                alt=""
-                className="h-64 motion-safe:animate-float [animation-delay:-2s]"
-              />
+              <div className={`${AUTH_CARD} -rotate-6`}>
+                <CardFace card={QUEEN_OF_HEARTS} />
+              </div>
+              <div className={`${AUTH_CARD} rotate-6 [animation-delay:-2s]`}>
+                <CardFace card={KING_OF_SPADES} />
+              </div>
             </div>
           </div>
           <Panel className="w-full max-w-md justify-self-center border-white p-6 text-white sm:p-8 motion-safe:animate-pop-in [animation-delay:150ms]">
