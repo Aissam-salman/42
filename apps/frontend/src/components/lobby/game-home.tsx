@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react'
 import { useNavigate, useSearchParams } from 'react-router'
 import { Button } from '@components/ui/button'
+import { FloatingSuits } from '@components/floating-suits'
 import {
   createPrivateGame,
   getActiveGame,
@@ -10,6 +11,7 @@ import {
 import type { GameHomeProps, HomeView, LobbyGame } from '@components/game/models'
 import { JoinForm } from './join-form'
 import { WaitingRoom } from './waiting-room'
+import { Alert } from '@components/ui/alert'
 
 /**
  * L'écran d'accueil du jeu : créer une partie (on reçoit un code à partager) ou en rejoindre une
@@ -63,10 +65,11 @@ export function GameHome({ onPlayLocal }: GameHomeProps) {
   return (
     <main className="relative isolate flex flex-1 flex-col items-center justify-center gap-8 overflow-hidden p-6">
       <div aria-hidden="true" className="background_split" />
+      <FloatingSuits />
       <h1 className="text-center text-6xl text-white uppercase shadow_custom sm:text-8xl">Jouer</h1>
 
       {view === 'menu' && (
-        <section className="flex w-full max-w-sm flex-col items-center gap-4">
+        <section className="stagger flex w-full max-w-sm flex-col items-center gap-4">
           {activeGame ? (
             <Button
               variant="alternative"
@@ -104,15 +107,23 @@ export function GameHome({ onPlayLocal }: GameHomeProps) {
               >
                 Partie rapide
               </Button>
+              <Button
+                variant="alternative"
+                size="home"
+                className="w-full xl:text-3xl"
+                onClick={() => navigate('/user-home')}
+              >
+                Back
+              </Button>
             </>
           )}
           {activeGame?.status === 'IN_PROGRESS' && (
             <p className="text-center text-white">Une partie en ligne est en cours pour toi.</p>
           )}
           {error && (
-            <p role="alert" className="text-center font-bold text-white">
+            <Alert tone="error-on-color" className="text-center">
               {error}
-            </p>
+            </Alert>
           )}
           <button type="button" className="text-link" onClick={onPlayLocal}>
             Partie locale (deux joueurs, même écran)

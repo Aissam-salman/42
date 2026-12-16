@@ -9,6 +9,10 @@ export async function getCurrentUserWithToken() {
   return await client.api.account.profile.show({}).safe()
 }
 
+export async function getUserStats() {
+  return await client.api.account.profile.stats({}).safe()
+}
+
 export async function register(newUser: createUser) {
   const data = {
     body: {
@@ -77,7 +81,7 @@ export async function enableTwoFA(code: string) {
 
 export async function verifyTwoFA(code: string, tempToken: string) {
   return await client.api.auth.accessTokens
-    .verify2Fa({
+    .verifyTwoFa({
       body: {
         code,
       },

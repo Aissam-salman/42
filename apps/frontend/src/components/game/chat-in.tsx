@@ -1,9 +1,12 @@
-import { useEffect, useState, type SubmitEvent } from 'react'
+import { useContext, useEffect, useState, type SubmitEvent } from 'react'
 import { socket } from '@lib/socket'
 import { useUserStore } from '@stores/auth-store'
 import { MessageCircle, X } from 'lucide-react'
 import { Button } from '../ui/button'
 import { Popover } from '@base-ui/react/popover'
+import { Badge } from '../ui/badge'
+import { Alert } from '../ui/alert'
+import { StageContext } from './stage-context'
 
 interface ChatInProps {
   gameId: number
@@ -22,6 +25,7 @@ const ChatIn = ({ gameId }: ChatInProps) => {
   const user = useUserStore((state) => state.user)
   const [open, setOpen] = useState<boolean>(false)
   const [seen, setSeen] = useState<number>(0)
+  const stage = useContext(StageContext)
 
   // server -> client event
   useEffect(() => {
@@ -76,17 +80,15 @@ const ChatIn = ({ gameId }: ChatInProps) => {
           >
             <MessageCircle aria-hidden />
             {unread > 0 && (
-              <span
-                aria-hidden
-                className="absolute -top-2 -right-2 grid h-5 min-w-5 place-items-center rounded-full bg-red-custom px-1 text-xs font-bold text-dark-custom shadow-[2px_2px_0_#000]"
-              >
+              <Badge aria-hidden className="absolute -top-2 -right-2">
                 {unread > 9 ? '9+' : unread}
-              </span>
+              </Badge>
             )}
           </Button>
         }
       />
-      <Popover.Portal>
+      {/* Inside the game frame: a popup in <body> would be hidden in fullscreen */}
+      <Popover.Portal container={stage ?? undefined}>
         {/* Above the button, right edges aligned */}
         <Popover.Positioner
           side="top"
@@ -141,11 +143,7 @@ const ChatIn = ({ gameId }: ChatInProps) => {
                 )
               })}
             </ul>
-            {error && (
-              <p role="alert" className="text-sm font-bold text-red-custom">
-                {error}
-              </p>
-            )}
+            {error && <Alert className="text-sm">{error}</Alert>}
             <form onSubmit={handleSend} className="flex gap-2">
               <label htmlFor="msg" className="sr-only">
                 Message

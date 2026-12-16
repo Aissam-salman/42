@@ -17,6 +17,90 @@
   --breakpoint-xs: 25rem;
   /* Hard black shadow under game texts: `text-shadow-hard` */
   --text-shadow-hard: 0 2px 0 #000;
+  /* Logo card spinning slowly on itself: `animate-logo-spin` */
+  --animate-logo-spin: logo-spin 9s linear infinite;
+  @keyframes logo-spin {
+    to {
+      transform: rotateY(360deg);
+    }
+  }
+
+  /* Landing entrance: cards slide in from the sides, "VS" punches in, texts rise */
+  --animate-slide-in-left: slide-in-left 0.8s cubic-bezier(0.2, 0.9, 0.3, 1.15) both;
+  --animate-slide-in-right: slide-in-right 0.8s cubic-bezier(0.2, 0.9, 0.3, 1.15) both;
+  --animate-pop-in: pop-in 0.6s cubic-bezier(0.3, 1.6, 0.5, 1) both;
+  --animate-fade-up: fade-up 0.6s ease-out both;
+  /* Diagonal split: the yellow line sweeps across the screen */
+  --animate-sweep: sweep 1s cubic-bezier(0.2, 0.8, 0.2, 1) both;
+  /* Idle: cards float softly, suits drift up the background */
+  --animate-float: float 4s ease-in-out infinite;
+  --animate-drift: drift linear infinite;
+  @keyframes slide-in-left {
+    from {
+      opacity: 0;
+      transform: translateX(-60vw) rotate(-25deg);
+    }
+  }
+  @keyframes slide-in-right {
+    from {
+      opacity: 0;
+      transform: translateX(60vw) rotate(25deg);
+    }
+  }
+  @keyframes pop-in {
+    from {
+      opacity: 0;
+      transform: scale(0) rotate(-20deg);
+    }
+  }
+  @keyframes fade-up {
+    from {
+      opacity: 0;
+      transform: translateY(24px);
+    }
+  }
+  @keyframes sweep {
+    from {
+      transform: translateX(-100vw);
+    }
+  }
+  @keyframes float {
+    50% {
+      translate: 0 -12px;
+    }
+  }
+  /* In game: cards dealt into the hand, score badge stamped, confetti on a win */
+  --animate-deal: deal 0.45s cubic-bezier(0.2, 0.9, 0.3, 1.2) both;
+  --animate-stamp: stamp 0.45s cubic-bezier(0.3, 1.6, 0.5, 1) both;
+  --animate-confetti: confetti linear both;
+  @keyframes deal {
+    from {
+      opacity: 0;
+      transform: translateY(-90px) rotate(-14deg) scale(0.7);
+    }
+  }
+  @keyframes stamp {
+    from {
+      opacity: 0;
+      transform: scale(1.8);
+    }
+  }
+  @keyframes confetti {
+    from {
+      transform: translateY(-10vh) rotate(0deg);
+    }
+    to {
+      transform: translateY(110vh) rotate(720deg);
+    }
+  }
+  @keyframes drift {
+    from {
+      transform: translateY(110vh) rotate(0deg);
+    }
+    to {
+      transform: translateY(-20vh) rotate(360deg);
+    }
+  }
 }
 
 /* Semantic tokens used by ui components */
@@ -60,6 +144,14 @@
     @apply rounded-[14px] border-4 bg-dark-custom/85 shadow-[8px_8px_0_#000] backdrop-blur-[3px];
   }
 
+  /* Translucent white block of the account and auth pages */
+  .surface {
+    /* Same corners as .rr, which is plain CSS and cannot be applied */
+    border-radius: 8px;
+    corner-shape: squircle;
+    @apply bg-white/20 p-3 xl:p-5;
+  }
+
   /* Item of a Base UI menu */
   .menu-item {
     @apply flex cursor-pointer items-center px-4 py-2 text-lg uppercase outline-none select-none data-highlighted:bg-white/10 data-highlighted:text-yellow-custom;
@@ -70,6 +162,26 @@
     @apply cursor-pointer text-white underline-offset-4 hover:underline;
   }
 
+  /* Children rise one after the other (menus). Nothing moves with reduced motion. */
+  .stagger > * {
+    @apply motion-safe:animate-fade-up;
+  }
+  .stagger > :nth-child(2) {
+    animation-delay: 80ms;
+  }
+  .stagger > :nth-child(3) {
+    animation-delay: 160ms;
+  }
+  .stagger > :nth-child(4) {
+    animation-delay: 240ms;
+  }
+  .stagger > :nth-child(5) {
+    animation-delay: 320ms;
+  }
+  .stagger > :nth-child(n + 6) {
+    animation-delay: 400ms;
+  }
+
   /* One term of the score sum (base + cards) */
   .score-term {
     @apply rounded-md border-3 border-white px-3 font-sans text-xl font-black tabular-nums;
@@ -77,6 +189,18 @@
 }
 
 @layer base {
+  /* Big screens: everything is in rem, so a bigger root size scales the whole site instead of
+     leaving it lost in the middle. Media queries still use the 16px default. */
+  @media (min-width: 120rem) {
+    html {
+      font-size: 17px;
+    }
+  }
+  @media (min-width: 150rem) {
+    html {
+      font-size: 18px;
+    }
+  }
   h1,
   h2,
   h3 {
@@ -121,4 +245,89 @@
 .rr {
   border-radius: 8px;
   corner-shape: squircle;
+}
+
+/*
+ * Chaleur du score (barre du HUD) : `--heat` (0 → 1) est posée par le composant.
+ * Plus elle monte, plus ça vibre, plus la couleur est vive, plus il y a de flammes.
+ */
+@keyframes heat-shake {
+  0%,
+  100% {
+    transform: translate(0, 0) rotate(0);
+  }
+  25% {
+    transform: translate(calc(var(--heat) * -2.5px), calc(var(--heat) * 1.5px))
+      rotate(calc(var(--heat) * -0.8deg));
+  }
+  50% {
+    transform: translate(calc(var(--heat) * 2px), calc(var(--heat) * -2px))
+      rotate(calc(var(--heat) * 0.8deg));
+  }
+  75% {
+    transform: translate(calc(var(--heat) * -1.5px), calc(var(--heat) * -1px))
+      rotate(calc(var(--heat) * -0.5deg));
+  }
+}
+
+@keyframes flame-rise {
+  0% {
+    opacity: 0;
+    transform: translate(0, 0) scale(1);
+  }
+  15% {
+    opacity: 1;
+  }
+  100% {
+    opacity: 0;
+    transform: translate(var(--dx), -2.4rem) scale(0.2);
+  }
+}
+
+.heat-shake {
+  animation: heat-shake calc(0.55s - var(--heat) * 0.4s) linear infinite;
+}
+
+/* Score chiffré : du jaune vers l'orange puis le rouge */
+.heat-text {
+  color: color-mix(
+    in oklch,
+    var(--color-yellow-custom),
+    oklch(66% 0.26 28) calc(var(--heat) * 100%)
+  );
+  text-shadow:
+    0 4px 0 #000,
+    0 0 calc(var(--heat) * 14px) oklch(75% 0.2 55 / 0.9);
+}
+
+/* Barre : couleur plus intense et halo */
+.heat-bar {
+  filter: saturate(calc(1 + var(--heat) * 0.9)) brightness(calc(1 + var(--heat) * 0.25));
+  box-shadow: 0 0 calc(var(--heat) * 18px) calc(var(--heat) * 2px) oklch(75% 0.2 55 / 0.7);
+}
+
+.flame {
+  position: absolute;
+  bottom: 100%;
+  width: 0.5rem;
+  height: 0.7rem;
+  border-radius: 50% 50% 50% 50% / 65% 65% 35% 35%;
+  background: radial-gradient(
+    circle at 50% 70%,
+    oklch(97% 0.15 100),
+    oklch(75% 0.2 55) 55%,
+    oklch(62% 0.25 28)
+  );
+  opacity: 0;
+  pointer-events: none;
+  animation: flame-rise var(--dur) ease-out var(--delay) infinite;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .heat-shake {
+    animation: none;
+  }
+  .flame {
+    display: none;
+  }
 }

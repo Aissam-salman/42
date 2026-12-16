@@ -5,6 +5,7 @@ import {
   isRoundOver,
   matchReducer,
   newMatch,
+  roundShowMs,
   totalScore,
   type MatchState,
 } from '@api-starter-kit/engine'
@@ -24,8 +25,6 @@ import realtime from '#services/realtime'
 
 /** Extra time after the round deadline for a client `timeout` to arrive before the server forces it. */
 const ROUND_GRACE_MS = 2000
-/** Pause on the round summary before the next round starts. */
-const ROUND_PAUSE_MS = 6000
 
 type ActionResult = { ok: true } | { ok: false; error: string }
 
@@ -164,6 +163,65 @@ class MatchService {
         setTimeout(() => void this.expire(live.gameId, userId), graceMs + 1000)
       )
     }
+    await this.handleLobbyDisconnect(userId)
+  }
+
+  /**
+   * Last socket closed while in a waiting room: mark the player disconnected, then evict them
+   * after a short grace, otherwise the lobby stays forever and quick games keep matching into it.
+   */
+  private async handleLobbyDisconnect(userId: number) {
+    const membership = await this.waitingMembership(
+      userId,
+      PLAYER_STATUS.JOINED,
+      PLAYER_STATUS.READY
+    )
+    const gameId = membership?.gameId
+    if (!gameId) return
+    const game = await this.reconnection.markDisconnected(gameId, userId).catch(() => null)
+    if (!game) return
+    realtime.toGame(gameId)?.emit('lobby:updated', gameId)
+
+    const graceSeconds = RECONNECTION_LIMITS.LOBBY_GRACE_PERIOD_SECONDS
+    const key = this.graceKey(gameId, userId)
+    clearTimeout(this.graceTimers.get(key))
+    this.graceTimers.set(
+      key,
+      setTimeout(() => void this.expireFromLobby(gameId, userId), (graceSeconds + 1) * 1000)
+    )
+  }
+
+  private async expireFromLobby(gameId: number, userId: number) {
+    this.graceTimers.delete(this.graceKey(gameId, userId))
+    const result = await this.reconnection
+      .expireDisconnectedPlayer(gameId, userId, RECONNECTION_LIMITS.LOBBY_GRACE_PERIOD_SECONDS)
+      .catch(() => null)
+    if (!result?.expired) return
+    realtime.toGame(gameId)?.emit(result.deleted ? 'lobby:closed' : 'lobby:updated', gameId)
+  }
+
+  /** A socket of the user opened: give them back the waiting room they had left by a reload. */
+  async handleLobbyReconnect(userId: number) {
+    const membership = await this.waitingMembership(userId, PLAYER_STATUS.DISCONNECTED)
+    const gameId = membership?.gameId
+    if (!gameId) return
+    const key = this.graceKey(gameId, userId)
+    clearTimeout(this.graceTimers.get(key))
+    this.graceTimers.delete(key)
+    await this.reconnection
+      .reconnect(gameId, userId, RECONNECTION_LIMITS.LOBBY_GRACE_PERIOD_SECONDS)
+      .catch(() => null)
+    realtime.toGame(gameId)?.emit('lobby:updated', gameId)
+  }
+
+  private waitingMembership(userId: number, ...statuses: string[]) {
+    return GamesUser.query()
+      .where('user_id', userId)
+      .whereIn('player_status', statuses)
+      .whereHas('game', (gameQuery) => {
+        gameQuery.where('status', GAME_STATUS.WAITING)
+      })
+      .first()
   }
 
   /** The player is back (POST /games/:id/reconnect succeeded). */
@@ -205,11 +263,11 @@ class MatchService {
     })
 
     if (roundOver) {
-      if (isMatchOver(next)) {
-        void this.finishByScore(live)
-      } else {
-        live.nextRoundTimer = setTimeout(() => this.nextRound(live), ROUND_PAUSE_MS)
-      }
+      // Pause on the round summary while both players dance in turn (see roundShowMs in the engine).
+      const afterShow = isMatchOver(next)
+        ? () => void this.finishByScore(live)
+        : () => this.nextRound(live)
+      live.nextRoundTimer = setTimeout(afterShow, roundShowMs(next))
     }
     return true
   }

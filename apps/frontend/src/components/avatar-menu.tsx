@@ -1,8 +1,8 @@
 import type { Data } from '@api-starter-kit/backend/data'
 import { useNavigate } from 'react-router'
 import { Menu } from '@base-ui/react/menu'
-import { useUserStore } from '@stores/auth-store'
-import { assetUrl } from '@lib/client'
+import { useLogout } from '@lib/use-logout'
+import { Avatar } from '@components/ui/avatar'
 
 interface AvatarMenuProps {
   user: Data.User
@@ -11,12 +11,7 @@ interface AvatarMenuProps {
 /** Le menu du compte, ouvert au clic sur l'avatar : « Mon compte » et « Déconnexion ». */
 const AvatarMenu = ({ user }: AvatarMenuProps) => {
   const navigate = useNavigate()
-  const logout = useUserStore((state) => state.logout)
-
-  const onLogout = () => {
-    logout()
-    navigate('/')
-  }
+  const onLogout = useLogout()
 
   return (
     <Menu.Root>
@@ -24,17 +19,7 @@ const AvatarMenu = ({ user }: AvatarMenuProps) => {
         aria-label="Menu du compte"
         className="cursor-pointer rounded-full outline-none focus-visible:ring-2 focus-visible:ring-yellow-custom data-popup-open:ring-2 data-popup-open:ring-yellow-custom"
       >
-        {user.avatarUrl ? (
-          <img
-            src={assetUrl(user.avatarUrl)}
-            alt=""
-            className="h-10 w-10 rounded-full object-cover"
-          />
-        ) : (
-          <span className="grid h-10 w-10 place-items-center rounded-full bg-white/15 font-bold text-white uppercase">
-            {user.nickname.slice(0, 2)}
-          </span>
-        )}
+        <Avatar src={user.avatarUrl} name={user.nickname} />
       </Menu.Trigger>
       <Menu.Portal>
         <Menu.Positioner sideOffset={10} align="end" className="z-50">

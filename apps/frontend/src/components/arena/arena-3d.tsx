@@ -18,7 +18,7 @@ export default function Arena3D({
   if (!ok) return null
 
   return (
-    <div ref={wrap} className={className} data-level={props.level}>
+    <div ref={wrap} className={className} data-show={props.showKey}>
       <canvas
         ref={canvas}
         className="block h-full w-full"

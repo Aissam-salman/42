@@ -7,6 +7,7 @@ import {
 } from '../constants/game.ts'
 import Game from '#models/game'
 import GamesUser from '#models/games_user'
+import { recordGameResultsInTrx } from '#services/user_stats_service'
 import { Exception } from '@adonisjs/core/exceptions'
 import db from '@adonisjs/lucid/services/db'
 import type { TransactionClientContract } from '@adonisjs/lucid/types/database'
@@ -158,6 +159,7 @@ export default class ReconnectionService {
           game.finishedAt = now
           game.stateVersion = game.stateVersion + 1
           await game.useTransaction(trx).save()
+          await recordGameResultsInTrx(trx, game.id, userId)
         } else if (expiredPeers.length > 0 && remainingPlayers.length >= 2) {
           const currentTurnStillActive = remainingPlayers.some(
             (player) => player.userId === game.currentTurnUserId
@@ -372,6 +374,7 @@ export default class ReconnectionService {
         game.finishedAt = now
         game.stateVersion = game.stateVersion + 1
         await game.useTransaction(trx).save()
+        await recordGameResultsInTrx(trx, game.id, sole.userId)
         return
       }
 

@@ -3,29 +3,13 @@
 // on les réexporte ici pour n'avoir qu'un seul fichier à ouvrir.
 
 import type { Dispatch, ReactNode } from 'react'
-import type {
-  Card,
-  MatchAction,
-  MatchState,
-  PlayerId,
-  ScoreResult,
-} from '@api-starter-kit/engine'
+import type { Card, MatchAction, MatchState, PlayerId, ScoreResult } from '@api-starter-kit/engine'
+import type { ArenaInputs } from '@components/arena/use-arena'
 import type { createPrivateGame } from './games-api'
 
 // ─── Moteur ───
 
-export type {
-  Card,
-  HandId,
-  MatchAction,
-  MatchState,
-  PlayerId,
-  PlayerState,
-  Rank,
-  ScoreResult,
-  ScoreStep,
-  SuitId,
-} from '@api-starter-kit/engine'
+export type { MatchAction, MatchState, PlayerId, Rank, SuitId } from '@api-starter-kit/engine'
 
 // ─── Table de jeu (match-table.tsx) ───
 
@@ -43,6 +27,17 @@ export interface AnnouncementProps {
   title: string
   borderClass: string
   titleClass?: string
+  children: ReactNode
+}
+
+// ─── Plateau (match-board.tsx) ───
+
+export interface MatchBoardProps extends HudProps {
+  /** Le tapis : le bilan de la manche ; rien quand il est vide. */
+  mat?: ReactNode
+  /** La main posée à afficher en badge (nom + points) ; null quand rien n'est montré. */
+  played?: ScoreResult | null
+  /** Le bas de l'écran : la main du joueur, ou le message entre deux tours. */
   children: ReactNode
 }
 
@@ -106,6 +101,8 @@ export type Point = [number, number]
 
 export interface ScorePanelProps {
   result: ScoreResult
+  /** Aperçu de la sélection, pas encore posée : badge en pointillés, sans inclinaison. */
+  isPreview?: boolean
 }
 
 /** Props communes au tableau des manches, au bilan de manche et au tiroir des scores. */
@@ -117,7 +114,6 @@ export interface MatchViewProps {
 
 /** Une partie du lobby telle que le back la renvoie : le type est déduit par Tuyau du contrôleur. */
 export type LobbyGame = NonNullable<Awaited<ReturnType<typeof createPrivateGame>>[0]>['data']
-export type LobbyPlayer = NonNullable<LobbyGame['players']>[number]
 
 /** Ce que montre l'écran d'accueil. */
 export type HomeView = 'menu' | 'join' | 'waiting'
@@ -150,8 +146,8 @@ export interface OnlineMatchProps {
 // ─── Scène de jeu (game-stage.tsx) ───
 
 export interface GameStageProps {
-  /** L'arène 3D, posée en fond derrière le plateau. */
-  arena: ReactNode
-  /** Reçoit le bouton « Plein écran » (null quand il n'a pas lieu d'être) pour le ranger où il faut. */
-  children: (fullscreenButton: ReactNode) => ReactNode
+  /** Ce que montre l'arène 3D, posée en fond derrière le plateau (chargée à la demande). */
+  arena: ArenaInputs
+  /** Receives the stage buttons (sound, and fullscreen when it applies) to place them where needed. */
+  children: (stageButtons: ReactNode) => ReactNode
 }

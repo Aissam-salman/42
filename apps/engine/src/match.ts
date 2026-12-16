@@ -1,11 +1,3 @@
-// Déroulé d'un match à 2 joueurs, en pur TS : pourra tourner tel quel côté serveur.
-//
-// Chaque joueur a son propre paquet pour tout le match. Il choisit, défausse et pose de son côté
-// (en réseau, les deux en même temps ; sur un seul écran, l'interface les fait jouer l'un après l'autre).
-// La manche est finie quand les deux ont posé. À la suivante, chacun garde les cartes qu'il n'a pas
-// posées et complète sa main depuis sa pioche. Les défausses sont un budget pour tout le match.
-// Le temps n'est pas géré ici : c'est l'appelant qui envoie `timeout` quand le chrono d'un joueur expire.
-
 import { createDeck, seededRandom, shuffle, sortHand } from './deck.ts'
 import { GAME } from './rules.ts'
 import { scoreHand } from './score.ts'
@@ -50,6 +42,11 @@ function startNextRound(player: PlayerState): PlayerState {
 
 export function totalScore(player: PlayerState): number {
   return player.roundScores.reduce((sum, score) => sum + score, 0)
+}
+
+/** Qui joue en premier : J1 aux manches paires, J2 aux impaires. Le spectacle suit le même ordre. */
+export function playOrder(round: number): [PlayerId, PlayerId] {
+  return round % 2 ? [1, 0] : [0, 1]
 }
 
 /** La manche en cours est terminée quand les deux joueurs ont posé. */

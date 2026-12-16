@@ -17,7 +17,8 @@ Key features:
 - In-game chat between the two players.
 - Local match: two players on the same screen.
 - 3D arena with a crowd and dancers (Three.js).
-- TODO: add or remove features (friends, stats, i18n...) so this list matches what is demoed.
+- Statistics: wins / losses / draws, latest matches, achievements and leaderboard.
+- Ambiance music and dance tracks, with a mute button.
 
 ## Instructions
 
@@ -30,7 +31,7 @@ Key features:
 
 ### Environment
 
-`.env` files are ignored by Git. Copy the examples and fill them:
+`.env` files are ignored by Git. Each one has an `.env.example` next to it:
 
 | File | Content |
 | --- | --- |
@@ -43,10 +44,12 @@ Key features:
 ### Run with Docker (single command)
 
 ```sh
-cp .env.example .env
-cp apps/backend/.env.example apps/backend/.env
-docker compose up -d --build
+docker compose up
 ```
+
+It builds and starts the database, the backend (migrations included) and Caddy. Only Docker Compose ≥ 2.24 is needed, no `.env` to create: the values of the `.env.example` files are the defaults, and the backend generates its `APP_KEY` when it starts. A `.env` file overrides these values.
+
+If ports 80/443 are refused (rootless Docker or Podman): `HTTP_PORT=8080 HTTPS_PORT=8443 docker compose up`, then open https://localhost:8443.
 
 `.env.example` sets `URL=localhost`: open https://localhost. Caddy serves HTTPS with a certificate from its own local authority, so the browser shows a warning the first time: accept it to continue.
 
@@ -119,15 +122,17 @@ erDiagram
   families ||--o{ cards : groups
 ```
 
-| Table | Key fields |
+| Table | Key fields and types |
 | --- | --- |
-| `users` | `id`, `nickname` (unique), `email` (unique), `password` (hashed), `avatar_url`, `two_factor_secret`, `is_two_factor_enabled` |
-| `auth_access_tokens` | `tokenable_id` → users, `hash`, `abilities`, `expires_at` |
-| `games` | `id`, `status`, `host_id` → users, `is_private`, `min_players`, `max_players`, `invite_code`, `invite_expires_at`, `current_turn_user_id`, `winner_id`, `state_version`, `seed`, `started_at`, `finished_at` |
-| `games_users` | `game_id` → games, `user_id` → users (unique pair), `score`, `turn_order`, `player_status`, `disconnected_at` |
-| `families`, `cards`, `games_cards` | card catalog and cards used in a game |
-| `friends` | `user_id`, `friend_id` → users (unique pair), friend requests and friendships |
-| `rate_limits` | `key`, `points`, `expire` (login rate limiting) |
+| `users` | `id` integer PK, `nickname` varchar(255) unique, `email` varchar(254) unique, `password` varchar(255) (scrypt hash), `avatar_url` varchar(255), `two_factor_secret` varchar(255), `is_two_factor_enabled` boolean |
+| `auth_access_tokens` | `id` integer PK, `tokenable_id` integer → users, `hash` varchar(255), `abilities` text, `expires_at` timestamp |
+| `games` | `id` integer PK, `status` varchar(20), `host_id` / `current_turn_user_id` / `winner_id` integer → users, `is_private` boolean, `min_players` / `max_players` integer, `invite_code` varchar(32) unique, `invite_expires_at` timestamp, `state_version` integer, `seed` integer, `started_at` / `finished_at` timestamp |
+| `games_users` | `id` integer PK, `game_id` integer → games and `user_id` integer → users (unique pair), `score` integer, `turn_order` integer, `player_status` varchar(20), `result` varchar(16) (`WIN`, `LOSS`, `DRAW`), `disconnected_at` timestamp |
+| `families` | `id` integer PK, `name` varchar(255) unique |
+| `cards` | `id` integer PK, `family_id` integer → families, `name` varchar(255), `image_url` varchar(255), `value` integer |
+| `games_cards` | `id` integer PK, `game_id` integer → games and `card_id` integer → cards (unique pair) |
+| `friends` | `id` integer PK, `user_id` / `friend_id` integer → users (unique pair), `status` varchar(255) (`pending`, `accepted`) |
+| `rate_limits` | `key` varchar(255) PK, `points` integer, `expire` bigint (login rate limiting) |
 
 ## Features List
 
@@ -143,6 +148,8 @@ erDiagram
 | Friends | search by nickname, send/accept/refuse requests, list, remove, online status | Alice, Leo (online status) |
 | In-game chat | real-time messages between the two players, unread badge, 1000 chars max | Aissam |
 | 3D arena | Three.js arena with crowd and dancers | Tim |
+| Statistics | wins / losses / draws, 3 latest matches with date, result and opponent, achievements (1, 10, 50 matches), leaderboard | Leo |
+| Music | ambiance track, dance tracks matching the hand played, mute button | Aissam |
 | Legal pages | Terms of Service (`/cgu`), Privacy Policy (`/privacy`) and Contact (`/contact`), linked from the footer of every public page | Leo (texts), Aissam (pages) |
 | CI/CD | lint, typecheck, build on each PR; automatic deploy on `prod` | Aissam |
 
@@ -156,19 +163,20 @@ Each module must work fully during the evaluation, or it counts 0. Minimum 14 po
 | Web: real-time features with WebSockets | Major | 2 | socket.io: game moves and chat | Aissam |
 | Web: allow users to interact with other users | Major | 2 | in-game chat, profile, friends (search, request, accept/refuse, list, remove) | Alice (friends), Aissam (chat), Leo (profile) |
 | Web: ORM for the database | Minor | 1 | Lucid, integrated with AdonisJS | Alice (models), Leo |
-| Web: custom-made design system | Minor | 1 | 12 reusable components in `components/ui`, color palette, typography, icons (see [Design system](#design-system)) | Alice (Figma mockups), Aissam (components) |
+| Web: custom-made design system | Minor | 1 | 13 reusable components in `components/ui`, color palette, typography, icons (see [Design system](#design-system)) | Alice (Figma mockups), Aissam (components) |
 | Accessibility: support for additional browsers | Minor | 1 | Chrome, Safari and Firefox. TODO: list browser-specific limitations | TODO |
 | User Management: standard user management | Major | 2 | profile page and update, avatar with a default one, friends with online status | Leo, Aissam, Alice |
+| User Management: game statistics and match history | Minor | 1 | `/score` page: statistics, latest matches, achievements, leaderboard | Leo |
 | User Management: 2FA | Minor | 1 | TOTP with QR code | Leo, Aissam |
 | Gaming: complete web-based game | Major | 2 | Aura, 1v1 card game with clear rules and win condition | Tim |
 | Gaming: remote players | Major | 2 | two computers, server-authoritative match, reconnection | Aissam, Leo, Tim |
 | Gaming: advanced 3D graphics | Major | 2 | Three.js arena: animated characters reacting to the game, instanced crowd, toon shading with outlines, shadows | Tim |
 | Module of choice: CI/CD | Major | 2 | GitHub Actions + automatic deploy (justification below) | Aissam |
-| **Total** | | **20** | | |
+| **Total** | | **21** | | |
 
 CI/CD is not in the subject's list: it is claimed as a "Module of choice" with the justification below.
 
-The minimum is 14 points and the bonus is capped at 5, so 19 points count at most: 20 points leave one point of margin.
+The minimum is 14 points and the bonus is capped at 5, so 19 points count at most: 21 points leave two points of margin.
 
 For each module, explain below how it was implemented and why it was chosen.
 
@@ -192,7 +200,7 @@ For each module, explain below how it was implemented and why it was chosen.
 - **Why we chose it**: to deploy to production automatically and test the application in real conditions (HTTPS, real domain, Docker images, several remote users) all along the project, not only at the end.
 - **Technical challenges**:
   - protect access to the VM: GitHub Actions connects over SSH as a dedicated user whose key can only run the deploy script (least privilege);
-  - keep errors out of production: every PR to `test` and `prod` is linted, typechecked and built on Node 24 and 26, and the deploy only runs if that build passes;
+  - keep errors out of production: every PR to `test` and `prod` is linted, typechecked and built on Node 24, and the deploy only runs if that build passes;
   - keep secrets safe: credentials live in GitHub repository secrets and in `.env` files on the VM, never in the repository;
   - containerize the whole application (Caddy + built frontend, backend, PostgreSQL) and publish the images to GHCR.
 - **Value for the project**: merging into `prod` deploys to the Azure VM in minutes with no manual step; every member tests their feature in production conditions; a red check blocks a broken merge.
@@ -214,6 +222,10 @@ For each module, explain below how it was implemented and why it was chosen.
 ### Standard user management
 - Why: every player needs an account they control (US01, US04 in our backlog).
 - How: profile update (nickname, password), avatar upload with a default avatar, friends with their online status, profile page.
+
+### Game statistics and match history
+- Why: a duel only matters if it leaves a trace: players want to see their results and compare themselves with the others.
+- How: when a match ends, the server writes each player's result (`games_users.result`) in the same transaction as the end of the game. `GET /api/v1/account/stats` computes the totals, the 3 latest matches and the leaderboard (top 3 by wins, plus the current player's rank) in SQL. The `/score` page shows them with achievements unlocked at 1, 10 and 50 matches.
 
 ### ORM for the database
 - Why: Lucid is AdonisJS's own ORM: models, relations, migrations and query builder come with the framework.
@@ -260,6 +272,7 @@ Built from the Figma mockups, on Tailwind CSS 4 tokens (`src/index.css`) and Bas
 | `Switch` | on / off toggle (Base UI) |
 | `Separator` | divider between sections (Base UI) |
 | `Loading` | spinner with a status message |
+| `Logo` | animated 3D logo card |
 
 Shared styles live as classes in `src/index.css` (`@layer components`: `.panel`, `.surface`, `.menu-item`, `.text-link`...). An ESLint rule forbids className constants in TypeScript, so a style has one source.
 
@@ -288,7 +301,7 @@ Shared styles live as classes in `src/index.css` (`@layer components`: `.panel`,
 - Profile backend: profile update, default avatar.
 - Lobby API: core lobby endpoints, concurrency-safe matchmaking and invite-code join, `games` table changes for lobby, games and turns.
 - Game lifecycle API: ready, start, reconnect and forfeit endpoints, with Swagger (JSDoc) annotations.
-- Users: win/loss/draw stats, online status.
+- Users: online status, statistics page (`/score`): win/loss/draw totals, match history, achievements and leaderboard, backend and frontend.
 - Legal content: Terms of Service and Privacy Policy, Terms of Service page (`/cgu`).
 - Challenges:
     - (2FA) Prevent users full access before completing TOTP verification.
@@ -340,8 +353,12 @@ Every member understands the code of their part and can explain it during the ev
 
 ## Known limitations
 
-- `compose.yaml` on the VM is not synced by the deploy: when it changes, it must be copied by hand. The deploy job could copy it over SSH before `docker compose up`; not done yet.
+- The VM runs a copy of `compose.prod.yaml` that the deploy does not sync: when it changes, it must be copied by hand. The deploy job could copy it over SSH before `docker compose up`; not done yet.
 - The 3D arena needs WebGL: without it, the game runs without the 3D scene.
+
+## Credits
+
+Music: **vandalorum**, "Hiphop / Old School / Chill Themes" ([OpenGameArt](https://opengameart.org/content/hiphop-old-school-chill-themes)), licensed [CC-BY 4.0](https://creativecommons.org/licenses/by/4.0/). Dance tracks are 12-second excerpts with fades; all files are re-encoded and leveled. Details: `apps/frontend/public/audio/CREDITS.md`.
 
 ---
 
@@ -372,13 +389,17 @@ npm run dev
 
 `compose.dev.yaml` only starts Postgres, exposed on `127.0.0.1:5432`, using the `POSTGRES_*` variables of `apps/backend/.env`.
 
-### production (docker)
+### run the whole app (docker)
 
 ```
-cp .env.example .env
-cp apps/backend/.env.example apps/backend/.env
-docker compose up -d --build
+docker compose up
 ```
+
+Only Docker is needed. Open https://localhost and accept the local certificate. After a code change, add `--build`.
+
+Without `.env` files, the values of `.env.example` and `apps/backend/.env.example` are used, and the backend generates its `APP_KEY` when it starts (`node ace generate:key`). To change the config, create `.env` and `apps/backend/.env` : they override the examples.
+
+If ports 80/443 are refused (rootless Docker or Podman) : `HTTP_PORT=8080 HTTPS_PORT=8443 docker compose up`, then open https://localhost:8443. They can also be set in `.env`.
 
 Services (`compose.yaml`) :
 - `caddy` : reverse proxy on ports 80/443, serves the built frontend and forwards `/api/v1/*` to the backend
@@ -387,7 +408,15 @@ Services (`compose.yaml`) :
 
 Env files :
 - `.env` (root) : `VITE_API_URL`, `POSTGRES_*` for the db container, `URL` for the Caddy site address
-- `apps/backend/.env` : backend config; in Docker set `POSTGRES_HOST=db`, a non-empty `APP_KEY` and `NODE_ENV=production`
+- `apps/backend/.env` : backend config; set a fixed `APP_KEY` on a server. In Docker, `compose.yaml` forces `POSTGRES_HOST=db` and `NODE_ENV=production`. `POSTGRES_USER`, `POSTGRES_PASSWORD` and `POSTGRES_DB` must match the root `.env`
+
+#### compose files
+
+| file | use |
+| --- | --- |
+| `compose.yaml` | local : builds and runs the whole app |
+| `compose.prod.yaml` | production : images published to GHCR, `.env` files required |
+| `compose.dev.yaml` | development : Postgres only, for `npm run dev` |
 
 Images are published to `ghcr.io/aissam-salman/caddy_serv` and `ghcr.io/aissam-salman/transcendence_backend` (built for `linux/amd64`).
 
@@ -498,11 +527,10 @@ Workflow: `.github/workflows/main.yml`
 
 | event | `build-app` | `deploy` |
 | --- | --- | --- |
-| push on `main`, `feature/**`, `test` | ✅ | — |
-| PR to `test` or `prod` | ✅ (on the merge result) | — |
+| push on `feature/**`, `test` | ✅ (shown as a check on the PR) | — |
 | push on `prod` (merged PR) | ✅ | ✅ if `build-app` passes |
 
-- `build-app` : `npm ci`, lint, typecheck, build on Node 24 and 26 (`fail-fast: false`)
+- `build-app` : `npm ci`, lint, typecheck, build on Node 24
 - concurrency : one run per branch, newer runs cancel older ones, except on `prod` where deploys queue
 - `deploy` :
   1. login to GHCR, build and push the `caddy` and `backend` images
@@ -511,7 +539,7 @@ Workflow: `.github/workflows/main.yml`
 
 Repo secrets : `TOKEN_WRITE_PACKAGE`, `SSH_PRIVATE_KEY`, `SSH_USER`, `VPS_ADDRESS`, `KNOWN_HOSTS`.
 
-Known limitation : `compose.yaml` on the VM is not synced by the deploy. Copy it by hand when it changes.
+Known limitation : the VM runs a copy of `compose.prod.yaml`, named `compose.yaml` there. The deploy does not sync it : copy it by hand when it changes.
 
 When a check is red : open the **Actions** tab, click the failed step, and reproduce locally with the matching `npm run` script.
 

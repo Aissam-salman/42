@@ -53,14 +53,11 @@ export function RoundScoresTable({ match }: MatchViewProps) {
 export function RoundSummary({ match }: MatchViewProps) {
   const { round } = match
 
-  //// ESPACE POUR SOCKET ////
-  // Récupérer le score de chaque main jouée dans la manche (les deux joueurs) et qui la remporte.
-
   const roundScores = match.players.map((player) => player.roundScores[round] ?? 0)
   const roundWinner = leadingPlayer(roundScores)
   return (
-    <div className="flex flex-col gap-1.5">
-      <div className="font-display text-2xl tracking-wide text-primary uppercase short:text-xl">
+    <div className="flex flex-col gap-1">
+      <div className="font-display text-lg tracking-wide text-primary uppercase short:text-base">
         Manche {round + 1} ·{' '}
         {roundWinner === null ? 'égalité' : `${PLAYER_NAMES[roundWinner]} la remporte`}
       </div>
@@ -71,14 +68,14 @@ export function RoundSummary({ match }: MatchViewProps) {
         return (
           <div
             key={id}
-            className={`grid grid-cols-[auto_minmax(0,1fr)_auto] items-baseline gap-2.5 border-l-4 bg-white/5 px-2.5 py-1.5 short:py-0.5 ${PLAYER_STYLES[id].border}`}
+            className={`grid grid-cols-[auto_minmax(0,1fr)_auto] items-baseline gap-2 border-l-4 bg-white/5 px-2 py-1 short:py-0.5 ${PLAYER_STYLES[id].border}`}
           >
-            <span className="font-display text-xl uppercase">{PLAYER_NAMES[id]}</span>
-            <span className="truncate text-sm text-muted-foreground">
+            <span className="font-display text-base uppercase">{PLAYER_NAMES[id]}</span>
+            <span className="truncate text-xs text-muted-foreground">
               {handLabel}
               {timedOut ? TIMED_OUT : ''}
             </span>
-            <b className="text-xl tabular-nums">{formatPoints(roundScores[id])}</b>
+            <b className="text-base tabular-nums">{formatPoints(roundScores[id])}</b>
           </div>
         )
       })}

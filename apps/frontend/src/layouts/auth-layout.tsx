@@ -2,6 +2,7 @@ import { useEffect } from 'react'
 import { Navigate, Outlet } from 'react-router'
 import { useUserStore } from '@stores/auth-store'
 import { connectSocket, disconnectSocket } from '@lib/socket'
+import { Loading } from '@components/ui/loading'
 
 const AuthLayout = () => {
   const status = useUserStore((state) => state.status)
@@ -14,7 +15,7 @@ const AuthLayout = () => {
     return () => disconnectSocket()
   }, [status, token])
 
-  if (status === 'loading') return <div>Loading...</div>
+  if (status === 'loading') return <Loading className="flex-1 text-white" />
   if (status !== 'connected') return <Navigate to="/login" replace />
   return <Outlet />
 }

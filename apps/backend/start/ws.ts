@@ -36,10 +36,11 @@ app.ready(() => {
 
   //listen
   io.on('connection', (socket) => {
-    console.log('connected', socket.id, 'user', socket.data.userId)
     const { userId } = socket.data
     // every tab of a user: lets us know when their last one closes
     void socket.join(userRoom(userId))
+    // back after a reload: keep the waiting room seat
+    void matchService.handleLobbyReconnect(userId).catch(() => null)
 
     // ---- game:subscribe ----
     socket.on('game:subscribe', async (gameId, ack) => {

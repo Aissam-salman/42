@@ -20,15 +20,19 @@ export function HandWithActions({ match, playerId, dispatch, onPlay }: HandWithA
         className="flex min-h-[104px] justify-center gap-2.5 pt-[18px] max-sm:gap-0 max-sm:-space-x-1.5 sm:min-h-[158px] short:min-h-[102px] short:gap-1.5 short:pt-2.5"
         aria-label={`Main de ${PLAYER_NAMES[playerId]}`}
       >
-        {player.hand.map((card) => (
-          <Card
+        {player.hand.map((card, i) => (
+          // Keyed by card: only new cards (deal, discard) fly in, one after the other
+          <span
             key={card.id}
-            card={card}
-            selected={player.selectedIds.includes(card.id)}
-            // ///// BALISE ECHANGE INFOS JEU + game:action (toggleCard) /////
-            // À envoyer aussi : « play » et « discard » prennent les cartes sélectionnées dans l'état.
-            onClick={() => dispatch({ type: 'toggleCard', player: playerId, cardId: card.id })}
-          />
+            className="flex flex-none motion-safe:animate-deal"
+            style={{ animationDelay: `${i * 60}ms` }}
+          >
+            <Card
+              card={card}
+              selected={player.selectedIds.includes(card.id)}
+              onClick={() => dispatch({ type: 'toggleCard', player: playerId, cardId: card.id })}
+            />
+          </span>
         ))}
       </div>
 
@@ -55,7 +59,6 @@ export function HandWithActions({ match, playerId, dispatch, onPlay }: HandWithA
           size="lg"
           className="font-display tracking-wider uppercase short:h-9 short:px-3 short:text-base"
           disabled={!canDiscard(player)}
-          // ///// BALISE ECHANGE INFOS JEU + game:action (discard) /////
           onClick={() => dispatch({ type: 'discard', player: playerId })}
         >
           Défausser{selectedCount > 0 ? ` (${selectedCount})` : ''}

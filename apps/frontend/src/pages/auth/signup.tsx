@@ -3,9 +3,11 @@ import { useForm } from '@tanstack/react-form'
 import { type SubmitEvent } from 'react'
 import { FieldInfo, Input } from '@components/ui/input'
 import { Button } from '@components/ui/button'
+import { Alert } from '@components/ui/alert'
+import { AuthShell } from '@components/auth-shell'
 import { register } from '@lib/api'
 import { useUserStore } from '@stores/auth-store'
-import { NavLink, useNavigate } from 'react-router'
+import { useNavigate } from 'react-router'
 import { Link } from 'react-router'
 
 export interface createUser {
@@ -81,139 +83,132 @@ const Signup = () => {
   }
 
   return (
-    <>
-      <main className="background_home flex flex-1 flex-col gap-2 items-start p-3 xl:p-10 2xl:p-32 sm:flex-row sm:justify-around landscape:max-lg:items-start lg:items-center">
-        <div className="md:w-1/2">
-          <h1 className="text-3xl text-yellow-custom shadow_custom sm:text-5xl md:text-7xl xl:text-9xl md:wrap-break-word">
-            Cree un nouveau compte
-          </h1>
-          <p className="text-white font-medium landscape:max-lg:text-2xl md:text-2xl xl:text-4xl">
-            C'est gratuit, test.
-          </p>
+    <AuthShell title="Rejoins la battle" tagline="Crée ton compte en 30 secondes, c'est gratuit.">
+      <form onSubmit={onSubmit} autoComplete="off" className="flex flex-col gap-4">
+        <h2 className="font-display text-4xl tracking-wide text-yellow-custom uppercase text-shadow-hard">
+          Inscription
+        </h2>
+        <div className="flex flex-col gap-1">
+          <form.Field
+            name="nickname"
+            children={(field) => (
+              <Input
+                field={field}
+                label="Nom d'utilisateur"
+                placeholder="pseudo"
+                autoComplete="nickname"
+                onChange={(e) => field.handleChange(e.target.value)}
+              />
+            )}
+          />
         </div>
-        <section className="mb-5 flex flex-col justify-center items-center gap-3 stroke-1 rr p-3 xl:p-5 bg-white/20 md:w-1/2">
-          <h2 className="text-xl uppercase text-yellow-custom self-start lg:text-3xl">
-            S'inscrire
-          </h2>
-          <form onSubmit={onSubmit} autoComplete="off">
-            <div className="w-full max-w-md mb-2">
-              <form.Field
-                name="nickname"
-                children={(field) => (
-                  <Input
-                    field={field}
-                    label={"Nom d'utilisateur"}
-                    placeholder={'pseudo'}
-                    onChange={(e) => field.handleChange(e.target.value)}
-                  />
-                )}
+        <div className="flex flex-col gap-1">
+          <form.Field
+            name="email"
+            children={(field) => (
+              <Input
+                field={field}
+                label="Email"
+                placeholder="toi@exemple.fr"
+                autoComplete="email"
+                onChange={(e) => field.handleChange(e.target.value)}
               />
-            </div>
-            <div className="w-full max-w-md mb-2">
-              <form.Field
-                name="email"
-                children={(field) => (
-                  <Input
-                    field={field}
-                    label={field.name}
-                    placeholder={'you@exemple.fr'}
-                    autoComplete="off"
-                    onChange={(e) => field.handleChange(e.target.value)}
-                  />
-                )}
-              />
-            </div>
-            <div className="w-full max-w-md mb-2">
-              <form.Field
-                name="password"
-                children={(field) => (
-                  <Input
-                    type="password"
-                    field={field}
-                    label={'Mot de passe'}
-                    placeholder={'************'}
-                    autoComplete="new-password"
-                    onChange={(e) => field.handleChange(e.target.value)}
-                  />
-                )}
-              />
-            </div>
-            <div className="w-full max-w-md mb-2">
-              <form.Field
-                name="confirm_password"
-                children={(field) => (
-                  <Input
-                    type="password"
-                    field={field}
-                    label={'confirmation mot de passe'}
-                    placeholder={'************'}
-                    autoComplete="new-password"
-                    onChange={(e) => field.handleChange(e.target.value)}
-                  />
-                )}
-              />
-            </div>
-            <div className="flex items-center gap-2 mb-8">
-              <form.Field
-                name="cgu"
-                children={(field) => (
-                  <div className="flex flex-col">
-                    <input
-                      type="checkbox"
-                      id={field.name}
-                      name={field.name}
-                      onBlur={field.handleBlur}
-                      checked={Boolean(field.state.value)}
-                      onChange={(e) => field.handleChange(e.target.checked)}
-                    />
-                    <FieldInfo field={field} />
-                  </div>
-                )}
-              />{' '}
-              <label htmlFor="cgu" className="text-sm text-white xl:text-xl">
-                Accept les CGU
-              </label>
-            </div>
-            <div className="w-full max-w-md mb-12">
-              <form.Subscribe
-                selector={(state) => [state.canSubmit, state.isSubmitting, state.errorMap.onSubmit]}
-                children={([canSubmit, isSubmitting, error]) => (
-                  <div className="flex flex-col gap-2">
-                    {/* Zod puts an object of field errors here: those already show under each input */}
-                    {typeof error === 'string' ? (
-                      <p className="text-sm text-red-500 xl:text-xl">{error}</p>
-                    ) : null}
-                    <Button
-                      type="submit"
-                      className="font-bold uppercase xl:text-xl xl:py-7"
-                      disabled={!canSubmit}
-                    >
-                      {isSubmitting ? '...' : "s'inscrire"}
-                    </Button>
-                  </div>
-                )}
-              />
-            </div>
-          </form>
-          <div className="text-white self-end xl:text-md">
-            Deja un compte ?{' '}
-            <Link className="underline text-blue-800" to="/login">
-              Connexion
-            </Link>
+            )}
+          />
+        </div>
+        <div className="grid gap-4 sm:grid-cols-2">
+          <div className="flex flex-col gap-1">
+            <form.Field
+              name="password"
+              children={(field) => (
+                <Input
+                  type="password"
+                  field={field}
+                  label="Mot de passe"
+                  placeholder="8 caractères min."
+                  autoComplete="new-password"
+                  onChange={(e) => field.handleChange(e.target.value)}
+                />
+              )}
+            />
           </div>
-        </section>
-      </main>
-      <footer className="w-full">
-        <div className="flex items-center justify-center uppercase gap-6 text-white font-medium lg:text-xl 2xl:text-2xl">
-          <NavLink to="/cgu" className="hover:cursor-pointer hover:underline">
-            CGU
-          </NavLink>
-          <NavLink to="/rules" className="hover:cursor-pointer hover:underline">
-            Contact
-          </NavLink>
+          <div className="flex flex-col gap-1">
+            <form.Field
+              name="confirm_password"
+              children={(field) => (
+                <Input
+                  type="password"
+                  field={field}
+                  label="Confirmation"
+                  placeholder="••••••••"
+                  autoComplete="new-password"
+                  onChange={(e) => field.handleChange(e.target.value)}
+                />
+              )}
+            />
+          </div>
         </div>
-      </footer>
-    </>
+        <form.Field
+          name="cgu"
+          children={(field) => (
+            <div className="flex flex-col gap-1">
+              <label
+                htmlFor={field.name}
+                className="flex cursor-pointer items-center gap-3 text-white"
+              >
+                <input
+                  type="checkbox"
+                  id={field.name}
+                  name={field.name}
+                  onBlur={field.handleBlur}
+                  checked={Boolean(field.state.value)}
+                  onChange={(e) => field.handleChange(e.target.checked)}
+                  className="size-5 shrink-0 cursor-pointer accent-yellow-custom"
+                />
+                <span>
+                  J'accepte les{' '}
+                  <Link
+                    to="/cgu"
+                    target="_blank"
+                    className="font-bold text-yellow-custom underline-offset-4 hover:underline"
+                  >
+                    CGU
+                  </Link>
+                </span>
+              </label>
+              <FieldInfo field={field} />
+            </div>
+          )}
+        />
+        <form.Subscribe
+          selector={(state) => [state.canSubmit, state.isSubmitting, state.errorMap.onSubmit]}
+          children={([canSubmit, isSubmitting, error]) => (
+            <div className="mt-2 flex flex-col gap-3">
+              {/* Zod puts an object of field errors here: those already show under each input */}
+              {typeof error === 'string' ? <Alert>{error}</Alert> : null}
+              <Button
+                type="submit"
+                variant="alternative"
+                size="big"
+                className="w-full"
+                disabled={!canSubmit}
+              >
+                {isSubmitting ? 'Création...' : 'Créer mon compte'}
+              </Button>
+            </div>
+          )}
+        />
+        <p className="text-center text-white/80">
+          Déjà un compte ?{' '}
+          <Link
+            className="font-bold text-yellow-custom underline-offset-4 hover:underline"
+            to="/login"
+          >
+            Connexion
+          </Link>
+        </p>
+      </form>
+    </AuthShell>
   )
 }
 
