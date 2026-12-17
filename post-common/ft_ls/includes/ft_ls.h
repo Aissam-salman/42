@@ -21,6 +21,8 @@
 #define EXIT_CODE_MAJOR 2
 
 
+// use function strcmp for example to sort the linked list
+void sort_by(void **lst, void *(*f)(void *));
 
 #endif
 /*

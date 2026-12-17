@@ -15,9 +15,16 @@
 #include "libft.h"
 #include <dirent.h>
 
+void sort_by(void **lst, void *(*f)(void *)) {
+	(void) lst;
+	(void) f;
+	return f;
+}
+
 int main(int ac, char **av) {
-  (void)ac;
   (void)av;
+
+  t_list *lst = NULL;
   if (ac == 1) {
     DIR *curr_dir = opendir(".");
     if (!curr_dir) {
@@ -26,13 +33,25 @@ int main(int ac, char **av) {
     }
     struct dirent *dp = NULL;
     while ((dp = readdir(curr_dir)) != NULL) {
-			ft_printf("%s\n", dp->d_name);
-			//TODO: 
-			// liste d_name 
-			// append to array 
-			// sort by octets, ascii order 
-			// print 🖨️
+      int len = ft_strlen(dp->d_name);
+      void *name = malloc(len + 1);
+      if (!name)
+        exit(EXIT_CODE_MAJOR);
+      ft_memcpy(name, dp->d_name, len);
+      t_list *new_node = ft_lstnew(name);
+      ft_lstadd_back(&lst, new_node);
+      // TODO:
+      //  sort by octets, ascii order
+      //  print 🖨️
     }
+
+    t_list *cur = lst;
+    while (cur) {
+      char *name = cur->content;
+      ft_printf("%s\n", name);
+      cur = cur->next;
+    }
+
     closedir(curr_dir);
   }
   return SUCCESS;

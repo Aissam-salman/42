@@ -30,8 +30,8 @@ OBJS_ALL = $(OBJS) $(BONUS_OBJS)
 
 all: $(NAME)
 
-$(NAME): $(OBJS)
-	@$(ARNAME) $(OBJS)
+$(NAME): $(OBJS_ALL)
+	@$(ARNAME) $(OBJS_ALL)
 	@$(RANNAME)
 
 %.o: %.c
