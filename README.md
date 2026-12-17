@@ -16,7 +16,7 @@ tools/         scripts and editor/shell config used at school
 | [minishell](common-core/minishell) | A small bash: parsing, pipes, redirections, built-ins, signals | `fork`/`exec`, file descriptors, parsing |
 | [cub3d](common-core/cub3d) | Wolfenstein 3D style engine rendered by raycasting | raycasting, maths, MiniLibX |
 | [inception](common-core/inception) | nginx, MariaDB and WordPress, each in its own hand-written image | Docker, Compose, networking |
-| ft_transcendence | "Aura", a real-time 1v1 card game in the browser (private team repository) | TypeScript, WebSockets, PostgreSQL, Docker |
+| [ft_transcendence](common-core/ft_transcendence) | "Aura", a real-time 1v1 card game in the browser | TypeScript, WebSockets, PostgreSQL, Docker |
 
 ## Common core
 
@@ -44,8 +44,8 @@ tools/         scripts and editor/shell config used at school
 ## Team projects
 
 `minishell` and `cub3d` were built with [FardeauRobot](https://github.com/FardeauRobot). `webserv` was built with FardeauRobot and tgomez-f.
-`ft_transcendence` was built by a team of four. Imported projects keep their original commit history and authors.
+`ft_transcendence` was built by a team of four (althorel, tibras, lclement, alamjada). Imported projects keep their original commit history and authors.
 
 ## Build
 
-Each project is self-contained: run `make` in its directory. `fract-ol` and `cub3d` need X11 (Linux).
+Each project is self-contained: run `make` in its directory (see the project README for `inception` and `ft_transcendence`). `fract-ol` and `cub3d` need X11 (Linux).
