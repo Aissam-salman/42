@@ -1,6 +1,6 @@
 import { z } from 'zod'
 import { useForm } from '@tanstack/react-form'
-import { useState, type SubmitEvent } from 'react'
+import { useState, useEffect, type SubmitEvent } from 'react'
 import { Input } from '@components/ui/input'
 import { Button } from '@components/ui/button'
 import { useUserStore } from '@stores/auth-store'
@@ -29,6 +29,7 @@ const schemaZodUser = z.object({
 })
 
 const Login = () => {
+  const token = useUserStore((state) => state.token)
   const loginStore = useUserStore((state) => state.login)
   const tempToken = useUserStore((state) => state.tempToken)
   const setTempToken = useUserStore((state) => state.setTempToken)
@@ -65,7 +66,6 @@ const Login = () => {
           return
         } else {
           loginStore(res.data.user, res.data.token)
-          navigate('/user-home')
           return
         }
       },
@@ -101,7 +101,6 @@ const Login = () => {
     setOpen(false)
     setCode('')
     setError2FA('')
-    navigate('/user-home')
     return
   }
 
@@ -117,6 +116,12 @@ const Login = () => {
     e.stopPropagation()
     form.handleSubmit()
   }
+
+  // Already logged in, or just logged in: the token is set by the store
+  useEffect(() => {
+    if (token) navigate('/user-home', { replace: true })
+  }, [token, navigate])
+
   return (
     <AuthShell title="Content de te revoir" tagline="Ton aura t'attend sur la table.">
       <Dialog
