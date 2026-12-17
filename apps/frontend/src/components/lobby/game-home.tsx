@@ -88,7 +88,7 @@ export function GameHome({ onPlayLocal }: GameHomeProps) {
                 disabled={isBusy}
                 onClick={hostGame}
               >
-                Creer une partie
+                Créer une partie
               </Button>
               <Button
                 variant="alternative"

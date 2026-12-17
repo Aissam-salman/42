@@ -66,7 +66,6 @@ const Login = () => {
           return
         } else {
           loginStore(res.data.user, res.data.token)
-          navigate('/user-home')
           return
         }
       },
@@ -102,7 +101,6 @@ const Login = () => {
     setOpen(false)
     setCode('')
     setError2FA('')
-    navigate('/user-home')
     return
   }
 
@@ -119,12 +117,10 @@ const Login = () => {
     form.handleSubmit()
   }
 
+  // Already logged in, or just logged in: the token is set by the store
   useEffect(() => {
-    if (token) {
-      navigate('/user-home')
-    }
-
-  }, [])
+    if (token) navigate('/user-home', { replace: true })
+  }, [token, navigate])
 
   return (
     <AuthShell title="Content de te revoir" tagline="Ton aura t'attend sur la table.">
