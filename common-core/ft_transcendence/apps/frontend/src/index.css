@@ -1,0 +1,333 @@
+@import url('https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Cinzel:wght@700;900&family=Inter:ital,opsz,wght@0,14..32,100..900;1,14..32,100..900&display=swap');
+@import 'tailwindcss';
+
+/* Écran bas (téléphone en paysage) : le jeu passe en mode compact pour tenir sans défiler. */
+@custom-variant short (@media (max-height: 500px));
+
+@theme {
+  /* Fonts: `font-sans` (default body) and `font-display` (titles) */
+  --font-sans: 'Inter', ui-sans-serif, system-ui, sans-serif;
+  --font-display: 'Bebas Neue', ui-sans-serif, system-ui, sans-serif;
+  --font-tarot: 'Cinzel', Georgia, serif; /* numéral et titre des cartes */
+  --color-red-custom: oklch(72.5% 0.208 345.2);
+  --color-blue-custom: oklch(79.5% 0.126 224.3);
+  --color-yellow-custom: oklch(96.2% 0.208 108.9);
+  --color-dark-custom: oklch(0.1776 0 0);
+  --radius-custom: 6px;
+  --breakpoint-xs: 25rem;
+  /* Hard black shadow under game texts: `text-shadow-hard` */
+  --text-shadow-hard: 0 2px 0 #000;
+  /* Logo card spinning slowly on itself: `animate-logo-spin` */
+  --animate-logo-spin: logo-spin 9s linear infinite;
+  @keyframes logo-spin {
+    to {
+      transform: rotateY(360deg);
+    }
+  }
+
+  /* Landing entrance: cards slide in from the sides, "VS" punches in, texts rise */
+  --animate-slide-in-left: slide-in-left 0.8s cubic-bezier(0.2, 0.9, 0.3, 1.15) both;
+  --animate-slide-in-right: slide-in-right 0.8s cubic-bezier(0.2, 0.9, 0.3, 1.15) both;
+  --animate-pop-in: pop-in 0.6s cubic-bezier(0.3, 1.6, 0.5, 1) both;
+  --animate-fade-up: fade-up 0.6s ease-out both;
+  /* Diagonal split: the yellow line sweeps across the screen */
+  --animate-sweep: sweep 1s cubic-bezier(0.2, 0.8, 0.2, 1) both;
+  /* Idle: cards float softly, suits drift up the background */
+  --animate-float: float 4s ease-in-out infinite;
+  --animate-drift: drift linear infinite;
+  @keyframes slide-in-left {
+    from {
+      opacity: 0;
+      transform: translateX(-60vw) rotate(-25deg);
+    }
+  }
+  @keyframes slide-in-right {
+    from {
+      opacity: 0;
+      transform: translateX(60vw) rotate(25deg);
+    }
+  }
+  @keyframes pop-in {
+    from {
+      opacity: 0;
+      transform: scale(0) rotate(-20deg);
+    }
+  }
+  @keyframes fade-up {
+    from {
+      opacity: 0;
+      transform: translateY(24px);
+    }
+  }
+  @keyframes sweep {
+    from {
+      transform: translateX(-100vw);
+    }
+  }
+  @keyframes float {
+    50% {
+      translate: 0 -12px;
+    }
+  }
+  /* In game: cards dealt into the hand, score badge stamped, confetti on a win */
+  --animate-deal: deal 0.45s cubic-bezier(0.2, 0.9, 0.3, 1.2) both;
+  --animate-stamp: stamp 0.45s cubic-bezier(0.3, 1.6, 0.5, 1) both;
+  --animate-confetti: confetti linear both;
+  @keyframes deal {
+    from {
+      opacity: 0;
+      transform: translateY(-90px) rotate(-14deg) scale(0.7);
+    }
+  }
+  @keyframes stamp {
+    from {
+      opacity: 0;
+      transform: scale(1.8);
+    }
+  }
+  @keyframes confetti {
+    from {
+      transform: translateY(-10vh) rotate(0deg);
+    }
+    to {
+      transform: translateY(110vh) rotate(720deg);
+    }
+  }
+  @keyframes drift {
+    from {
+      transform: translateY(110vh) rotate(0deg);
+    }
+    to {
+      transform: translateY(-20vh) rotate(360deg);
+    }
+  }
+}
+
+/* Semantic tokens used by ui components */
+:root {
+  --background: var(--color-dark-custom);
+  --foreground: oklch(0.985 0 0);
+  --primary: var(--color-yellow-custom);
+  --primary-foreground: var(--color-dark-custom);
+  --secondary: var(--color-blue-custom);
+  --secondary-foreground: oklch(0.985 0 0);
+  --muted: oklch(0.269 0 0);
+  --muted-foreground: oklch(0.708 0 0);
+  --destructive: var(--color-red-custom);
+  --border: oklch(0.985 0 0 / 15%);
+  --input: oklch(0.985 0 0 / 20%);
+  --ring: var(--color-yellow-custom);
+}
+
+@theme inline {
+  --color-background: var(--background);
+  --color-foreground: var(--foreground);
+  --color-primary: var(--primary);
+  --color-primary-foreground: var(--primary-foreground);
+  --color-secondary: var(--secondary);
+  --color-secondary-foreground: var(--secondary-foreground);
+  --color-muted: var(--muted);
+  --color-muted-foreground: var(--muted-foreground);
+  --color-destructive: var(--destructive);
+  --color-border: var(--border);
+  --color-input: var(--input);
+  --color-ring: var(--ring);
+}
+
+/*
+ * Shared styles: one class here, built with @apply. No className string constants in TS.
+ * In the components layer, so a utility on the element still wins (e.g. a border color).
+ */
+@layer components {
+  /* Game panel: no border color, each use adds its own */
+  .panel {
+    @apply rounded-[14px] border-4 bg-dark-custom/85 shadow-[8px_8px_0_#000] backdrop-blur-[3px];
+  }
+
+  /* Translucent white block of the account and auth pages */
+  .surface {
+    /* Same corners as .rr, which is plain CSS and cannot be applied */
+    border-radius: 8px;
+    corner-shape: squircle;
+    @apply bg-white/20 p-3 xl:p-5;
+  }
+
+  /* Item of a Base UI menu */
+  .menu-item {
+    @apply flex cursor-pointer items-center px-4 py-2 text-lg uppercase outline-none select-none data-highlighted:bg-white/10 data-highlighted:text-yellow-custom;
+  }
+
+  /* Button that reads as a plain text link */
+  .text-link {
+    @apply cursor-pointer text-white underline-offset-4 hover:underline;
+  }
+
+  /* Children rise one after the other (menus). Nothing moves with reduced motion. */
+  .stagger > * {
+    @apply motion-safe:animate-fade-up;
+  }
+  .stagger > :nth-child(2) {
+    animation-delay: 80ms;
+  }
+  .stagger > :nth-child(3) {
+    animation-delay: 160ms;
+  }
+  .stagger > :nth-child(4) {
+    animation-delay: 240ms;
+  }
+  .stagger > :nth-child(5) {
+    animation-delay: 320ms;
+  }
+  .stagger > :nth-child(n + 6) {
+    animation-delay: 400ms;
+  }
+
+  /* One term of the score sum (base + cards) */
+  .score-term {
+    @apply rounded-md border-3 border-white px-3 font-sans text-xl font-black tabular-nums;
+  }
+}
+
+@layer base {
+  /* Big screens: everything is in rem, so a bigger root size scales the whole site instead of
+     leaving it lost in the middle. Media queries still use the 16px default. */
+  @media (min-width: 120rem) {
+    html {
+      font-size: 17px;
+    }
+  }
+  @media (min-width: 150rem) {
+    html {
+      font-size: 18px;
+    }
+  }
+  h1,
+  h2,
+  h3 {
+    font-family: var(--font-display);
+  }
+  body {
+    background-color: var(--background);
+  }
+}
+
+.background_home {
+  background: var(--color-blue-custom);
+  background: linear-gradient(90deg, var(--color-blue-custom) 11%, var(--color-red-custom) 91%);
+}
+
+/*
+ * Diagonal split anchored on its parent's center: the 50% stop of a
+ * linear-gradient always sits at the box center, whatever the angle.
+ * Oversized so it covers the whole screen; the parent section clips it.
+ */
+.background_split {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  z-index: -1;
+  width: 300vmax;
+  height: 300vmax;
+  translate: -50% -50%;
+  pointer-events: none;
+  background: linear-gradient(
+    140deg,
+    var(--color-blue-custom) calc(50% - 3px),
+    var(--color-yellow-custom) 0 calc(50% + 3px),
+    var(--color-red-custom) 0
+  );
+}
+
+.shadow_custom {
+  filter: drop-shadow(0px 4px 0px rgba(0, 0, 0, 1));
+}
+
+.rr {
+  border-radius: 8px;
+  corner-shape: squircle;
+}
+
+/*
+ * Chaleur du score (barre du HUD) : `--heat` (0 → 1) est posée par le composant.
+ * Plus elle monte, plus ça vibre, plus la couleur est vive, plus il y a de flammes.
+ */
+@keyframes heat-shake {
+  0%,
+  100% {
+    transform: translate(0, 0) rotate(0);
+  }
+  25% {
+    transform: translate(calc(var(--heat) * -2.5px), calc(var(--heat) * 1.5px))
+      rotate(calc(var(--heat) * -0.8deg));
+  }
+  50% {
+    transform: translate(calc(var(--heat) * 2px), calc(var(--heat) * -2px))
+      rotate(calc(var(--heat) * 0.8deg));
+  }
+  75% {
+    transform: translate(calc(var(--heat) * -1.5px), calc(var(--heat) * -1px))
+      rotate(calc(var(--heat) * -0.5deg));
+  }
+}
+
+@keyframes flame-rise {
+  0% {
+    opacity: 0;
+    transform: translate(0, 0) scale(1);
+  }
+  15% {
+    opacity: 1;
+  }
+  100% {
+    opacity: 0;
+    transform: translate(var(--dx), -2.4rem) scale(0.2);
+  }
+}
+
+.heat-shake {
+  animation: heat-shake calc(0.55s - var(--heat) * 0.4s) linear infinite;
+}
+
+/* Score chiffré : du jaune vers l'orange puis le rouge */
+.heat-text {
+  color: color-mix(
+    in oklch,
+    var(--color-yellow-custom),
+    oklch(66% 0.26 28) calc(var(--heat) * 100%)
+  );
+  text-shadow:
+    0 4px 0 #000,
+    0 0 calc(var(--heat) * 14px) oklch(75% 0.2 55 / 0.9);
+}
+
+/* Barre : couleur plus intense et halo */
+.heat-bar {
+  filter: saturate(calc(1 + var(--heat) * 0.9)) brightness(calc(1 + var(--heat) * 0.25));
+  box-shadow: 0 0 calc(var(--heat) * 18px) calc(var(--heat) * 2px) oklch(75% 0.2 55 / 0.7);
+}
+
+.flame {
+  position: absolute;
+  bottom: 100%;
+  width: 0.5rem;
+  height: 0.7rem;
+  border-radius: 50% 50% 50% 50% / 65% 65% 35% 35%;
+  background: radial-gradient(
+    circle at 50% 70%,
+    oklch(97% 0.15 100),
+    oklch(75% 0.2 55) 55%,
+    oklch(62% 0.25 28)
+  );
+  opacity: 0;
+  pointer-events: none;
+  animation: flame-rise var(--dur) ease-out var(--delay) infinite;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .heat-shake {
+    animation: none;
+  }
+  .flame {
+    display: none;
+  }
+}
