@@ -164,7 +164,7 @@ Each module must work fully during the evaluation, or it counts 0. Minimum 14 po
 | Web: allow users to interact with other users | Major | 2 | in-game chat, profile, friends (search, request, accept/refuse, list, remove) | Alice (friends), Aissam (chat), Leo (profile) |
 | Web: ORM for the database | Minor | 1 | Lucid, integrated with AdonisJS | Alice (models), Leo |
 | Web: custom-made design system | Minor | 1 | 13 reusable components in `components/ui`, color palette, typography, icons (see [Design system](#design-system)) | Alice (Figma mockups), Aissam (components) |
-| Accessibility: support for additional browsers | Minor | 1 | Chrome, Safari and Firefox. TODO: list browser-specific limitations | TODO |
+| Accessibility: support for additional browsers | Minor | 1 | Chrome, Safari and Firefox. | Leo, Tim, Aissam, Alice |
 | User Management: standard user management | Major | 2 | profile page and update, avatar with a default one, friends with online status | Leo, Aissam, Alice |
 | User Management: game statistics and match history | Minor | 1 | `/score` page: statistics, latest matches, achievements, leaderboard | Leo |
 | User Management: 2FA | Minor | 1 | TOTP with QR code | Leo, Aissam |
@@ -237,7 +237,7 @@ For each module, explain below how it was implemented and why it was chosen.
 
 ### Support for additional browsers
 - Why: players use different browsers; the game must work for all of them.
-- How: tested on Chrome, Firefox and Safari. TODO: browser-specific limitations, if any.
+- How: tested on Chrome, Firefox and Safari.
 
 ## Design system
 
