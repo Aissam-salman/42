@@ -32,7 +32,6 @@ tools/         scripts and editor/shell config used at school
 | [philo](common-core/philo) | Dining philosophers with threads and mutexes |
 | [netpractice](common-core/netpractice) | IP addressing and routing exercises |
 | [cpp](common-core/cpp) | C++98 modules 00 to 09 |
-| [irc](common-core/irc) | IRC server in C++98 (unfinished) |
 
 ## Post common core
 

@@ -67,7 +67,7 @@ run: $(NAME)
 # ============== DEMO ========================
 DEMO_CONF = webserv_demo.conf
 
-demo: $(NAME)
+demo: all
 	@echo "→ demo site up: open http://localhost:8090/ in your browser"
 	@echo "  (also http://localhost:8130/ for the 'tchoutchou' server — Ctrl-C to stop)"
 	./$(NAME) $(DEMO_CONF)
