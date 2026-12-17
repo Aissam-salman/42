@@ -22,6 +22,7 @@ public:
   WrongCat(WrongCat const &src);
   WrongCat &operator=(WrongCat const &rhs);
   virtual ~WrongCat(void);
+  void makeSound(void) const;
 };
 
 #endif

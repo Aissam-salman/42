@@ -6,7 +6,7 @@
 /*   By: alamjada <alamjada@student.42.fr>          +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2026/04/17 21:14:36 by alamjada          #+#    #+#             */
-/*   Updated: 2026/04/18 11:08:12 by alamjada         ###   ########.fr       */
+/*   Updated: 2026/04/19 13:41:17 by alamjada         ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -22,7 +22,7 @@ Dog::Dog(void) : Animal() {
 }
 
 Dog::Dog(Dog const &src) : Animal() {
-  std::cout << "Copy Constructor Dog" << std::endl;
+  std::cout << "Copy constructor Dog" << std::endl;
   // *this = src;
   this->_brain = NULL;
   if (src._brain)
@@ -31,7 +31,7 @@ Dog::Dog(Dog const &src) : Animal() {
 }
 
 Dog &Dog::operator=(Dog const &rhs) {
-  std::cout << "Copy Constructor Dog" << std::endl;
+  std::cout << "Assignment operator Dog" << std::endl;
   if (this != &rhs) {
     if (this->_brain) {
       delete this->_brain;

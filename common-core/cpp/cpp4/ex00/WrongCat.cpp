@@ -33,3 +33,4 @@ WrongCat &WrongCat::operator=(WrongCat const &rhs) {
 }
 
 WrongCat::~WrongCat(void) { std::cout << "Destructor WrongCat" << std::endl; }
+void WrongCat::makeSound(void) const { std::cout << "WrongCat: Miaaouuuu" << std::endl; }

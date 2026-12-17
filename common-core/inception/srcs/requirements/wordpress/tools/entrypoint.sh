@@ -2,21 +2,19 @@
 
 set -e
 
-WP_ADMIN=${WORDPRESS_ADMIN:-wpcli}
-WP_ADMIN_PASS=${WORDPRESS_ADMIN_PASS:-wpCliPassWord}
-WP_ADMIN_EMAIL=${WORDPRESS_ADMIN_EMAIL:-info@wp-cli.org}
-WP_URL=${WORDPRESS_URL:-alamjada.42.fr}
+WP_ADMIN=${WORDPRESS_ADMIN}
+WP_ADMIN_PASS=${WORDPRESS_ADMIN_PASS}
+WP_ADMIN_EMAIL=${WORDPRESS_ADMIN_EMAIL}
+WP_URL=${WORDPRESS_URL}
 
-DB_NAME=${MARIADB_DATABASE:-app_db}
-DB_USER=${MARIADB_USER:-app_user}
-DB_PASS=${MARIADB_PASSWORD:-app_pass}
+DB_NAME=${MARIADB_DATABASE}
+DB_USER=${MARIADB_USER}
+DB_PASS=${MARIADB_PASSWORD}
 
-WP_USER=${WORDPRESS_USER:-alamjada}
-WP_USER_PASS=${WORDPRESS_USER_PASS:-passwordComplicat}
-WP_USER_EMAIL=${WORDPRESS_USER_EMAIL:-salman.59560@gmail.com}
+WP_USER=${WORDPRESS_USER}
+WP_USER_PASS=${WORDPRESS_USER_PASS}
+WP_USER_EMAIL=${WORDPRESS_USER_EMAIL}
 
-
-if [ ! -f /var/www/wordpress/.mountFirst ]; then
 
 cat << EOF > /etc/php/8.4/fpm/pool.d/www.conf
 [www]
@@ -32,6 +30,8 @@ pm.start_servers = 1
 pm.min_spare_servers = 1
 pm.max_spare_servers = 30
 EOF
+
+if [ ! -f /var/www/wordpress/.mountFirst ]; then
 
 	chown -R www-data:www-data /var/www/wordpress
 

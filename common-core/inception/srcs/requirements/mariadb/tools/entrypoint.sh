@@ -5,10 +5,10 @@ set -e
 
 DATADIR="/var/lib/mysql"
 
-DB_NAME=${MARIADB_DATABASE:-app_db}
-DB_USER=${MARIADB_USER:-app_user}
-DB_PASS=${MARIADB_PASSWORD:-app_pass}
-ROOT_PASS=${MARIADB_ROOT_PASSWORD:-root_pass}
+DB_NAME=${MARIADB_DATABASE}
+DB_USER=${MARIADB_USER}
+DB_PASS=${MARIADB_PASSWORD}
+ROOT_PASS=${MARIADB_ROOT_PASSWORD}
 
 # if DB already exist
 if [ ! -f "$DATADIR"/.mountInit ]; then

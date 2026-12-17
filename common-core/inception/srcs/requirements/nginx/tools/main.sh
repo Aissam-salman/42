@@ -1,6 +1,6 @@
 #!/bin/sh
 
-DOMAIN=${DOMAIN_NAME:-localhost}
+DOMAIN=${DOMAIN_NAME}
 
 
 if [ ! -f /etc/nginx/.first ]; then
@@ -10,7 +10,7 @@ if [ ! -f /etc/nginx/.first ]; then
 	openssl req -x509 -nodes -out /etc/nginx/ssl/server.crt -keyout /etc/nginx/ssl/server.key -subj "/C=FR/ST=IDF/L=Paris/O=42/OU=42/CN=$DOMAIN/UID=alamjada"
 
 	chmod 600 /etc/nginx/ssl/server.key
-	chmod 644 /etc/nginx/ssl/server.crt 
+	chmod 644 /etc/nginx/ssl/server.crt
 
 	cat << EOF > /etc/nginx/sites-available/wordpress
 upstream php {
@@ -53,7 +53,7 @@ server {
 EOF
 
   ln -sf /etc/nginx/sites-available/wordpress /etc/nginx/sites-enabled/wordpress
-	touch /etc/nginx/.first 
+	touch /etc/nginx/.first
 
 fi
 

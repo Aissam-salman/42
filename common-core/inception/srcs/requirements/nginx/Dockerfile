@@ -1,4 +1,4 @@
-FROM debian:stable-backports
+FROM debian:trixie
 
 RUN apt update -y
 RUN apt install nginx curl openssl -y

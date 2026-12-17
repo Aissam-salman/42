@@ -3,10 +3,10 @@
 /*                                                        :::      ::::::::   */
 /*   Character.cpp                                      :+:      :+:    :+:   */
 /*                                                    +:+ +:+         +:+     */
-/*   By: salman <salman@student.42.fr>              +#+  +:+       +#+        */
+/*   By: alamjada <alamjada@student.42.fr>          +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2026/04/18 17:30:26 by alamjada          #+#    #+#             */
-/*   Updated: 2026/04/19 13:10:10 by salman           ###   ########.fr       */
+/*   Updated: 2026/04/19 13:45:14 by alamjada         ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -89,10 +89,14 @@ Character::~Character(void) {
 std::string const &Character::getName() const { return (this->_name); }
 
 void Character::equip(AMateria *m) {
-  if (this->_idx == 4)
-    return;
-  this->_materials[this->_idx] = m;
-  this->_idx++;
+  for (int i = 0; i < 4; i++)
+  {
+    if (!this->_materials[i]){
+      this->_materials[i] = m;
+      this->_idx++;
+      return;
+    }
+  }
 }
 
 void Character::cleanGarbage(void) {
