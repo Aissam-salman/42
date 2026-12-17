@@ -1,4 +1,14 @@
-*.out
-*.a
-*.swap
+# build artefacts
 *.o
+*.d
+*.a
+*.out
+# debug and editor leftovers
+vgcore*
+*.dSYM/
+*.log
+*.swap
+*.swp
+.DS_Store
+# secrets
+.env
