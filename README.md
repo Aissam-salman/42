@@ -39,7 +39,8 @@ tools/         scripts and editor/shell config used at school
 | --- | --- |
 | [ft_ls](post-common/ft_ls) | `ls` reimplementation (in progress) |
 | [ft_linux](post-common/ft_linux) | A Linux system built from source |
-| [iot](post-common/iot) | Inception of Things (just started) |
+| little-penguin | Linux kernel development (in progress) |
+| [iot](post-common/iot) | Inception of Things (planned, group project) |
 
 ## Team projects
 
